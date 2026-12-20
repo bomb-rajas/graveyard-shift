@@ -71,7 +71,7 @@ test('examiner accepts whitespace-split command strings and skips root commits',
   const root = await run('git', ['-C', repoDir, 'rev-list', '--max-parents=0', 'HEAD']);
   const dug = await digZombie(repoDir, root.stdout.trim(), join(dir, 'work'));
   assert.deepEqual(dug, { status: 'skipped', reason: 'root_commit' });
-  const result = await examine(repoDir, `${process.execPath} -e process.exit(0)`);
+  const result = await examine(repoDir, `${process.execPath} -e 'process.exit(0)'`);
   assert.equal(result.walking, true);
 });
 

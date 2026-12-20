@@ -8,3 +8,4 @@ coverage/
 !runs/*.log
 .ref/
 .tmp/
+.demo/

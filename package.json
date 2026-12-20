@@ -7,7 +7,10 @@
   "scripts": {
     "test": "node --test test/",
     "precoverage": "node --input-type=module -e \"import { mkdirSync } from 'node:fs'; mkdirSync('coverage', { recursive: true })\"",
-    "coverage": "node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test-reporter=spec --test-reporter-destination=stdout test/"
+    "coverage": "node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test-reporter=spec --test-reporter-destination=stdout test/",
+    "demo": "node scripts/demo.mjs",
+    "chaos": "node scripts/chaos.mjs"
   },
+  "bin": { "graveyard": "src/cli.mjs" },
   "dependencies": { "@future-agi/omega-core": "1.8.0" }
 }

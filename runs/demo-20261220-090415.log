@@ -1,0 +1,14 @@
+{"ts":"2026-12-20T09:04:16.945Z","event":"zombie_start","sha":"ecae92972d4fcb3e7d0221f1df9337c10eaa4e56","subject":"fix: define empty average"}
+{"ts":"2026-12-20T09:04:17.026Z","event":"step_done","sha":"ecae92972d4fcb3e7d0221f1df9337c10eaa4e56","step":"classify"}
+{"ts":"2026-12-20T09:04:17.154Z","event":"step_done","sha":"ecae92972d4fcb3e7d0221f1df9337c10eaa4e56","step":"dig"}
+{"ts":"2026-12-20T09:04:17.613Z","event":"step_done","sha":"ecae92972d4fcb3e7d0221f1df9337c10eaa4e56","step":"examine"}
+{"ts":"2026-12-20T09:04:17.676Z","event":"zombie_start","sha":"9b802f10339841789769a8a942dd1dde4383432f","subject":"fix: clamp lower bound"}
+{"ts":"2026-12-20T09:04:17.696Z","event":"step_done","sha":"9b802f10339841789769a8a942dd1dde4383432f","step":"classify"}
+{"ts":"2026-12-20T09:04:17.816Z","event":"step_done","sha":"9b802f10339841789769a8a942dd1dde4383432f","step":"dig"}
+{"ts":"2026-12-20T09:04:18.314Z","event":"step_done","sha":"9b802f10339841789769a8a942dd1dde4383432f","step":"examine"}
+{"ts":"2026-12-20T09:04:18.621Z","event":"step_done","sha":"9b802f10339841789769a8a942dd1dde4383432f","step":"exorcise"}
+{"ts":"2026-12-20T09:04:18.784Z","event":"step_done","sha":"9b802f10339841789769a8a942dd1dde4383432f","step":"judge"}
+{"ts":"2026-12-20T09:04:19.006Z","event":"step_done","sha":"9b802f10339841789769a8a942dd1dde4383432f","step":"push"}
+{"ts":"2026-12-20T09:04:19.506Z","event":"step_done","sha":"9b802f10339841789769a8a942dd1dde4383432f","step":"open_pr"}
+{"ts":"2026-12-20T09:04:19.544Z","event":"step_done","sha":"9b802f10339841789769a8a942dd1dde4383432f","step":"wait_gate"}
+{"ts":"2026-12-20T09:04:20.101Z","event":"step_done","sha":"9b802f10339841789769a8a942dd1dde4383432f","step":"merge"}

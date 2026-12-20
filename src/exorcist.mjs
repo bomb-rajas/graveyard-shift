@@ -1,11 +1,12 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { FileSubagentSessionStore, LocalSandbox, SubagentSupervisor, createShellSubagentProfile } from '@future-agi/omega-core';
 import { run } from './exec.mjs';
 import { isTestFile } from './paths.mjs';
 import { inspectChanges } from './worktree-status.mjs';
 
-export async function exorcise({ branchDir, zombieDir, sha, patch, testCmd, attempt, feedback, subject = '', tirionBin = 'tirion', profileArgs = [], evidenceDir, timeoutSec = 900 }) {
+export async function exorcise({ branchDir, zombieDir, sha, patch, testCmd, attempt, feedback, subject = '', tirionBin = 'tirion', profileArgs = [], evidenceDir, sessionStorePath, timeoutSec = 900 }) {
   await mkdir(evidenceDir, { recursive: true });
   await run('git', ['reset', '--hard'], { cwd: branchDir });
   await run('git', ['clean', '-fdx', '-e', 'node_modules'], { cwd: branchDir });
@@ -17,21 +18,27 @@ export async function exorcise({ branchDir, zombieDir, sha, patch, testCmd, atte
   await writeFile(hooksFile, JSON.stringify(config), 'utf8');
   const prompt = [
     `Zombie commit: ${sha}`, `Commit subject: ${subject}`, `Attempt: ${attempt}`,
-    `Test command: ${testCmd?.join(' ') ?? ''}`,
+    `Test command: ${Array.isArray(testCmd) ? testCmd.join(' ') : testCmd ?? ''}`,
     'Only create new test files under the repo test dir; never edit or delete existing files.',
     'Do not read source as text; tests must import the library normally.',
     'Write a test that passes on HEAD and fails if the zombie patch below is applied.',
     feedback ? `Feedback: ${feedback}` : '', 'Zombie patch:', patch,
   ].filter(Boolean).join('\n\n');
-  const result = await run(tirionBin, ['-C', branchDir, '--prompt', prompt, '--format', 'result-json', '--access', 'workspace', '--hooks-config', `@${hooksFile}`, '--timeout', String(timeoutSec), ...profileArgs], {
-    cwd: branchDir, timeoutMs: timeoutSec * 1000 + 30000,
-  });
+  const profile = createShellSubagentProfile({ id: `graveyard-tirion-${sha}-${attempt}`, name: 'Graveyard Tirion exorcist', command: tirionBin, args: ['-C', branchDir, '--prompt', prompt, '--format', 'result-json', '--access', 'workspace', '--hooks-config', `@${hooksFile}`, '--timeout', String(timeoutSec), ...profileArgs], timeoutMs: timeoutSec * 1000, env: process.env });
+  const supervisor = new SubagentSupervisor({ store: new FileSubagentSessionStore(sessionStorePath ?? join(resolve(evidenceDir), 'sessions.json')) });
+  let result;
+  try {
+    const session = await supervisor.start({ task: prompt, profile, sandbox: new LocalSandbox({ mode: 'local', root: branchDir, inheritEnv: true }), parent: { agentId: 'graveyard-exorcist' } });
+    result = await supervisor.wait(session.id);
+  } finally { supervisor.dispose(); }
+  const sessionResult = result.result ?? {};
+  const normalized = { code: sessionResult.exitCode ?? 1, stdout: sessionResult.stdout ?? '', stderr: sessionResult.stderr ?? '', timedOut: sessionResult.timedOut, spawnError: result.status === 'failed' && !result.result ? (result.error ?? 'SUBAGENT_FAILED') : undefined };
   const jsonPath = join(resolve(evidenceDir), `${sha}-attempt${attempt}.json`);
-  await writeFile(jsonPath, result.stdout, 'utf8');
+  await writeFile(jsonPath, normalized.stdout, 'utf8');
   const status = await inspectChanges(branchDir);
   const testFiles = status.entries.filter(({ code, path }) => ['??', 'A '].includes(code) && isTestFile(path)).map(({ path }) => path);
   let tirionJson;
-  try { tirionJson = JSON.parse(result.stdout); } catch { tirionJson = null; }
+  try { tirionJson = JSON.parse(normalized.stdout); } catch { tirionJson = null; }
   const cleanChanges = status.ok && status.noDeletedLines && status.entries.every(({ code, path }) => ['??', 'A '].includes(code) && isTestFile(path));
-  return { ok: result.code === 0 && tirionJson?.result?.status === 'success' && testFiles.length > 0 && cleanChanges, testFiles, tirionJson, jsonPath };
+  return { ok: normalized.code === 0 && !normalized.timedOut && !normalized.spawnError && tirionJson?.result?.status === 'success' && testFiles.length > 0 && cleanChanges, testFiles, tirionJson, jsonPath };
 }

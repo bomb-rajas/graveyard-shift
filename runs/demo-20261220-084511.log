@@ -1,0 +1,2 @@
+{"ts":"2026-12-20T08:45:12.352Z","event":"zombie_start","sha":"ecae92972d4fcb3e7d0221f1df9337c10eaa4e56","subject":"fix: define empty average"}
+{"ts":"2026-12-20T08:45:13.073Z","event":"zombie_start","sha":"9b802f10339841789769a8a942dd1dde4383432f","subject":"fix: clamp lower bound"}
