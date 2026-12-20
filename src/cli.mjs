@@ -70,7 +70,7 @@ export async function night(options) {
   const base = await baseline(repoDir, options.testCmd, { buildCmd: options.buildCmd ?? '' });
   if (!base.ok) { await log('preflight_failed', { error: 'HEAD baseline tests failed', baseline: base }); throw new Error('HEAD baseline tests failed'); }
   const queueEntries = async () => {
-    const commits = (await listFixCommits(repoDir)).filter(({ sha }) => !['buried','at_large','skipped'].includes(ledger.get(sha)?.state));
+    const commits = (options.maxZombies === 0 ? [] : await listFixCommits(repoDir)).filter(({ sha }) => !['buried','at_large','skipped'].includes(ledger.get(sha)?.state));
     const mutants = ledger.all().filter((entry) => entry.kind === 'mutant' && !['buried','at_large','skipped'].includes(entry.state));
     return [...commits, ...mutants.filter((entry) => !commits.some((commit) => commit.sha === entry.id)).map((entry) => ({ ...entry, sha: entry.id }))];
   };
@@ -85,14 +85,14 @@ export async function night(options) {
   const profileState = { profileArgs: [], profileSwitchedAt: 0, now: Date.now };
   while (true) {
     if (queueIndex >= queue.length) {
-      if (!options.refill || refillDone || options.hours && Date.now() - started >= options.hours * 3600000 || tirionCalls >= options.maxTirionCalls || options.maxZombies && calls >= options.maxZombies) break;
+      if (!options.refill || refillDone || options.hours && Date.now() - started >= options.hours * 3600000 || tirionCalls >= options.maxTirionCalls || options.maxZombies > 0 && calls >= options.maxZombies) break;
       let result;
       let failure;
       for (let attempt = 1; attempt <= 2; attempt++) {
         await log('refill_start', { attempt });
         try {
           const remaining = options.hours ? Math.max(0, options.hours * 3600000 - (Date.now() - started)) : 90 * 60 * 1000;
-          result = await refill({ repoDir, stateDir, testCmd: options.testCmd, buildCmd: options.buildCmd ?? '', mutate: options.mutate ?? [], maxMutants: options.maxZombies ?? 40, timeoutMs: Math.min(remaining, 90 * 60 * 1000), ledger });
+          result = await refill({ repoDir, stateDir, testCmd: options.testCmd, buildCmd: options.buildCmd ?? '', mutate: options.mutate ?? [], maxMutants: options.maxZombies > 0 ? options.maxZombies : 40, timeoutMs: Math.min(remaining, 90 * 60 * 1000), ledger });
           await log('refill_done', { survivors: result.survivors, queued: result.queued });
           failure = undefined;
           break;
@@ -109,7 +109,7 @@ export async function night(options) {
     }
     const commit = queue[queueIndex++];
     if (options.hours && Date.now() - started >= options.hours * 3600000) { await log('stop', { reason: 'hours' }); break; }
-    if (options.maxZombies && calls >= options.maxZombies) { await log('stop', { reason: 'max_zombies' }); break; }
+    if (options.maxZombies !== undefined && calls >= options.maxZombies) { await log('stop', { reason: 'max_zombies' }); break; }
     if (tirionCalls >= options.maxTirionCalls) { await log('stop', { reason: 'max_tirion_calls' }); break; }
     calls += 1;
     await log('zombie_start', { sha: commit.sha, subject: commit.subject });

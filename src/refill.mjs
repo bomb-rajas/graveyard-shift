@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { run } from './exec.mjs';
 import { prepareWorktree } from './gravedigger.mjs';
@@ -20,9 +20,13 @@ export async function refill({ repoDir, stateDir, testCmd, buildCmd = '', mutate
   const cloned = await run('git', ['clone', '--local', resolve(repoDir), clone], { cwd: repoDir, timeoutMs: 120000 });
   if (!ok(cloned)) throw new Error(`could not clone repository for Stryker: ${cloned.stderr}`);
   await prepareWorktree(repoDir, clone);
+  const excludePath = join(clone, '.git/info/exclude');
+  let excludes = '';
+  try { excludes = await readFile(excludePath, 'utf8'); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+  if (!excludes.split(/\r?\n/).includes('.stryker-tmp')) await appendFile(excludePath, `${excludes.endsWith('\n') || !excludes ? '' : '\n'}.stryker-tmp\n`, 'utf8');
   const incrementalFile = resolve(stateDir, 'stryker-incremental.json');
   const configPath = join(clone, '.graveyard-stryker.config.mjs');
-  const config = { testRunner: 'command', commandRunner: { command: `${buildCmd ? `${buildCmd} && ` : ''}${testCmd}` }, reporters: ['json'], mutate, concurrency: 2, timeoutMS: 60000, incremental: true, incrementalFile, tempDirName: resolve(stateDir, 'stryker-temp') };
+  const config = { testRunner: 'command', commandRunner: { command: `${buildCmd ? `${buildCmd} && ` : ''}${testCmd}` }, reporters: ['json'], mutate, concurrency: 2, timeoutMS: 60000, incremental: true, incrementalFile, tempDirName: '.stryker-tmp', cleanTempDir: 'always' };
   await writeFile(configPath, `export default ${JSON.stringify(config, null, 2)};\n`);
   let execution;
   if (process.env.GRAVEYARD_STRYKER_CMD) execution = await run(process.execPath, [process.env.GRAVEYARD_STRYKER_CMD, configPath], { cwd: clone, timeoutMs, env: strykerEnv() });
@@ -30,8 +34,11 @@ export async function refill({ repoDir, stateDir, testCmd, buildCmd = '', mutate
   const reportPath = join(clone, 'reports/mutation/mutation.json');
   let report;
   try { report = JSON.parse(await readFile(reportPath, 'utf8')); }
-  catch (error) { throw new Error(`StrykerJS did not produce a readable mutation report: ${error.message}`); }
-  if (!ok(execution) && !report) throw new Error(`StrykerJS failed: ${execution.stderr}`);
+  catch (error) {
+    const output = `${execution.stdout ?? ''}\n${execution.stderr ?? ''}`.trimEnd().split(/\r?\n/).slice(-40).join('\n');
+    throw new Error(`StrykerJS did not produce a readable mutation report: ${error.message}${output ? `\nLast Stryker output (40 lines):\n${output}` : ''}`);
+  }
+  if (!ok(execution) && !report) throw new Error(`StrykerJS failed: ${`${execution.stdout ?? ''}\n${execution.stderr ?? ''}`.trimEnd().split(/\r?\n/).slice(-40).join('\n')}`);
   const candidates = [];
   for (const [file, data] of Object.entries(report.files ?? {})) {
     for (const mutant of data.mutants ?? []) {

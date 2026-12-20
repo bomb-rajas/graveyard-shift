@@ -21,7 +21,9 @@ test('refill queues surviving fixture mutants once and mutant workflow buries wi
   assert.equal(first.survivors, 1);
   assert.equal(first.queued, 1);
   const config = await readFile(join(stateDir, 'stryker-clone/.graveyard-stryker.config.mjs'), 'utf8');
-  assert.match(config, /stryker-temp/);
+  assert.match(config, /"tempDirName": "\.stryker-tmp"/);
+  assert.match(config, /"cleanTempDir": "always"/);
+  assert.match(await readFile(join(stateDir, 'stryker-clone/.git/info/exclude'), 'utf8'), /^\.stryker-tmp$/m);
   assert.match(config, /node --test test\//);
   assert.equal(ledger.all().filter((entry) => entry.kind === 'mutant').length, 1);
   const mutant = ledger.all().find((entry) => entry.kind === 'mutant');
