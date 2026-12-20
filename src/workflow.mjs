@@ -22,19 +22,25 @@ const commandResult = (result, label) => {
   return result;
 };
 
+async function writeSpend(path, spend) {
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(`${path}.tmp`, JSON.stringify(spend));
+  await rename(`${path}.tmp`, path);
+}
+
 async function modelBudgetAvailable(deps) {
   if (deps.maxModelUsd === undefined) return true;
+  if (!Number.isFinite(Number(deps.maxModelUsd))) throw new Error('maxModelUsd must be a finite number');
   const path = join(deps.stateDir, 'spend.json');
   let spend = { usd: 0, calls: 0 };
   try { spend = JSON.parse(await readFile(path, 'utf8')); } catch (error) { if (error.code !== 'ENOENT') throw error; }
   if (Number(spend.usd ?? 0) + 0.001 > Number(deps.maxModelUsd)) {
-    if (!spend.exhaustedLogged) { await deps.runLog?.('budget_exhausted', { budgetUsd: Number(deps.maxModelUsd), spentUsd: Number(spend.usd ?? 0) }); spend.exhaustedLogged = true; await mkdir(dirname(path), { recursive: true }); await writeFile(path, JSON.stringify(spend)); }
+    if (!spend.exhaustedLogged) { await deps.runLog?.('budget_exhausted', { budgetUsd: Number(deps.maxModelUsd), spentUsd: Number(spend.usd ?? 0) }); spend.exhaustedLogged = true; await writeSpend(path, spend); }
     return false;
   }
   spend.usd = Number(spend.usd ?? 0) + 0.001;
   spend.calls = Number(spend.calls ?? 0) + 1;
-  await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, JSON.stringify(spend));
+  await writeSpend(path, spend);
   return true;
 }
 
@@ -132,6 +138,8 @@ async function materializeZombie(deps, sha) {
   const worktree = resolve(join(deps.stateDir, sha, 'dug'));
   await mkdir(dirname(worktree), { recursive: true });
   await run('git', ['worktree', 'remove', '--force', worktree], { cwd: deps.repoDir });
+  await (await import('node:fs/promises')).rm(worktree, { recursive: true, force: true });
+  await run('git', ['worktree', 'prune'], { cwd: deps.repoDir });
   const added = await run('git', ['worktree', 'add', '--detach', worktree, 'HEAD'], { cwd: deps.repoDir });
   if (added.code !== 0) throw new Error(`mutant worktree: ${added.stderr}`);
   await prepareWorktree(deps.repoDir, worktree);
@@ -183,7 +191,7 @@ export function zombieWorkflow(deps) {
       let result;
       for (let attempt = 1; attempt <= 2; attempt++) {
         if (deps.consumeTirionCall && !await deps.consumeTirionCall(sha)) { await deps.runLog?.('stop', { reason: 'max_tirion_calls' }); return { skip: true, reason: 'max_tirion_calls' }; }
-        result = deps.exorcist ? await deps.exorcist({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testDir: deps.testDir ?? 'test', attempt, feedback: deps.feedback?.[sha] }) : await exorcise({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testDir: deps.testDir ?? 'test', attempt, feedback: deps.feedback?.[sha], subject: deps.commit?.subject, evidenceDir: join(deps.stateDir, sha, 'evidence'), sessionStorePath: join(deps.stateDir, sha, 'sessions.json'), tirionBin: deps.tirionBin, profileArgs: deps.profileArgs, timeoutSec: deps.timeoutSec });
+        result = deps.exorcist ? await deps.exorcist({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testDir: deps.testDir ?? 'test', attempt, feedback: deps.feedback?.[sha], profileArgs: deps.profileArgs }) : await exorcise({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testDir: deps.testDir ?? 'test', attempt, feedback: deps.feedback?.[sha], subject: deps.commit?.subject, evidenceDir: join(deps.stateDir, sha, 'evidence'), sessionStorePath: join(deps.stateDir, sha, 'sessions.json'), tirionBin: deps.tirionBin, profileArgs: deps.profileArgs, timeoutSec: deps.timeoutSec });
         await deps.ledger?.set(sha, { state: 'exorcising', attempt, branchDir, testFiles: result.testFiles ?? [] });
         if (result.ok) break;
         await deps.runLog?.('exorcise_failed', { sha, attempt, tirion: String(result.final_text ?? result.tirionJson?.result?.final_text ?? result.errorText ?? '').slice(0, 500), judge: result.reason ?? 'exorcist_failed' });
@@ -205,7 +213,7 @@ export function zombieWorkflow(deps) {
       let approvedFiles = entry.testFiles;
       for (let attempt = 2; !verdict.pass && attempt <= 2; attempt++) {
         if (deps.consumeTirionCall && !await deps.consumeTirionCall(sha)) { await deps.ledger?.set(sha, { state: 'at_large', reason: 'judge_failed' }); return { skip: true, reason: 'max_tirion_calls' }; }
-        const retry = deps.exorcist ? await deps.exorcist({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testDir: deps.testDir ?? 'test', attempt, feedback: JSON.stringify(verdict.checks) }) : await exorcise({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testDir: deps.testDir ?? 'test', attempt, feedback: JSON.stringify(verdict.checks), subject: deps.commit?.subject, evidenceDir: join(deps.stateDir, sha, 'evidence'), sessionStorePath: join(deps.stateDir, sha, 'sessions.json'), tirionBin: deps.tirionBin, profileArgs: deps.profileArgs, timeoutSec: deps.timeoutSec });
+        const retry = deps.exorcist ? await deps.exorcist({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testDir: deps.testDir ?? 'test', attempt, feedback: JSON.stringify(verdict.checks), profileArgs: deps.profileArgs }) : await exorcise({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testDir: deps.testDir ?? 'test', attempt, feedback: JSON.stringify(verdict.checks), subject: deps.commit?.subject, evidenceDir: join(deps.stateDir, sha, 'evidence'), sessionStorePath: join(deps.stateDir, sha, 'sessions.json'), tirionBin: deps.tirionBin, profileArgs: deps.profileArgs, timeoutSec: deps.timeoutSec });
         approvedFiles = retry.testFiles ?? [];
         if (!retry.ok) {
           await deps.runLog?.('exorcise_failed', { sha, attempt, tirion: String(retry.final_text ?? retry.tirionJson?.result?.final_text ?? retry.errorText ?? '').slice(0, 500), judge: retry.reason ?? JSON.stringify(verdict.checks) });
@@ -311,6 +319,10 @@ export function checkpointSaver(dir) {
 }
 
 export async function runZombie(sha, deps) {
+  const shared = deps.profileState;
+  if (shared) {
+    for (const key of ['profileArgs', 'profileSwitchedAt']) Object.defineProperty(deps, key, { configurable: true, get: () => shared[key], set: (value) => { shared[key] = value; } });
+  }
   const ledgerEntry = deps.ledger?.get(sha);
   if (ledgerEntry && TERMINAL.has(ledgerEntry.state)) return { state: ledgerEntry.state, reason: ledgerEntry.reason };
   const dir = join(deps.stateDir, sha);

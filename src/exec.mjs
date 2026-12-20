@@ -1,6 +1,15 @@
 import { spawn } from 'node:child_process';
 
 const CAPTURE_LIMIT = 1024 * 1024;
+const liveChildren = new Map();
+
+export async function killAll(graceMs = 5000) {
+  const children = [...liveChildren.values()];
+  for (const child of children) { try { if (process.platform !== 'win32' && child.pid) process.kill(-child.pid, 'SIGTERM'); else child.kill('SIGTERM'); } catch {} }
+  if (children.length) await new Promise((resolve) => setTimeout(resolve, graceMs));
+  for (const child of children) { try { if (process.platform !== 'win32' && child.pid) process.kill(-child.pid, 'SIGKILL'); else child.kill('SIGKILL'); } catch {} }
+  await Promise.all(children.map((child) => liveChildren.has(child.pid) ? new Promise((resolve) => child.once('close', resolve)) : Promise.resolve()));
+}
 
 function appendTail(current, chunk, maxBytes, encoding) {
   const value = encoding === 'buffer' ? Buffer.concat([current, chunk]) : current + chunk;
@@ -20,6 +29,7 @@ function execute(cmd, args = [], { cwd, timeoutMs, env, maxBytes = CAPTURE_LIMIT
     const finish = (code, spawnError) => {
       if (settled) return;
       settled = true;
+      if (child?.pid) liveChildren.delete(child.pid);
       clearTimeout(timer);
       resolve({ code: Number.isInteger(code) ? code : 1, stdout, stderr, timedOut, ...(spawnError ? { spawnError } : {}) });
     };
@@ -29,6 +39,7 @@ function execute(cmd, args = [], { cwd, timeoutMs, env, maxBytes = CAPTURE_LIMIT
     const childEnv = { ...process.env, ...(env ?? {}), ...(program === 'git' ? { GIT_TERMINAL_PROMPT: '0' } : {}) };
     try {
       child = spawn(cmd, args, { cwd, env: childEnv, detached: process.platform !== 'win32', stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'] });
+      liveChildren.set(child.pid, child);
     } catch (error) {
       finish(1, error.code ?? 'UNKNOWN');
       return;

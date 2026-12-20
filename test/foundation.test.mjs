@@ -95,6 +95,16 @@ test('exec supports uncapped Buffer output and configurable capture limit', asyn
   assert.equal(capped.stdout.length, 10);
 });
 
+test('exec tracks live process groups and can terminate them', async () => {
+  const { killAll } = await import('../src/exec.mjs');
+  const running = run(process.execPath, ['-e', 'setInterval(()=>{},1000)']);
+  // give spawn a chance to register; killAll must terminate the process group
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  await killAll(100);
+  const result = await running;
+  assert.notEqual(result.code, 0);
+});
+
 test('exec timeout reports timedOut and captures output', async () => {
   const result = await run(process.execPath, ['-e', 'process.stdout.write("ready"); setInterval(()=>{},1000)'], { timeoutMs: 1000 });
   assert.equal(result.timedOut, true);

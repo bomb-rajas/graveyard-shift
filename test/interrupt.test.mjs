@@ -11,6 +11,7 @@ test('CLI parses refill options and SIGINT cancels a running Tirion process', { 
   const parsed = parseArgs(['--repo', '.', '--test-cmd', 'true', '--test-file-cmd', 'true', '--refill', '--mutate', 'src/**/*.mjs,test/**/*.js', '--test-dir', 'test/integration']);
   assert.deepEqual(parsed.mutate, ['src/**/*.mjs', 'test/**/*.js']);
   assert.equal(parsed.testDir, 'test/integration');
+  assert.throws(() => parseArgs(['--repo', '.', '--test-cmd', 'true', '--test-file-cmd', 'true', '--max-model-usd', 'wat']), /finite number/);
   const dir = await mkdtemp(join(tmpdir(), 'graveyard-interrupt-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const { repoDir, walkingSha } = await makeFixture(join(dir, 'repo'));

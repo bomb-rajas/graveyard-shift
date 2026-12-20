@@ -5,12 +5,14 @@ import { run } from './exec.mjs';
 import { prepareWorktree } from './gravedigger.mjs';
 
 const ok = (result) => !result.spawnError && !result.timedOut && result.code === 0;
+const STRYKER_VERSION = process.env.GRAVEYARD_STRYKER_VERSION || '10';
+const strykerEnv = () => Object.fromEntries(Object.entries(process.env).filter(([key]) => !['SONAR_TOKEN', 'GEMINI_API_KEY', 'GROQ_API_KEY', 'GH_TOKEN', 'GITHUB_TOKEN'].includes(key)));
 
 export async function refill({ repoDir, stateDir, testCmd, buildCmd = '', mutate = [], maxMutants = 40, timeoutMs = 300000, ledger }) {
   if (!Array.isArray(mutate) || mutate.length === 0) throw new Error('refill requires at least one mutate glob');
   if (!process.env.GRAVEYARD_STRYKER_CMD) {
-    const check = await run('npm', ['view', '@stryker-mutator/core@10.2.0', 'version'], { cwd: repoDir, timeoutMs: 30000 });
-    if (!ok(check)) throw new Error(`StrykerJS v10 unavailable (npm view @stryker-mutator/core@10.2.0 version failed): ${check.stderr || check.spawnError || 'command failed'}`);
+    const check = await run('npm', ['view', `@stryker-mutator/core@${STRYKER_VERSION}`, 'version'], { cwd: repoDir, timeoutMs: 30000 });
+    if (!ok(check)) throw new Error(`StrykerJS v${STRYKER_VERSION} unavailable (npm view @stryker-mutator/core@${STRYKER_VERSION} version failed): ${check.stderr || check.spawnError || 'command failed'}`);
   }
   await mkdir(stateDir, { recursive: true });
   const clone = resolve(stateDir, 'stryker-clone');
@@ -23,8 +25,8 @@ export async function refill({ repoDir, stateDir, testCmd, buildCmd = '', mutate
   const config = { testRunner: 'command', commandRunner: { command: `${buildCmd ? `${buildCmd} && ` : ''}${testCmd}` }, reporters: ['json'], mutate, concurrency: 2, timeoutMS: 60000, incremental: true, incrementalFile, tempDirName: resolve(stateDir, 'stryker-temp') };
   await writeFile(configPath, `export default ${JSON.stringify(config, null, 2)};\n`);
   let execution;
-  if (process.env.GRAVEYARD_STRYKER_CMD) execution = await run(process.execPath, [process.env.GRAVEYARD_STRYKER_CMD, configPath], { cwd: clone, timeoutMs });
-  else execution = await run('npx', ['--yes', '@stryker-mutator/core@10.2.0', 'run', configPath], { cwd: clone, timeoutMs });
+  if (process.env.GRAVEYARD_STRYKER_CMD) execution = await run(process.execPath, [process.env.GRAVEYARD_STRYKER_CMD, configPath], { cwd: clone, timeoutMs, env: strykerEnv() });
+  else execution = await run('npx', ['--yes', `@stryker-mutator/core@${STRYKER_VERSION}`, 'run', configPath], { cwd: clone, timeoutMs, env: strykerEnv() });
   const reportPath = join(clone, 'reports/mutation/mutation.json');
   let report;
   try { report = JSON.parse(await readFile(reportPath, 'utf8')); }
