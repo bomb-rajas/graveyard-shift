@@ -1,7 +1,8 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { run, runWithInput } from './exec.mjs';
+import { digZombie } from './gravedigger.mjs';
 
 function safeTestPath(file, testDir) {
   if (typeof file !== 'string' || !file || isAbsolute(file)) return false;
@@ -22,14 +23,20 @@ async function git(repoDir, args, options = {}) {
 export async function exhume({ sha, receiptsDir = 'runs', repoDir, testFileCmd, testDir = 'test' }) {
   if (typeof sha !== 'string' || sha.length < 7 || !/^[0-9a-f]+$/i.test(sha)) throw new Error('sha must be at least 7 hexadecimal characters');
   if (!repoDir || !testFileCmd) throw new Error('repoDir and testFileCmd are required');
-  const receiptsRoot = resolve(repoDir, receiptsDir);
-  const runDirs = await (await import('node:fs/promises')).readdir(receiptsRoot, { withFileTypes: true });
+  const receiptsRoot = resolve(receiptsDir);
+  const runDirs = await readdir(receiptsRoot, { withFileTypes: true });
   const matches = [];
+  const directFiles = runDirs.filter((entry) => entry.isFile() && entry.name.endsWith('.json'));
+  for (const entry of directFiles) {
+    const path = join(receiptsRoot, entry.name);
+    const receipt = JSON.parse(await readFile(path, 'utf8'));
+    if (typeof receipt.id === 'string' && receipt.id.startsWith(sha)) matches.push({ receipt, path });
+  }
   for (const entry of runDirs) {
     if (!entry.isDirectory()) continue;
     const receiptDir = join(receiptsRoot, entry.name, 'receipts');
     let files;
-    try { files = await (await import('node:fs/promises')).readdir(receiptDir); } catch (error) { if (error.code === 'ENOENT') continue; throw error; }
+    try { files = await readdir(receiptDir); } catch (error) { if (error.code === 'ENOENT') continue; throw error; }
     for (const name of files) {
       if (!name.endsWith('.json')) continue;
       const path = join(receiptDir, name);
@@ -46,24 +53,33 @@ export async function exhume({ sha, receiptsDir = 'runs', repoDir, testFileCmd, 
   const tempDir = await mkdtemp(join(tempParent, 'exhume-')).catch(() => mkdtemp(join(tmpdir(), 'graveyard-exhume-')));
   const worktrees = [join(tempDir, 'zombie'), join(tempDir, 'today')];
   const cleanup = async () => {
-    for (const worktree of worktrees) {
+    for (const worktree of new Set(worktrees)) {
       await run('git', ['-C', repoDir, 'worktree', 'remove', '--force', worktree]);
       await rm(worktree, { recursive: true, force: true });
     }
     await rm(tempDir, { recursive: true, force: true });
   };
   try {
-    for (const worktree of worktrees) await git(repoDir, ['worktree', 'add', '--detach', worktree, 'HEAD']);
-    const patch = await readFile(isAbsolute(receipt.patchPath) ? receipt.patchPath : resolve(repoDir, receipt.patchPath));
-    const applied = await runWithInput('git', ['-C', worktrees[0], 'apply'], patch, { cwd: worktrees[0] });
-    if (applied.code !== 0) throw new Error(`receipt patch failed: ${applied.stderr}`);
+    if (receipt.kind === 'mutant') {
+      for (const worktree of worktrees) await git(repoDir, ['worktree', 'add', '--detach', worktree, 'HEAD']);
+      const patch = await readFile(isAbsolute(receipt.patchPath) ? receipt.patchPath : resolve(receipt.patchPath));
+      const applied = await runWithInput('git', ['-C', worktrees[0], 'apply'], patch, { cwd: worktrees[0] });
+      if (applied.code !== 0) throw new Error(`receipt patch failed: ${applied.stderr}`);
+    } else {
+      const dug = await digZombie(repoDir, receipt.id, tempDir);
+      if (dug.status !== 'dug') throw new Error(`could not replay fix receipt: ${dug.reason}`);
+      worktrees[0] = dug.worktree;
+      await git(repoDir, ['worktree', 'add', '--detach', worktrees[1], 'HEAD']);
+    }
     for (const worktree of worktrees) {
       for (const file of receipt.testFiles) {
-        const shown = await git(repoDir, ['show', `HEAD:${file}`]);
         const target = join(worktree, file);
+        let contents;
+        try { contents = (await git(repoDir, ['show', `HEAD:${file}`])).stdout; }
+        catch { contents = await readFile(join(root, file), 'utf8'); }
         const { mkdir } = await import('node:fs/promises');
         await mkdir(dirname(target), { recursive: true });
-        await writeFile(target, shown.stdout);
+        await writeFile(target, contents);
       }
     }
     const execute = async (worktree) => {
