@@ -1,13 +1,14 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { run, runWithInput } from './exec.mjs';
+import { isTestFile } from './paths.mjs';
 
 export function isSourceFile(path) {
   const normalized = path.replaceAll('\\', '/').replace(/^\.\//, '');
   const parts = normalized.split('/');
   const basename = parts.at(-1) ?? '';
-  if (parts.some((part) => ['test', 'tests', '__tests__', 'docs', '.github'].includes(part))) return false;
-  if (/\.md$/i.test(basename) || /\.json$/i.test(basename) || /\.(test|spec)\.[^.]+$/i.test(basename)) return false;
+  if (parts.some((part) => ['docs', '.github'].includes(part))) return false;
+  if (/\.md$/i.test(basename) || /\.json$/i.test(basename) || isTestFile(path)) return false;
   return true;
 }
 

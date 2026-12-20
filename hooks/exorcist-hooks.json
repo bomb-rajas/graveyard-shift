@@ -1,0 +1,1 @@
+{"hooks":{"PreToolUse":[{"hooks":[{"id":"graveyard-block-non-test-edits","shell":"bash","command":"node <ABS path filled at runtime>","onFailure":"block"}]}]}}
