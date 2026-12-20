@@ -31,7 +31,7 @@ test('max-zombies 0 skips fix commits and proceeds directly to refill', async (t
   process.chdir(dir);
   const options = parseArgs(['--repo', repoDir, '--test-cmd', 'node --test test/', '--test-file-cmd', 'node --test {files}', '--dry-run', '--refill', '--mutate', 'src/**/*.mjs', '--state-dir', stateDir, '--max-zombies', '0']);
   await night(options);
-  const files = await (await import('node:fs/promises')).readdir(join(dir, 'runs'));
+  const files = (await (await import('node:fs/promises')).readdir(join(dir, 'runs'))).filter((file) => file.endsWith('.log'));
   const logs = await readFile(join(dir, 'runs', files[0]), 'utf8');
   assert.equal(options.maxZombies, 0);
   assert.match(logs, /refill_done/);

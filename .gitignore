@@ -13,3 +13,7 @@ runs/chaos-*.log
 runs/demo-*.log
 runs/dryrun-*.log
 runs/night-interrupted-*.log
+runs/chaos-*/
+runs/demo-*/
+runs/dryrun-*/
+runs/night-interrupted-*/

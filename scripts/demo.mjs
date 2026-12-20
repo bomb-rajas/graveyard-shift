@@ -27,4 +27,6 @@ if (code !== 0) process.exitCode = code;
 else {
   try { const log = await readFile(join(root, 'work', 'ledger.json'), 'utf8'); console.log(`demo complete: ${fixture.repoDir}; ledger entries=${Object.keys(JSON.parse(log)).length}`); }
   catch { console.log(`demo complete: ${fixture.repoDir}`); }
+  const reportDirs = (await (await import('node:fs/promises')).readdir(join(process.cwd(), 'runs'), { withFileTypes: true })).filter((entry) => entry.isDirectory() && entry.name.startsWith('demo-')).sort((a, b) => b.name.localeCompare(a.name));
+  if (reportDirs[0]) console.log(`report: ${join(process.cwd(), 'runs', reportDirs[0].name, 'report.html')}`);
 }

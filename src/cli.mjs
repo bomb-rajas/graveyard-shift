@@ -11,6 +11,7 @@ import { runZombie } from './workflow.mjs';
 import { refill } from './refill.mjs';
 import { cancelRunningTirion } from './exorcist.mjs';
 import { waitGate as pollGate } from './gate.mjs';
+import { writeReport } from './undertaker.mjs';
 
 const VALUE_FLAGS = new Set(['--repo','--test-cmd','--test-file-cmd','--build-cmd','--gh-repo','--sonar-project','--tag','--state-dir','--max-zombies','--max-tirion-calls','--hours','--max-model-usd','--mutate','--test-dir']);
 export function parseArgs(argv) {
@@ -128,7 +129,10 @@ export async function night(options) {
     if (tirionCalls >= options.maxTirionCalls) { await log('stop', { reason: 'max_tirion_calls' }); break; }
   }
   if (!queue.length || queueIndex >= queue.length && (!options.refill || refillDone)) await log('stop', { reason: 'queue_empty' });
-  return { path, queue: queue.length };
+  const outDir = join('runs', `${options.tag}-${stamp}`);
+  try { await writeReport({ stateDir, logPath: path, outDir, repoDir, ghRepo: options.ghRepo, sonarProject: options.sonarProject }); }
+  catch (error) { await log('report_failed', { error: error.message }); }
+  return { path, outDir, queue: queue.length };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
@@ -137,7 +141,19 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   process.once('SIGINT', () => onSignal('SIGINT')); process.once('SIGTERM', () => onSignal('SIGTERM'));
   try {
     const [command, ...args] = process.argv.slice(2);
-    if (command !== 'night') throw new Error('usage: graveyard night --repo <dir> --test-cmd <cmd> --test-file-cmd <cmd> [options]');
-    await night(parseArgs(args));
+    if (command === 'report') {
+      const reportOptions = { stateDir: '.work' };
+      const flags = new Set(['--state-dir', '--log', '--out', '--repo', '--gh-repo', '--sonar-project']);
+      for (let i = 0; i < args.length; i += 1) {
+        const key = args[i];
+        if (!flags.has(key) || args[i + 1] === undefined) throw new Error(`invalid report option: ${key}`);
+        const option = key === '--log' ? 'logPath' : key === '--out' ? 'outDir' : key.slice(2).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+        reportOptions[option] = args[++i];
+      }
+      if (!reportOptions.logPath || !reportOptions.outDir) throw new Error('usage: graveyard report --state-dir <dir> --log <path> --out <dir> [--repo <dir>] [--gh-repo o/r] [--sonar-project key]');
+      console.log((await writeReport(reportOptions)).reportPath);
+    } else if (command === 'night') await night(parseArgs(args));
+    else throw new Error('usage: graveyard night|report [options]');
+
   } catch (error) { console.error(`graveyard: ${error.message}`); process.exitCode = 1; }
 }

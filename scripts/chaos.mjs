@@ -9,6 +9,7 @@ const count = process.env.CHAOS_N === undefined ? 100 : Number(process.env.CHAOS
 const root = await mkdtemp(join(tmpdir(), 'graveyard-chaos-'));
 let kills = 0; let buried = 0; let dupBranches = 0; let dupPrs = 0; let dupMerges = 0; let unfinished = false;
 const sleep = (ms) => new Promise((resolveSleep) => setTimeout(resolveSleep, ms));
+const waitForExit = (child) => child.exitCode !== null ? Promise.resolve(child.exitCode) : child.signalCode !== null ? Promise.resolve(null) : new Promise((resolveExit) => child.once('exit', resolveExit));
 try {
   for (let i = 0; i < count + 3; i++) {
     const iteration = join(root, String(i)); const fixture = await makeFixture(join(iteration, 'repo'));
@@ -27,9 +28,9 @@ try {
       await sleep(50 + Math.floor(Math.random() * 2951));
       if (first.exitCode === null) { first.kill('SIGKILL'); kills++; }
     }
-    await new Promise((resolveExit) => first.once('exit', resolveExit));
+    await waitForExit(first);
     const resumed = spawn(childArgs[0], childArgs.slice(1), { env, stdio: 'ignore' });
-    const code = await new Promise((resolveExit) => resumed.once('exit', (value) => resolveExit(value ?? 1)));
+    const code = await waitForExit(resumed);
     if (code !== 0) { console.error(`chaos iteration ${i + 1} failed`); process.exitCode = 1; break; }
     let ledger = {}; try { ledger = JSON.parse(await readFile(join(stateDir, 'ledger.json'), 'utf8')); } catch {}
     for (const entry of Object.values(ledger)) { if (entry.state === 'buried') buried++; else if (!['skipped', 'at_large'].includes(entry.state)) unfinished = true; }

@@ -1,0 +1,16 @@
+Fix the "Graveyard Shift" SonarCloud gate, which is now ERROR on main (new_security_rating), plus five review findings. NEVER add NOSONAR, sonar exclusions or suppression comments. Fix the code so the analyzer is satisfied.
+
+Sonar issues on main:
+1. scripts/try-zombie.mjs:25 jssecurity:S8707 "Path Traversal via faulty LLM-supplied CLI arguments". `join(resolve(zombieDir), relativePath)` uses argv directly. Resolve the destination, check it stays inside `resolve(zombieDir)` + sep (with realpath of the parent), and build it from the validated value.
+2. src/exec.mjs:41 jssecurity:S8705 "Command Argument Injection via faulty LLM-supplied CLI arguments". This is spawn reached from try-zombie's argv. In try-zombie, don't pass the argv-derived path into a shell string unvalidated. Allow only `[A-Za-z0-9._/-]` path characters (reject everything else before use), and keep the existing checks. If the taint flow still reaches spawn, pass the path as a separate argv element instead of interpolating it into `sh -c` (e.g. `sh -c '<cmd with {files} replaced by "$1">' sh <path>`).
+3. hooks/block-non-test-edits.mjs:79 javascript:S4036 (PATH contains writable dirs). Call git by absolute path, resolved once at startup from fixed dirs (/usr/bin/git, /opt/homebrew/bin/git, /usr/local/bin/git, first that exists), or pass an env with a fixed PATH.
+
+Review findings:
+4. Hook shell allowlist: `rg`, `find`, `git diff` take arbitrary flags. `rg --pre <cmd>`, `find -exec/-execdir/-ok/-delete/-fprint*/-fls`, `git diff --output=...` and `--ext-diff` all run or write things. Block those flags. Also block `sed -e/--expression` with an `e` command, or simply allow `sed` only with `-n` and a pure `<n>,<m>p` script. Add tests that each of these is blocked and normal reads still pass.
+5. try-zombie runs the test before the Judge's banned-API check. Run the Judge's same source-as-text / banned-token check (import it from src/judge.mjs rather than copying it) on the file first, and refuse with a clear message on a match.
+6. try-zombie reports any non-zero exit as KILLED, even a load failure (SyntaxError, MODULE_NOT_FOUND). Reuse the Judge's load-failure detection and print `ZOMBIE: BROKEN TEST (<reason>)` instead.
+7. A killed try-zombie leaves its copy behind, and the next call refuses forever. If the destination exists and is untracked in the zombie worktree, remove it and continue. Also remove empty directories it created.
+8. src/exorcist.mjs: `ok` ORs `outcome.status==='completed'`. Require `exit_code===0 && exit_classification==='success'` (outcome may be checked additionally, not alternatively). Retry feedback and `usageLimit` detection must use stderr + `final_text` only, not the raw JSON stdout.
+9. src/cli.mjs: with `--max-zombies 0 --refill`, the night refills and then stops at max_zombies without processing mutants. Make the cap count fix commits only, so mutants from refill are still processed (the --max-tirion-calls budget and --hours still bound them).
+
+Tests for each item. `npm test`, `npm run demo` and `CHAOS_N=10 npm run chaos` must exit 0, and every src file stays at or above 80% line coverage. No new dependencies. Don't touch docs/, README.md, .ref/ or evidence/. Don't commit. Give a short summary of what's done and what isn't.
