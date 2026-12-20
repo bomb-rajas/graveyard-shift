@@ -9,7 +9,7 @@ import { inspectChanges } from './worktree-status.mjs';
 let activeTirionController;
 export function cancelRunningTirion() { activeTirionController?.abort(new Error('interrupted')); }
 
-export async function exorcise({ branchDir, zombieDir, sha, patch, testCmd, attempt, feedback, subject = '', tirionBin = 'tirion', profileArgs = [], evidenceDir, sessionStorePath, timeoutSec = 900, testDir = 'test' }) {
+export async function exorcise({ branchDir, zombieDir, sha, patch, testCmd, testFileCmd, attempt, feedback, subject = '', tirionBin = 'tirion', profileArgs = [], evidenceDir, sessionStorePath, timeoutSec = 900, testDir = 'test' }) {
   await mkdir(evidenceDir, { recursive: true });
   await run('git', ['reset', '--hard'], { cwd: branchDir });
   await run('git', ['clean', '-fdx', '-e', 'node_modules'], { cwd: branchDir });
@@ -22,12 +22,16 @@ export async function exorcise({ branchDir, zombieDir, sha, patch, testCmd, atte
   const prompt = [
     `Zombie commit: ${sha}`, `Commit subject: ${subject}`, `Attempt: ${attempt}`,
     `Test command: ${Array.isArray(testCmd) ? testCmd.join(' ') : testCmd ?? ''}`,
+    `Single-file test command: ${testFileCmd ?? '(not configured)'}`,
     `Create exactly one new test file under ${testDir}/; never edit or delete existing files.`,
+    `Before you finish, run \`node ${fileURLToPath(new URL('../scripts/try-zombie.mjs', import.meta.url))} <your test file>\` and iterate until it prints ZOMBIE: KILLED, while the test still passes on HEAD with the test command.`,
     'Do not read source as text; tests must import the library normally.',
     'Write a test that passes on HEAD and fails if the zombie patch below is applied.',
     feedback ? `Feedback: ${feedback}` : '', 'Zombie patch:', patch,
   ].filter(Boolean).join('\n\n');
-  const allowedEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => /^(PATH|HOME|USER|SHELL|TMPDIR|LANG|TIRION_.*|OPENAI_.*|ANTHROPIC_.*)$/.test(key)));
+  const allowedEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => /^(PATH|HOME|USER|SHELL|TMPDIR|LANG|TIRION_.*|OPENAI_.*|ANTHROPIC_.*|GRAVEYARD_ZOMBIE_DIR|GRAVEYARD_TEST_FILE_CMD)$/.test(key)));
+  allowedEnv.GRAVEYARD_ZOMBIE_DIR = resolve(zombieDir);
+  allowedEnv.GRAVEYARD_TEST_FILE_CMD = Array.isArray(testFileCmd) ? testFileCmd.join(' ') : String(testFileCmd ?? '');
   const profile = createShellSubagentProfile({ id: `graveyard-tirion-${sha}-${attempt}`, name: 'Graveyard Tirion exorcist', command: tirionBin, args: ['-C', branchDir, '--prompt', prompt, '--format', 'result-json', '--access', 'workspace', '--hooks-config', `@${hooksFile}`, '--timeout', String(timeoutSec), ...profileArgs], timeoutMs: timeoutSec * 1000, env: allowedEnv });
   const supervisor = new SubagentSupervisor({ store: new FileSubagentSessionStore(sessionStorePath ?? join(resolve(evidenceDir), 'sessions.json')) });
   let result;
@@ -47,5 +51,5 @@ export async function exorcise({ branchDir, zombieDir, sha, patch, testCmd, atte
   try { tirionJson = JSON.parse(normalized.stdout); } catch { tirionJson = null; }
   const cleanChanges = status.ok && status.noDeletedLines && status.entries.every(({ code, path }) => ['??', 'A '].includes(code) && isTestFile(path));
   const usageLimit = /usage.?limit|quota exceeded|rate.?limit/i.test(`${normalized.stderr} ${normalized.stdout}`);
-  return { ok: normalized.code === 0 && !normalized.timedOut && !normalized.spawnError && tirionJson?.result?.status === 'success' && testFiles.length > 0 && cleanChanges, usageLimit, errorText: `${normalized.stderr} ${normalized.stdout}`.slice(-2000), final_text: tirionJson?.result?.final_text ?? tirionJson?.result?.finalText ?? '', testFiles, tirionJson, jsonPath };
+  return { ok: normalized.code === 0 && !normalized.timedOut && !normalized.spawnError && ((tirionJson?.exit_code === 0 && tirionJson?.exit_classification === 'success') || tirionJson?.outcome?.status === 'completed') && testFiles.length > 0 && cleanChanges, usageLimit, errorText: `${normalized.stderr} ${normalized.stdout}`.slice(-2000), final_text: tirionJson?.final_text ?? '', testFiles, tirionJson, jsonPath };
 }

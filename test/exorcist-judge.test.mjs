@@ -22,7 +22,7 @@ async function setup(t, mode = 'kill', runExorcist = true) {
   const fakeBin = join(dir, 'fake-tirion');
   await writeFile(fakeBin, `#!/bin/sh\nexec "${process.execPath}" "${join(process.cwd(), 'test/helpers/fake-tirion.mjs')}" "$@"\n`);
   await chmod(fakeBin, 0o755);
-  const result = runExorcist ? await exorcise({ branchDir, zombieDir, sha: walkingSha, patch, testCmd: ['node', '--test'], attempt: 1, evidenceDir: join(dir, 'evidence'), tirionBin: fakeBin, feedback: `FAKE_TIRION_MODE=${mode}` }) : null;
+  const result = runExorcist ? await exorcise({ branchDir, zombieDir, sha: walkingSha, patch, testCmd: ['node', '--test'], testFileCmd: 'node --test {files}', attempt: 1, evidenceDir: join(dir, 'evidence'), tirionBin: fakeBin, feedback: `FAKE_TIRION_MODE=${mode}` }) : null;
   return { dir, repoDir, branchDir, zombieDir, patch, result };
 }
 
@@ -78,10 +78,35 @@ test('judge copies only new test files and removes copies for safe reruns', asyn
   assert.equal(await readFile(join(zombieDir, 'test/lower.test.mjs')).then(() => true, () => false), false);
 });
 
-test('exorcise exports the split worktree contract', async (t) => {
+test('exorcise accepts the flat Tirion result-json contract', async (t) => {
+  const fixture = JSON.parse(await readFile(join(process.cwd(), 'test/fixtures/tirion-result.json'), 'utf8'));
+  assert.equal(fixture.exit_code, 0);
+  assert.equal(fixture.exit_classification, 'success');
+  assert.equal(fixture.final_text, 'Added `test/integration/x.js` …');
+  assert.equal(Object.hasOwn(fixture, 'result'), false);
   const { result } = await setup(t);
   assert.equal(result.ok, true);
+  assert.match(result.final_text, /Added test\/exorcist\.test\.mjs/);
   assert.deepEqual(result.testFiles, ['test/exorcist.test.mjs']);
+});
+
+test('try-zombie kills and leaves walking tests without retaining copied files', async (t) => {
+  const { branchDir, zombieDir } = await setup(t, 'kill', false);
+  const script = join(process.cwd(), 'scripts/try-zombie.mjs');
+  const invoke = async (path) => run(process.execPath, [script, path], {
+    cwd: branchDir,
+    env: { GRAVEYARD_ZOMBIE_DIR: zombieDir, GRAVEYARD_TEST_FILE_CMD: 'node --test {files}' },
+  });
+  for (const [name, content, expected] of [
+    ['killing.test.mjs', "import test from 'node:test'; import assert from 'node:assert/strict'; import { clamp } from '../src/math.mjs'; test('lower clamp', () => assert.equal(clamp(-2, 0, 10), 0));\n", /ZOMBIE: KILLED/],
+    ['walking.test.mjs', "import test from 'node:test'; import assert from 'node:assert/strict'; import { clamp } from '../src/math.mjs'; test('upper clamp', () => assert.equal(clamp(12, 0, 10), 10));\n", /ZOMBIE: STILL WALKING/],
+  ]) {
+    const relativePath = `test/${name}`;
+    await writeFile(join(branchDir, relativePath), content);
+    const result = await invoke(relativePath);
+    assert.match(result.stdout, expected);
+    assert.equal(await readFile(join(zombieDir, relativePath)).then(() => true, () => false), false);
+  }
 });
 
 test('isTestFile recognizes test directories and filename suffixes only', () => {
@@ -93,10 +118,11 @@ test('hook enforces safe shell commands, permits reads, and allows re-editing on
   const { repoDir } = await setup(t);
   const hook = join(process.cwd(), 'hooks/block-non-test-edits.mjs');
   const check = (tool_name, tool_input) => runWithInput(process.execPath, [hook], JSON.stringify({ tool_name, cwd: repoDir, tool_input }), { cwd: repoDir });
-  for (const command of ['sed -i src/a.js', 'cat > src/x.js', 'rm test/x.test.js', 'node --test; touch src/a.js']) {
+  for (const command of ['sed -i src/a.js', 'cat > src/x.js', 'rm test/x.test.js', 'node --test; touch src/a.js', 'node other.mjs']) {
     for (const tool of ['Bash', 'shell', 'exec_command']) assert.equal((await check(tool, { command })).code, 2);
   }
-  for (const command of ['node --test test/x.test.js', 'npx tap --no-coverage test/x.js']) {
+  const tryZombie = `node ${join(process.cwd(), 'scripts/try-zombie.mjs')} test/x.test.js`;
+  for (const command of ['node --test test/x.test.js', 'npx tap --no-coverage test/x.js', tryZombie]) {
     for (const tool of ['Bash', 'shell', 'exec_command']) assert.equal((await check(tool, { command })).code, 0);
   }
   for (const tool of ['read_slice', 'read', 'grep', 'glob', 'list', 'ls', 'view', 'task_output', 'read_tool_output']) {

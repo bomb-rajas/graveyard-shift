@@ -1,6 +1,7 @@
 import { lstat, realpath } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { isTestFile } from '../src/paths.mjs';
 
 let input = '';
@@ -34,7 +35,7 @@ if (shellTools.has(toolName)) {
   const hasDangerousToken = tokens.some((token) => dangerousTokens.has(token) || token.startsWith('-i'));
   const [program, subcommand] = tokens;
   let allowed = false;
-  if (program === 'node') allowed = tokens[1] === '--test';
+  if (program === 'node') allowed = tokens[1] === '--test' || (tokens.length === 3 && tokens[1] === fileURLToPath(new URL('../scripts/try-zombie.mjs', import.meta.url)) && !isAbsolute(tokens[2]) && !tokens[2].split('/').includes('..') && isTestFile(tokens[2]));
   else if (program === 'npx') allowed = tokens[1] === 'tap';
   else if (program === 'npm') allowed = tokens.length === 2 && subcommand === 'test';
   else if (program === 'git') allowed = ['status', 'diff', 'log', 'show'].includes(subcommand);
