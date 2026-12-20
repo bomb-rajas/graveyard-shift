@@ -33,7 +33,7 @@ export async function baseline(repoDir, testCmd, { timeoutMs = 120000 } = {}) {
     if (added.code !== 0) return { ok: false, code: added.code, logTail: added.stderr.slice(-4000), durationMs: Date.now() - started };
     await prepareWorktree(repoDir, worktree);
     const result = await examine(worktree, testCmd, { timeoutMs });
-    return { ok: result.walking, code: result.code, logTail: result.logTail, durationMs: Date.now() - started };
+    return { ok: result.walking, code: result.code, ...(result.timedOut ? { timedOut: true } : {}), ...(result.error ? { error: result.error } : {}), logTail: result.logTail, durationMs: Date.now() - started };
   } finally {
     await run('git', ['worktree', 'remove', '--force', worktree], { cwd: repoDir });
     await rm(workDir, { recursive: true, force: true });

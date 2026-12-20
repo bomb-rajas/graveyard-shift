@@ -2,15 +2,16 @@ import { spawn } from 'node:child_process';
 
 const CAPTURE_LIMIT = 1024 * 1024;
 
-function appendTail(current, chunk) {
-  const value = current + chunk;
-  return value.length > CAPTURE_LIMIT ? value.slice(-CAPTURE_LIMIT) : value;
+function appendTail(current, chunk, maxBytes, encoding) {
+  const value = encoding === 'buffer' ? Buffer.concat([current, chunk]) : current + chunk;
+  if (maxBytes === Infinity || value.length <= maxBytes) return value;
+  return encoding === 'buffer' ? value.subarray(value.length - maxBytes) : value.slice(-maxBytes);
 }
 
-function execute(cmd, args = [], { cwd, timeoutMs, env } = {}, input) {
+function execute(cmd, args = [], { cwd, timeoutMs, env, maxBytes = CAPTURE_LIMIT, encoding = 'utf8' } = {}, input) {
   return new Promise((resolve) => {
-    let stdout = '';
-    let stderr = '';
+    let stdout = encoding === 'buffer' ? Buffer.alloc(0) : '';
+    let stderr = encoding === 'buffer' ? Buffer.alloc(0) : '';
     let timedOut = false;
     let settled = false;
     let timer;
@@ -30,16 +31,22 @@ function execute(cmd, args = [], { cwd, timeoutMs, env } = {}, input) {
       return;
     }
 
-    child.stdout?.setEncoding('utf8');
-    child.stderr?.setEncoding('utf8');
-    child.stdout?.on('data', (chunk) => { stdout = appendTail(stdout, chunk); });
-    child.stderr?.on('data', (chunk) => { stderr = appendTail(stderr, chunk); });
+    if (encoding !== 'buffer') {
+      child.stdout?.setEncoding('utf8');
+      child.stderr?.setEncoding('utf8');
+    }
+    child.stdout?.on('data', (chunk) => { stdout = appendTail(stdout, chunk, maxBytes, encoding); });
+    child.stderr?.on('data', (chunk) => { stderr = appendTail(stderr, chunk, maxBytes, encoding); });
     child.on('error', (error) => {
-      stderr = appendTail(stderr, error.message);
+      const message = encoding === 'buffer' ? Buffer.from(error.message) : error.message;
+      stderr = appendTail(stderr, message, maxBytes, encoding);
       finish(1, error.code ?? 'UNKNOWN');
     });
     child.on('close', (code) => finish(code));
-    if (input !== undefined) child.stdin.end(input);
+    if (input !== undefined) {
+      child.stdin.on('error', () => {});
+      child.stdin.end(input);
+    }
 
     if (timeoutMs != null && timeoutMs >= 0) {
       timer = setTimeout(() => {

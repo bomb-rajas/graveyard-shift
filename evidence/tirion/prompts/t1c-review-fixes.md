@@ -9,3 +9,6 @@ You are working on "Graveyard Shift" (read docs/plan.md). A second review of the
 7. src/examiner.mjs baseline: pass through timedOut and error; test a failing baseline (`node -e "process.exit(3)"`) returns ok:false code 3.
 
 Rules: plain ESM, don't touch docs/, README.md, .ref/, evidence/. `npm test` must exit 0. Do not commit. Short summary reply.
+
+ALSO (SonarQube, main): fix at the root, no NOSONAR/suppression:
+- hooks/block-non-test-edits.mjs:25 javascript:S8786 "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking." Rewrite that check without a backtracking-prone regex (e.g. split/tokenize the command) keeping the hook tests green.

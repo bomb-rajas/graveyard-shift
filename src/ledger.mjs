@@ -1,4 +1,4 @@
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
 let temporaryCounter = 0;
@@ -9,7 +9,9 @@ export async function openLedger(path) {
   let entries = {};
   let recoveredCorrupt = false;
   try {
-    entries = JSON.parse(await readFile(path, 'utf8'));
+    const parsed = JSON.parse(await readFile(path, 'utf8'));
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || Object.getPrototypeOf(parsed) !== Object.prototype) throw new SyntaxError('Ledger must contain a plain object');
+    entries = parsed;
   } catch (error) {
     if (error.code === 'ENOENT') {
       // New ledger.
@@ -27,11 +29,17 @@ export async function openLedger(path) {
       const previous = entries[sha] ?? {};
       const history = [...(previous.history ?? [])];
       if (patch.state !== undefined && patch.state !== previous.state) history.push({ state: patch.state, ts: new Date().toISOString() });
-      entries = { ...entries, [sha]: { ...previous, ...patch, history } };
+      const updated = { ...entries, [sha]: { ...previous, ...patch, history } };
       await mkdir(dirname(path), { recursive: true });
       const temporary = `${path}.${process.pid}.${Date.now()}.${temporaryCounter++}.tmp`;
-      await writeFile(temporary, `${JSON.stringify(entries, null, 2)}\n`, 'utf8');
-      await rename(temporary, path);
+      try {
+        await writeFile(temporary, `${JSON.stringify(updated, null, 2)}\n`, 'utf8');
+        await rename(temporary, path);
+      } catch (error) {
+        await rm(temporary, { force: true });
+        throw error;
+      }
+      entries = updated;
       return entries[sha];
     });
     writes = operation.catch(() => {});

@@ -22,8 +22,21 @@ const toolName = String(event.tool_name ?? '');
 const toolInput = event.tool_input ?? {};
 if (toolName === 'Bash') {
   const command = String(toolInput.command ?? '');
-  const allowed = /^(?:node\s+--test(?:\s+[^>]+)?|npx\s+tap(?:\s+--no-coverage)?(?:\s+[^>]+)?|npm\s+test|git\s+(?:status|diff|log|show)(?:\s+[^>]+)?|ls(?:\s+[^>]+)?|cat(?:\s+[^>]+)?|grep(?:\s+[^>]+)?|rg(?:\s+[^>]+)?|find(?:\s+[^>]+)?|head(?:\s+[^>]+)?|sed\s+-n(?:\s+[^>]+)?)$/;
-  if (!allowed.test(command) || /[;&|`$()\n]|(?:>>?|\btee\b|(?:^|\s)-i\S*|\brm\b|\bmv\b|\bcp\b|\bgit\s+(?:checkout|reset|apply|mv|rm)\b)/.test(command)) block(`Blocked Bash command: ${command}`);
+  const tokens = command.trim().split(/\s+/);
+  const forbiddenCharacters = new Set([';', '&', '|', '`', '$', '(', ')', '\n', '>', '<']);
+  const dangerousTokens = new Set(['tee', 'rm', 'mv', 'cp']);
+  const hasForbiddenCharacter = [...command].some((character) => forbiddenCharacters.has(character));
+  const hasDangerousToken = tokens.some((token) => dangerousTokens.has(token) || token.startsWith('-i'));
+  const [program, subcommand] = tokens;
+  let allowed = false;
+  if (program === 'node') allowed = tokens[1] === '--test';
+  else if (program === 'npx') allowed = tokens[1] === 'tap';
+  else if (program === 'npm') allowed = tokens.length === 2 && subcommand === 'test';
+  else if (program === 'git') allowed = ['status', 'diff', 'log', 'show'].includes(subcommand);
+  else if (['ls', 'cat', 'grep', 'rg', 'find', 'head'].includes(program)) allowed = true;
+  else if (program === 'sed') allowed = tokens[1] === '-n';
+  const validTokens = tokens.every((token) => /^[\w./:=+-]+$/.test(token));
+  if (!allowed || !validTokens || hasForbiddenCharacter || hasDangerousToken || (program === 'git' && ['checkout', 'reset', 'apply', 'mv', 'rm'].includes(subcommand))) block(`Blocked Bash command: ${command}`);
   process.exit(0);
 }
 

@@ -13,13 +13,13 @@ export function isSourceFile(path) {
 }
 
 async function changedFiles(repoDir, sha) {
-  const result = await run('git', ['-c', 'core.quotepath=off', 'diff-tree', '--no-commit-id', '--name-only', '-r', '-z', '--no-renames', sha], { cwd: repoDir });
+  const result = await run('git', ['--literal-pathspecs', '-c', 'core.quotepath=off', 'diff-tree', '--no-commit-id', '--name-only', '-r', '-z', '--no-renames', sha], { cwd: repoDir });
   return result.code === 0 ? result.stdout.split('\0').filter(Boolean) : [];
 }
 
 export async function listFixCommits(repoDir, { limit = 500 } = {}) {
   if (limit <= 0) return [];
-  const result = await run('git', ['log', '--no-merges', '--format=%H%x00%s%x00%cI%x00'], { cwd: repoDir });
+  const result = await run('git', ['log', '--no-merges', '--grep=fix', '-i', '--format=%H%x00%s%x00%cI%x00'], { cwd: repoDir, maxBytes: Infinity });
   if (result.code !== 0) throw new Error(`git log failed: ${result.stderr}`);
   const commits = [];
   const blocks = result.stdout.split(/\r?\n(?=[0-9a-f]{40}\0)/);
@@ -40,21 +40,24 @@ async function removeWorktree(repoDir, worktree) {
 }
 
 export async function prepareWorktree(repoDir, worktree) {
-  try {
-    await lstat(join(repoDir, 'node_modules'));
-    const modules = join(worktree, 'node_modules');
-    let hasModules = true;
-    try { await lstat(modules); } catch (error) { if (error.code === 'ENOENT') hasModules = false; else throw error; }
-    if (!hasModules) await symlink(resolve(repoDir, 'node_modules'), modules, process.platform === 'win32' ? 'junction' : 'dir');
-    const excludeResult = await run('git', ['-C', worktree, 'rev-parse', '--git-path', 'info/exclude']);
-    if (excludeResult.code === 0) {
-      const excludePath = resolve(worktree, excludeResult.stdout.trim());
-      let content = '';
-      try { content = await readFile(excludePath, 'utf8'); } catch {}
-      if (!content.split(/\r?\n/).includes('node_modules')) await appendFile(excludePath, `${content.endsWith('\n') || !content ? '' : '\n'}node_modules\n`, 'utf8');
+  try { await lstat(join(repoDir, 'node_modules')); } catch (error) {
+    if (error.code === 'ENOENT') return;
+    throw error;
+  }
+  const modules = join(worktree, 'node_modules');
+  let hasModules = true;
+  try { await lstat(modules); } catch (error) { if (error.code === 'ENOENT') hasModules = false; else throw error; }
+  if (!hasModules) await symlink(resolve(repoDir, 'node_modules'), modules, process.platform === 'win32' ? 'junction' : 'dir');
+  const excludeResult = await run('git', ['-C', worktree, 'rev-parse', '--git-path', 'info/exclude']);
+  if (excludeResult.code === 0) {
+    // shortcut: this edits the shared exclude file for linked worktrees.
+    const excludePath = resolve(worktree, excludeResult.stdout.trim());
+    await mkdir(join(excludePath, '..'), { recursive: true });
+    let content = '';
+    try { content = await readFile(excludePath, 'utf8'); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+    if (!content.split(/\r?\n/).includes('node_modules')) {
+      await appendFile(excludePath, `${content.endsWith('\n') || !content ? '' : '\n'}node_modules\n`, 'utf8');
     }
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
   }
 }
 
@@ -75,13 +78,13 @@ export async function digZombie(repoDir, sha, workDir) {
     await removeWorktree(repoDir, worktree);
     return { status: 'skipped', reason: 'no_source_files' };
   }
-  const shown = await run('git', ['-c', 'core.quotepath=off', 'diff-tree', '-p', '--no-ext-diff', '--no-textconv', '--binary', '--no-renames', `${sha}^`, sha, '--', ...files], { cwd: repoDir });
-  if (shown.code !== 0 || !shown.stdout) {
+  const shown = await run('git', ['--literal-pathspecs', '-c', 'core.quotepath=off', 'diff-tree', '-p', '--no-ext-diff', '--no-textconv', '--binary', '--no-renames', `${sha}^`, sha, '--', ...files], { cwd: repoDir, encoding: 'buffer', maxBytes: Infinity });
+  if (shown.code !== 0 || !shown.stdout.length) {
     await removeWorktree(repoDir, worktree);
     return { status: 'skipped', reason: 'no_patch' };
   }
   const patch = shown.stdout;
-  await writeFile(join(workDir, `${sha}.patch`), patch, 'utf8');
+  await writeFile(join(workDir, `${sha}.patch`), patch);
   const applied = await runWithInput('git', ['apply', '-R'], patch, { cwd: worktree });
   if (applied.code !== 0) {
     await removeWorktree(repoDir, worktree);
