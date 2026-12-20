@@ -1,4 +1,4 @@
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import {
   AgentWorkflowRunner, FileOmegaDurableTaskJournalStore, OmegaRuntime, ProviderRegistry,
@@ -11,6 +11,7 @@ import { examine } from './examiner.mjs';
 import { exorcise } from './exorcist.mjs';
 import { judge } from './judge.mjs';
 import { handleStepFailure } from './coroner.mjs';
+import { redactSecrets } from './runlog.mjs';
 
 const TERMINAL = new Set(['buried', 'at_large', 'skipped']);
 const workflowRegistries = new WeakMap();
@@ -31,7 +32,7 @@ async function scriptedOrLive(deps, fallback = false) {
 }
 
 async function coronerDecision(deps, failure) {
-  const prompt = `Coroner: respond exactly with one line: cause: <short cause>; decision: retry|fallback_model|skip.\nStep: ${failure.step}\nAttempt: ${failure.attempt}\nError: ${failure.error}`;
+  const prompt = `Coroner: respond exactly with one line: cause: <short cause>; decision: retry|fallback_model|skip.\nStep: ${failure.step}\nAttempt: ${failure.attempt}\nError: ${redactSecrets(failure.error)}`;
   try {
     const model = await scriptedOrLive(deps);
     const response = await runAgent({ name: 'Graveyard Coroner', instructions: 'Return exactly one line in the requested format.', model: model.id }, prompt, { providers: [model] });
@@ -70,7 +71,7 @@ function resultTool(name, handler, deps, { idempotent = false } = {}) {
     let failures = 0;
     while (true) {
       const current = deps.ledger?.get(sha);
-      if (current?.state === 'skipped') return { skip: true, reason: current.reason };
+      if (['skipped','at_large','buried'].includes(current?.state)) return { skip: true, reason: current.reason ?? current.state };
       try {
         const output = await handler({ sha });
         await deps.runLog?.('step_done', { sha, step: name });
@@ -122,73 +123,123 @@ export function zombieWorkflow(deps) {
     exorcise: async ({ sha }) => {
       const entry = deps.ledger?.get(sha);
       if (entry?.state === 'skipped') return { skip: true, reason: entry.reason };
+      if (entry?.state !== 'examined') return { skip: true, reason: 'not_walking' };
       if (deps.dryRun) return { skip: true, reason: 'dry_run' };
       const dug = await digZombie(deps.repoDir, sha, join(deps.stateDir, '..', 'dug'));
       const branchDir = join(deps.stateDir, sha, 'branch');
       await mkdir(dirname(branchDir), { recursive: true });
-      const existing = await run('git', ['worktree', 'add', '-B', branchName(sha), branchDir, 'HEAD'], { cwd: deps.repoDir });
-      if (existing.code !== 0) throw new Error(`branch worktree: ${existing.stderr}`);
+      let hasBranchWorktree = true;
+      try { await access(join(branchDir, '.git')); } catch { hasBranchWorktree = false; }
+      if (!hasBranchWorktree) {
+        const existing = await run('git', ['worktree', 'add', '-B', branchName(sha), branchDir, 'HEAD'], { cwd: deps.repoDir, timeoutMs: 120000, env: { GIT_TERMINAL_PROMPT: '0' } });
+        if (existing.code !== 0) throw new Error(`branch worktree: ${existing.stderr}`);
+      }
       await prepareWorktree(deps.repoDir, branchDir);
       await deps.ledger?.set(sha, { state: 'exorcising', attempt: 1, branchDir });
-      const result = await exorcise({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, attempt: 1, feedback: deps.feedback?.[sha], subject: deps.commit?.subject, evidenceDir: join(deps.stateDir, sha, 'evidence'), sessionStorePath: join(deps.stateDir, sha, 'sessions.json'), tirionBin: deps.tirionBin, profileArgs: deps.profileArgs, timeoutSec: deps.timeoutSec });
-      return { branchDir, testFiles: result.testFiles, ok: result.ok };
+      let result;
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        if (deps.consumeTirionCall && !await deps.consumeTirionCall(sha)) { await deps.runLog?.('stop', { reason: 'max_tirion_calls' }); return { skip: true, reason: 'max_tirion_calls' }; }
+        result = deps.exorcist ? await deps.exorcist({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, attempt, feedback: deps.feedback?.[sha] }) : await exorcise({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, attempt, feedback: deps.feedback?.[sha], subject: deps.commit?.subject, evidenceDir: join(deps.stateDir, sha, 'evidence'), sessionStorePath: join(deps.stateDir, sha, 'sessions.json'), tirionBin: deps.tirionBin, profileArgs: deps.profileArgs, timeoutSec: deps.timeoutSec });
+        await deps.ledger?.set(sha, { state: 'exorcising', attempt, branchDir, testFiles: result.testFiles ?? [] });
+        if (result.ok) break;
+        if (result.usageLimit && attempt === 1) { deps.profileArgs = ['--build-provider-profile', 'claude-plan', '--build-base-model', 'sonnet']; await deps.runLog?.('profile_switch', { sha, to: 'claude-plan', reason: 'tirion_usage_limit' }); }
+        deps.feedback ??= {}; deps.feedback[sha] = result.errorText || `Tirion attempt ${attempt} failed; judge requires a killing test.`;
+      }
+      if (!result?.ok) { await deps.ledger?.set(sha, { state: 'at_large', reason: 'judge_failed' }); return { skip: true, reason: 'judge_failed' }; }
+      return { branchDir, testFiles: result.testFiles, ok: true };
     },
     judge: async ({ sha }) => {
       const entry = deps.ledger?.get(sha);
-      if (entry?.state === 'skipped') return { skip: true, reason: entry.reason };
+      if (entry?.state === 'skipped' || entry?.state === 'at_large') return { skip: true, reason: entry.reason };
+      if (entry?.state !== 'exorcising' || !entry.testFiles?.length) return { skip: true, reason: 'exorcise_failed' };
       if (deps.dryRun) return { skip: true, reason: 'dry_run' };
       const dug = await digZombie(deps.repoDir, sha, join(deps.stateDir, '..', 'dug'));
       const branchDir = entry?.branchDir ?? join(deps.stateDir, sha, 'branch');
-      const verdict = await judge({ branchDir, zombieDir: dug.worktree, testCmd: deps.testCmd, testFileCmd: deps.testFileCmd, buildCmd: deps.buildCmd, timeoutMs: deps.timeoutMs });
-      await deps.ledger?.set(sha, { state: 'judged', verdict });
-      return verdict;
+      let verdict = await judge({ branchDir, zombieDir: dug.worktree, testCmd: deps.testCmd, testFileCmd: deps.testFileCmd, buildCmd: deps.buildCmd, timeoutMs: deps.timeoutMs });
+      let approvedFiles = entry.testFiles;
+      for (let attempt = 2; !verdict.pass && attempt <= 2; attempt++) {
+        if (deps.consumeTirionCall && !await deps.consumeTirionCall(sha)) { await deps.ledger?.set(sha, { state: 'at_large', reason: 'judge_failed' }); return { skip: true, reason: 'max_tirion_calls' }; }
+        const retry = deps.exorcist ? await deps.exorcist({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, attempt, feedback: JSON.stringify(verdict.checks) }) : await exorcise({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, attempt, feedback: JSON.stringify(verdict.checks), subject: deps.commit?.subject, evidenceDir: join(deps.stateDir, sha, 'evidence'), sessionStorePath: join(deps.stateDir, sha, 'sessions.json'), tirionBin: deps.tirionBin, profileArgs: deps.profileArgs, timeoutSec: deps.timeoutSec });
+        approvedFiles = retry.testFiles ?? [];
+        if (!retry.ok) continue;
+        verdict = await judge({ branchDir, zombieDir: dug.worktree, testCmd: deps.testCmd, testFileCmd: deps.testFileCmd, buildCmd: deps.buildCmd, timeoutMs: deps.timeoutMs });
+      }
+      if (!verdict.pass) { await deps.ledger?.set(sha, { state: 'at_large', reason: 'judge_failed' }); return { ...verdict, pass: false }; }
+      await deps.ledger?.set(sha, { state: 'judged', verdict, testFiles: approvedFiles });
+      return { ...verdict, testFiles: approvedFiles };
     },
     push: async ({ sha }) => {
       if (deps.dryRun) return { skip: true, reason: 'dry_run' };
-      const branchDir = deps.ledger?.get(sha)?.branchDir ?? join(deps.stateDir, sha, 'branch');
-      const remote = await run('git', ['ls-remote', '--heads', 'origin', branchName(sha)], { cwd: branchDir });
-      if (remote.code === 0 && remote.stdout.trim()) return { pushed: true, existing: true };
+      const entry = deps.ledger?.get(sha);
+      if (entry?.state !== 'judged' || !entry.verdict?.pass) return { skip: true, reason: 'judge_failed' };
+      const branchDir = entry.branchDir ?? join(deps.stateDir, sha, 'branch');
+      const files = entry.testFiles ?? [];
+      commandResult(await run('git', ['add', '--', ...files], { cwd: branchDir, timeoutMs: 120000 }), 'git add');
+      const staged = await run('git', ['diff', '--cached', '--name-only'], { cwd: branchDir, timeoutMs: 120000 });
+      if (staged.stdout.trim()) commandResult(await run('git', ['commit', '-m', `test: bury zombie ${sha.slice(0, 7)}`], { cwd: branchDir, timeoutMs: 120000 }), 'git commit');
+      const local = await run('git', ['rev-parse', 'HEAD'], { cwd: branchDir, timeoutMs: 120000 });
+      const remote = await run('git', ['ls-remote', '--heads', 'origin', branchName(sha)], { cwd: branchDir, timeoutMs: 120000 });
+      const remoteSha = remote.stdout.trim().split(/\s+/)[0];
+      if (remote.code === 0 && remoteSha === local.stdout.trim()) return { pushed: true, existing: true };
       if (process.env.GRAVEYARD_GIT_PUSH_CMD) {
         commandResult(await run('sh', ['-c', `${process.env.GRAVEYARD_GIT_PUSH_CMD} ${quoteShell(branchName(sha))} ${quoteShell(sha)}`], { cwd: branchDir }), 'git push');
-      } else commandResult(await run('git', ['push', '-u', 'origin', branchName(sha)], { cwd: branchDir }), 'git push');
+      } else commandResult(await run('git', ['push', '-u', 'origin', branchName(sha), ...(remoteSha ? ['--force-with-lease'] : [])], { cwd: branchDir, timeoutMs: 120000, env: { GIT_TERMINAL_PROMPT: '0' } }), 'git push');
       return { pushed: true };
     },
     open_pr: async ({ sha }) => {
       if (deps.dryRun) return { skip: true, reason: 'dry_run' };
-      const existing = await run(deps.ghBin ?? 'gh', ['pr', 'list', '--head', branchName(sha), '--state', 'all', '--json', 'number,url,state'], { cwd: deps.repoDir });
+      if (deps.ledger?.get(sha)?.state !== 'judged') return { skip: true, reason: 'judge_failed' };
+      if (!deps.ghRepo) throw new Error('--gh-repo is required');
+      const existing = await run(deps.ghBin ?? 'gh', ['pr', 'list', '--head', branchName(sha), '--state', 'all', '--repo', deps.ghRepo, '--json', 'number,url,state'], { cwd: deps.repoDir, timeoutMs: 120000 });
       if (existing.code !== 0) throw new Error(`gh pr list: ${existing.stderr}`);
       const prs = JSON.parse(existing.stdout || '[]');
-      if (prs.length) { deps.prs ??= {}; deps.prs[sha] = prs[0]; return { pr: prs[0] }; }
-      commandResult(await run(deps.ghBin ?? 'gh', ['pr', 'create', '--title', `test: protect ${sha}`, '--body', `Graveyard Shift zombie ${sha}`, '--head', branchName(sha)], { cwd: deps.repoDir }), 'gh pr create');
-      const viewed = await run(deps.ghBin ?? 'gh', ['pr', 'view', '--json', 'number,url'], { cwd: deps.repoDir });
-      if (viewed.code !== 0) throw new Error(`gh pr view: ${viewed.stderr}`);
-      const pr = JSON.parse(viewed.stdout || '{}');
-      deps.prs ??= {}; deps.prs[sha] = pr;
-      return { pr };
+      if (prs.length) { const pr = { number: prs[0].number, url: prs[0].url }; await deps.ledger?.set(sha, { pr }); return { pr }; }
+      const created = commandResult(await run(deps.ghBin ?? 'gh', ['pr', 'create', '--title', `test: bury zombie ${sha.slice(0, 7)}`, '--body', `Graveyard Shift zombie ${sha}`, '--base', 'main', '--head', branchName(sha), '--repo', deps.ghRepo], { cwd: deps.repoDir, timeoutMs: 120000 }), 'gh pr create');
+      const url = created.stdout.trim().split(/\s+/).at(-1); const number = Number(url?.match(/\/(\d+)$/)?.[1]);
+      if (!number) throw new Error('could not parse PR number from gh pr create output');
+      const pr = { number, url }; await deps.ledger?.set(sha, { pr }); return { pr };
     },
     wait_gate: async ({ sha }) => {
       if (deps.dryRun) return { skip: true, reason: 'dry_run' };
       if (!deps.waitGate) throw new Error('waitGate dependency is required');
-      const result = await deps.waitGate(sha, deps.prs?.[sha]);
+      const result = await deps.waitGate(sha, deps.ledger?.get(sha)?.pr);
       if (result.status === 'TIMEOUT') { await deps.ledger?.set(sha, { state: 'at_large', reason: 'gate_timeout' }); return result; }
-      if (result.status === 'ERROR') { deps.feedback ??= {}; deps.feedback[sha] = JSON.stringify(result.conditions); return result; }
+      if (result.status === 'ERROR') {
+        const entry = deps.ledger?.get(sha);
+        if (entry?.gateFixAttempted) { await deps.ledger?.set(sha, { state: 'at_large', reason: 'gate_error' }); return result; }
+        await deps.ledger?.set(sha, { state: 'examined', gateFixAttempted: true });
+        if (deps.consumeTirionCall && !await deps.consumeTirionCall(sha)) { await deps.ledger?.set(sha, { state: 'at_large', reason: 'gate_error' }); return result; }
+        const dug = await digZombie(deps.repoDir, sha, join(deps.stateDir, '..', 'dug'));
+        const branchDir = entry.branchDir ?? join(deps.stateDir, sha, 'branch');
+        const feedback = `Sonar gate failed: ${JSON.stringify(result.conditions)}`;
+        const retry = deps.exorcist ? await deps.exorcist({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, attempt: 3, feedback }) : await exorcise({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, attempt: 3, feedback, subject: deps.commit?.subject, evidenceDir: join(deps.stateDir, sha, 'evidence'), sessionStorePath: join(deps.stateDir, sha, 'sessions.json'), tirionBin: deps.tirionBin, profileArgs: deps.profileArgs, timeoutSec: deps.timeoutSec });
+        const verdict = retry.ok ? await judge({ branchDir, zombieDir: dug.worktree, testCmd: deps.testCmd, testFileCmd: deps.testFileCmd, buildCmd: deps.buildCmd, timeoutMs: deps.timeoutMs }) : { pass: false };
+        if (!verdict.pass) { await deps.ledger?.set(sha, { state: 'at_large', reason: 'gate_error' }); return result; }
+        await deps.ledger?.set(sha, { state: 'judged', verdict, testFiles: retry.testFiles });
+        await handlers.push({ sha }); await handlers.open_pr({ sha });
+        const second = await deps.waitGate(sha, deps.ledger?.get(sha)?.pr);
+        if (second.status !== 'OK') { await deps.ledger?.set(sha, { state: 'at_large', reason: second.status === 'TIMEOUT' ? 'gate_timeout' : 'gate_error' }); return second; }
+        await deps.ledger?.set(sha, { gateStatus: 'OK' }); return second;
+      }
+      if (result.status === 'OK') await deps.ledger?.set(sha, { gateStatus: 'OK' });
       return result;
     },
     merge: async ({ sha }) => {
       if (deps.dryRun) return { skip: true, reason: 'dry_run' };
-      const found = await run(deps.ghBin ?? 'gh', ['pr', 'list', '--head', branchName(sha), '--state', 'all', '--json', 'number'], { cwd: deps.repoDir });
-      const prs = JSON.parse(found.stdout || '[]');
-      if (!prs.length) throw new Error('PR not found for merge');
-      const view = await run(deps.ghBin ?? 'gh', ['pr', 'view', String(prs[0].number), '--json', 'state'], { cwd: deps.repoDir });
+      const entry = deps.ledger?.get(sha);
+      if (entry?.state === 'buried') return { merged: true, existing: true };
+      if (entry?.gateStatus !== 'OK') return { skip: true, reason: 'gate_not_ok' };
+      const number = entry?.pr?.number; if (!number) throw new Error('PR number missing from ledger');
+      const view = await run(deps.ghBin ?? 'gh', ['pr', 'view', String(number), '--repo', deps.ghRepo, '--json', 'state'], { cwd: deps.repoDir, timeoutMs: 120000 });
       if (JSON.parse(view.stdout || '{}').state === 'MERGED') { await deps.ledger?.set(sha, { state: 'buried' }); return { merged: true, existing: true }; }
-      commandResult(await run(deps.ghBin ?? 'gh', ['pr', 'merge', String(prs[0].number), '--squash'], { cwd: deps.repoDir }), 'gh pr merge');
+      commandResult(await run(deps.ghBin ?? 'gh', ['pr', 'merge', String(number), '--repo', deps.ghRepo, '--squash', '--delete-branch'], { cwd: deps.repoDir, timeoutMs: 120000 }), 'gh pr merge');
       await deps.ledger?.set(sha, { state: 'buried' });
       return { merged: true };
     },
   };
   const toolNames = ['classify', 'dig', 'examine', 'exorcise', 'judge', 'push', 'open_pr', 'wait_gate', 'merge'];
   const tools = new ToolRegistry();
-  for (const name of toolNames) tools.register(resultTool(name, handlers[name], deps, { idempotent: ['push', 'open_pr', 'merge'].includes(name) }));
+  for (const name of toolNames) tools.register(resultTool(name, handlers[name], deps, { idempotent: true }));
   const workflow = defineWorkflow({ id: 'graveyard-zombie', name: 'Graveyard Shift zombie', steps: [
     ...toolNames.map((name) => toolStep(name, name, { arguments: { sha: '{{input.sha}}' } })),
   ] }).workflow;
@@ -221,6 +272,12 @@ export async function runZombie(sha, deps) {
   const runtime = new OmegaRuntime({ tools, providers });
   const runner = new AgentWorkflowRunner({ runtime, onEvent: checkpointSaver(dir), journal: { store: new FileOmegaDurableTaskJournalStore(join(dir, 'journal.json')), runId: `zombie-${sha}` } });
   const result = saved ? await runner.resume(workflow, { input: { sha } }, { checkpoint: saved.checkpoint }) : await runner.run(workflow, { input: { sha } });
+  if (result.status === 'failed' && !deps._retried) {
+    const { rm } = await import('node:fs/promises');
+    await rm(path, { force: true }); await rm(join(dir, 'journal.json'), { force: true });
+    await deps.runLog?.('workflow_retry', { sha, status: result.status, error: result.error });
+    return runZombie(sha, { ...deps, _retried: true });
+  }
   const after = deps.ledger?.get(sha);
   return { ...result, state: after?.state, reason: after?.reason };
 }

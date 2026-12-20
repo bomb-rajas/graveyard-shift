@@ -24,8 +24,11 @@ function execute(cmd, args = [], { cwd, timeoutMs, env, maxBytes = CAPTURE_LIMIT
       resolve({ code: Number.isInteger(code) ? code : 1, stdout, stderr, timedOut, ...(spawnError ? { spawnError } : {}) });
     };
 
+    const program = String(cmd).split('/').at(-1);
+    const effectiveTimeout = timeoutMs ?? (program === 'git' || program === 'gh' ? 120000 : undefined);
+    const childEnv = { ...process.env, ...(env ?? {}), ...(program === 'git' ? { GIT_TERMINAL_PROMPT: '0' } : {}) };
     try {
-      child = spawn(cmd, args, { cwd, env: env ? { ...process.env, ...env } : process.env, detached: process.platform !== 'win32', stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'] });
+      child = spawn(cmd, args, { cwd, env: childEnv, detached: process.platform !== 'win32', stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'] });
     } catch (error) {
       finish(1, error.code ?? 'UNKNOWN');
       return;
@@ -48,14 +51,14 @@ function execute(cmd, args = [], { cwd, timeoutMs, env, maxBytes = CAPTURE_LIMIT
       child.stdin.end(input);
     }
 
-    if (timeoutMs != null && timeoutMs >= 0) {
+    if (effectiveTimeout != null && effectiveTimeout >= 0) {
       timer = setTimeout(() => {
         timedOut = true;
         try {
           if (process.platform !== 'win32' && child.pid) process.kill(-child.pid, 'SIGKILL');
           else child.kill('SIGKILL');
         } catch {}
-      }, timeoutMs);
+      }, effectiveTimeout);
     }
   });
 }

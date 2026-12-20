@@ -1,5 +1,6 @@
 import { appendFile, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { redactSecrets } from './runlog.mjs';
 
 export function parseCoronerDecision(text, retriesRemain) {
   const match = /cause\s*:\s*([^\n;]+)[;\n, ]+decision\s*:\s*(retry|fallback_model|skip)\b/i.exec(String(text ?? ''));
@@ -9,7 +10,7 @@ export function parseCoronerDecision(text, retriesRemain) {
 
 export async function recordAutopsy(path, autopsy) {
   await mkdir(dirname(path), { recursive: true });
-  await appendFile(path, `${JSON.stringify({ ts: new Date().toISOString(), ...autopsy })}\n`, 'utf8');
+  await appendFile(path, `${redactSecrets(JSON.stringify({ ts: new Date().toISOString(), ...autopsy }))}\n`, 'utf8');
 }
 
 export async function handleStepFailure({ error, sha, step, attempt, retriesRemain, stateDir, runLog, decide }) {

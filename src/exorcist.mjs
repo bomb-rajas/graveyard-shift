@@ -24,7 +24,8 @@ export async function exorcise({ branchDir, zombieDir, sha, patch, testCmd, atte
     'Write a test that passes on HEAD and fails if the zombie patch below is applied.',
     feedback ? `Feedback: ${feedback}` : '', 'Zombie patch:', patch,
   ].filter(Boolean).join('\n\n');
-  const profile = createShellSubagentProfile({ id: `graveyard-tirion-${sha}-${attempt}`, name: 'Graveyard Tirion exorcist', command: tirionBin, args: ['-C', branchDir, '--prompt', prompt, '--format', 'result-json', '--access', 'workspace', '--hooks-config', `@${hooksFile}`, '--timeout', String(timeoutSec), ...profileArgs], timeoutMs: timeoutSec * 1000, env: process.env });
+  const allowedEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => /^(PATH|HOME|USER|SHELL|TMPDIR|LANG|TIRION_.*|OPENAI_.*|ANTHROPIC_.*)$/.test(key)));
+  const profile = createShellSubagentProfile({ id: `graveyard-tirion-${sha}-${attempt}`, name: 'Graveyard Tirion exorcist', command: tirionBin, args: ['-C', branchDir, '--prompt', prompt, '--format', 'result-json', '--access', 'workspace', '--hooks-config', `@${hooksFile}`, '--timeout', String(timeoutSec), ...profileArgs], timeoutMs: timeoutSec * 1000, env: allowedEnv });
   const supervisor = new SubagentSupervisor({ store: new FileSubagentSessionStore(sessionStorePath ?? join(resolve(evidenceDir), 'sessions.json')) });
   let result;
   try {
@@ -40,5 +41,6 @@ export async function exorcise({ branchDir, zombieDir, sha, patch, testCmd, atte
   let tirionJson;
   try { tirionJson = JSON.parse(normalized.stdout); } catch { tirionJson = null; }
   const cleanChanges = status.ok && status.noDeletedLines && status.entries.every(({ code, path }) => ['??', 'A '].includes(code) && isTestFile(path));
-  return { ok: normalized.code === 0 && !normalized.timedOut && !normalized.spawnError && tirionJson?.result?.status === 'success' && testFiles.length > 0 && cleanChanges, testFiles, tirionJson, jsonPath };
+  const usageLimit = /usage.?limit|quota exceeded|rate.?limit/i.test(`${normalized.stderr} ${normalized.stdout}`);
+  return { ok: normalized.code === 0 && !normalized.timedOut && !normalized.spawnError && tirionJson?.result?.status === 'success' && testFiles.length > 0 && cleanChanges, usageLimit, errorText: `${normalized.stderr} ${normalized.stdout}`.slice(-2000), testFiles, tirionJson, jsonPath };
 }

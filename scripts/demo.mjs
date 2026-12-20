@@ -15,12 +15,12 @@ try {
   fixture = { repoDir };
 } catch { fixture = await makeFixture(repoDir); }
 const tirionWrapper = join(root, 'bin-tirion');
-await writeFile(tirionWrapper, `#!/bin/sh\\nexec "${process.execPath}" "${join(process.cwd(), 'test/helpers/fake-tirion.mjs')}" "$@"\\n`);
+await writeFile(tirionWrapper, `#!/bin/sh\nexec "${process.execPath}" "${join(process.cwd(), 'test/helpers/fake-tirion.mjs')}" "$@"\n`);
 await chmod(tirionWrapper, 0o755);
 const ghBin = join(process.cwd(), 'scripts/fakes/gh.mjs');
 const pushCmd = `"${process.execPath}" "${join(process.cwd(), 'scripts/fakes/git-push.mjs')}"`;
 await chmod(ghBin, 0o755);
-const args = [join(process.cwd(), 'src/cli.mjs'), 'night', '--repo', repoDir, '--test-cmd', 'node --test test/', '--test-file-cmd', 'node --test {files}', '--state-dir', join(root, 'work'), '--tag', 'demo'];
+const args = [join(process.cwd(), 'src/cli.mjs'), 'night', '--repo', repoDir, '--test-cmd', 'node --test test/', '--test-file-cmd', 'node --test {files}', '--state-dir', join(root, 'work'), '--tag', 'demo', '--gh-repo', 'fixture/graveyard', '--sonar-project', 'fixture'];
 const child = spawn(process.execPath, args, { cwd: process.cwd(), env: { ...process.env, GRAVEYARD_SCRIPTED_MODEL: '1', GRAVEYARD_FAKE_SONAR: '1', GRAVEYARD_TIRION_BIN: tirionWrapper, GRAVEYARD_GH_BIN: ghBin, GRAVEYARD_GH_STATE: join(root, 'gh-state.json'), GRAVEYARD_GIT_PUSH_CMD: pushCmd }, stdio: 'inherit' });
 const code = await new Promise((resolveCode) => child.once('exit', (value) => resolveCode(value ?? 1)));
 if (code !== 0) process.exitCode = code;
