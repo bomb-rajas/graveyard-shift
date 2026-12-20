@@ -50,6 +50,8 @@ export async function exorcise({ branchDir, zombieDir, sha, patch, testCmd, test
   let tirionJson;
   try { tirionJson = JSON.parse(normalized.stdout); } catch { tirionJson = null; }
   const cleanChanges = status.ok && status.noDeletedLines && status.entries.every(({ code, path }) => ['??', 'A '].includes(code) && isTestFile(path));
-  const usageLimit = /usage.?limit|quota exceeded|rate.?limit/i.test(`${normalized.stderr} ${normalized.stdout}`);
-  return { ok: normalized.code === 0 && !normalized.timedOut && !normalized.spawnError && ((tirionJson?.exit_code === 0 && tirionJson?.exit_classification === 'success') || tirionJson?.outcome?.status === 'completed') && testFiles.length > 0 && cleanChanges, usageLimit, errorText: `${normalized.stderr} ${normalized.stdout}`.slice(-2000), final_text: tirionJson?.final_text ?? '', testFiles, tirionJson, jsonPath };
+  const finalText = tirionJson?.final_text ?? '';
+  const feedbackText = `${normalized.stderr} ${finalText}`;
+  const usageLimit = /usage.?limit|quota exceeded|rate.?limit/i.test(feedbackText);
+  return { ok: normalized.code === 0 && !normalized.timedOut && !normalized.spawnError && tirionJson?.exit_code === 0 && tirionJson?.exit_classification === 'success' && testFiles.length > 0 && cleanChanges, usageLimit, errorText: feedbackText.slice(-2000), final_text: finalText, testFiles, tirionJson, jsonPath };
 }

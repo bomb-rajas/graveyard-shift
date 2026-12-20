@@ -1,8 +1,14 @@
-import { lstat, realpath } from 'node:fs/promises';
+import { access, lstat, realpath } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isTestFile } from '../src/paths.mjs';
+
+let gitBin;
+for (const candidate of ['/usr/bin/git', '/opt/homebrew/bin/git', '/usr/local/bin/git']) {
+  try { await access(candidate); gitBin = candidate; break; } catch {}
+}
+if (!gitBin) throw new Error('git was not found in a fixed trusted directory.');
 
 let input = '';
 for await (const chunk of process.stdin) input += chunk;
@@ -40,9 +46,10 @@ if (shellTools.has(toolName)) {
   else if (program === 'npm') allowed = tokens.length === 2 && subcommand === 'test';
   else if (program === 'git') allowed = ['status', 'diff', 'log', 'show'].includes(subcommand);
   else if (['ls', 'cat', 'grep', 'rg', 'find', 'head'].includes(program)) allowed = true;
-  else if (program === 'sed') allowed = tokens[1] === '-n';
-  const validTokens = tokens.every((token) => /^[\w./:=+-]+$/.test(token));
-  if (!allowed || !validTokens || hasForbiddenCharacter || hasDangerousToken || (program === 'git' && ['checkout', 'reset', 'apply', 'mv', 'rm'].includes(subcommand))) block(`Blocked shell command: ${command}`);
+  else if (program === 'sed') allowed = tokens[1] === '-n' && /^\d+(,\d+)?p$/.test(tokens[2] ?? '') && tokens.slice(3).every((token) => !token.startsWith('-'));
+  const blockedShellFlags = tokens.some((token) => token === '--pre' || token.startsWith('--pre=') || /^-(?:exec|execdir|ok|okdir|delete|fprint.*|fls)$/.test(token) || token === '-e' || token.startsWith('-e') || token === '--expression' || token.startsWith('--expression=') || token === '--output' || token.startsWith('--output=') || token === '--ext-diff');
+  const validTokens = tokens.every((token) => /^[\w./:=,+-]+$/.test(token));
+  if (!allowed || !validTokens || hasForbiddenCharacter || hasDangerousToken || blockedShellFlags || (program === 'git' && ['checkout', 'reset', 'apply', 'mv', 'rm'].includes(subcommand))) block(`Blocked shell command: ${command}`);
   process.exit(0);
 }
 
@@ -76,7 +83,7 @@ for (const candidate of new Set(paths)) {
   const rel = relative(realCwd, resolvedTarget).split(sep).join('/');
   if (!writeTools.has(toolName) || rel === '..' || rel.startsWith('../') || isAbsolute(rel) || !isTestFile(rel)) block(`Blocked path outside new test files: ${candidate}`);
   try {
-    execFileSync('git', ['ls-files', '--error-unmatch', '--', rel], { cwd, stdio: 'ignore' });
+    execFileSync(gitBin, ['ls-files', '--error-unmatch', '--', rel], { cwd, stdio: 'ignore' });
     block(`Blocked tracked file: ${rel}`);
   } catch (error) {
     if (error.status === undefined) throw error;

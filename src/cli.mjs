@@ -102,7 +102,7 @@ export async function night(options) {
           await log('refill_failed', { attempt, error: error.message });
         }
       }
-      refillDone = Boolean(failure);
+      refillDone = Boolean(failure) || options.maxZombies === 0;
       queue = await queueEntries();
       queueIndex = 0;
       if (failure) continue;
@@ -110,9 +110,10 @@ export async function night(options) {
     }
     const commit = queue[queueIndex++];
     if (options.hours && Date.now() - started >= options.hours * 3600000) { await log('stop', { reason: 'hours' }); break; }
-    if (options.maxZombies !== undefined && calls >= options.maxZombies) { await log('stop', { reason: 'max_zombies' }); break; }
+    const fixCommit = commit.kind !== 'mutant';
+    if (fixCommit && options.maxZombies !== undefined && calls >= options.maxZombies) { await log('stop', { reason: 'max_zombies' }); continue; }
     if (tirionCalls >= options.maxTirionCalls) { await log('stop', { reason: 'max_tirion_calls' }); break; }
-    calls += 1;
+    if (fixCommit) calls += 1;
     await log('zombie_start', { sha: commit.sha, subject: commit.subject });
     const result = await runZombie(commit.sha, { repoDir, stateDir, ledger, profileState, commit, testCmd: options.testCmd, testFileCmd: options.testFileCmd, testDir: options.testDir, buildCmd: options.buildCmd ?? '', dryRun: Boolean(options.dryRun), maxModelUsd: options.maxModelUsd, runLog: log, ghRepo: options.ghRepo, sonarProject: options.sonarProject, ghBin: process.env.GRAVEYARD_GH_BIN, tirionBin: process.env.GRAVEYARD_TIRION_BIN, maxTirionCalls: options.maxTirionCalls, consumeTirionCall: async () => { const budgetPath = join(stateDir, 'budget.json'); let budget = { calls: 0 }; try { budget = JSON.parse(await (await import('node:fs/promises')).readFile(budgetPath, 'utf8')); } catch {} if (Number(budget.calls ?? 0) >= options.maxTirionCalls) return false; budget.calls = Number(budget.calls ?? 0) + 1; await (await import('node:fs/promises')).writeFile(budgetPath, JSON.stringify(budget)); tirionCalls = budget.calls; return true; }, waitGate: async (_sha, pr) => {
       if (process.env.GRAVEYARD_FAKE_SONAR === '1') return { status: 'OK', conditions: [] };

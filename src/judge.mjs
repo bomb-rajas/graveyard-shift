@@ -5,7 +5,9 @@ import { isTestFile } from './paths.mjs';
 import { inspectChanges } from './worktree-status.mjs';
 
 const tail = (text) => text.slice(-4000);
-const loadFailure = /SyntaxError|Cannot find module|ERR_MODULE_NOT_FOUND/;
+export const loadFailure = /SyntaxError|Cannot find module|ERR_MODULE_NOT_FOUND|ERR_UNKNOWN_BUILTIN_MODULE/;
+export const bannedSourcePattern = /readFile|readFileSync|createReadStream|child_process|execSync|spawnSync|\.toString\s*\(|with\s*\{\s*type\b/;
+export function containsBannedSource(text) { return bannedSourcePattern.test(text); }
 
 export async function judge({ branchDir, zombieDir, testCmd, testFileCmd, buildCmd = '', ignoredBuildPaths = [], timeoutMs = 120000, testDir = 'test' }) {
   const status = await inspectChanges(branchDir);
@@ -23,7 +25,7 @@ export async function judge({ branchDir, zombieDir, testCmd, testFileCmd, buildC
     let text;
     try { text = await readFile(join(branchDir, path), 'utf8'); } catch { noSourceAsText = false; break; }
     // shortcut: token ban, upgrade to node --permission if it misses cheats.
-    if (/readFile|readFileSync|createReadStream|child_process|execSync|spawnSync|\.toString\s*\(|with\s*\{\s*type\b/.test(text)) { noSourceAsText = false; break; }
+    if (containsBannedSource(text)) { noSourceAsText = false; break; }
   }
   const checks = { hasNewTests, onlyTestFiles, noDeletedLines, noSourceAsText, passesOnHead3x: false, failsOnZombie: false };
   let greenLog = '';

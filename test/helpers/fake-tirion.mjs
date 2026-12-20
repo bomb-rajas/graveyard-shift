@@ -23,4 +23,5 @@ if (mode === 'delete-lines') {
   const original = await (await import('node:fs/promises')).readFile(existingPath, 'utf8');
   await writeFile(existingPath, original.replace("test('average numbers', () => assert.equal(average([2, 4]), 3));\n", ''));
 }
-process.stdout.write(JSON.stringify({ schema_version: 1, session_id: 'sess_fake', outcome: { status: 'completed' }, exit_code: 0, exit_classification: 'success', turn_ids: ['turn-1'], final_text: 'Added test/exorcist.test.mjs and verified it.', stop_reason: 'end_turn', tools: { calls: 1, successes: 1, errors: 0, denials: 0 }, usage: {}, provider: 'openai_codex', configured_model: 'gpt-6-luna', effective_model: 'gpt-6-luna', model_steps: 1, sandbox_degraded: false }));
+const response = { schema_version: 1, session_id: 'sess_fake', outcome: { status: 'completed' }, exit_code: mode === 'weak' ? 1 : 0, exit_classification: mode === 'weak' ? 'failure' : 'success', turn_ids: ['turn-1'], final_text: 'Added test/exorcist.test.mjs and verified it.', stop_reason: mode === 'weak' ? 'quota exceeded in metadata' : 'end_turn', tools: { calls: 1, successes: 1, errors: 0, denials: 0 }, usage: {}, provider: 'openai_codex', configured_model: 'gpt-6-luna', effective_model: 'gpt-6-luna', model_steps: 1, sandbox_degraded: false };
+process.stdout.write(JSON.stringify(response));

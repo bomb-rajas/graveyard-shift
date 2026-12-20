@@ -35,5 +35,7 @@ test('max-zombies 0 skips fix commits and proceeds directly to refill', async (t
   const logs = await readFile(join(dir, 'runs', files[0]), 'utf8');
   assert.equal(options.maxZombies, 0);
   assert.match(logs, /refill_done/);
-  assert.doesNotMatch(logs, /zombie_start/);
+  assert.match(logs, /zombie_start/);
+  assert.match(logs, /subject":"mutant:/);
+  assert.doesNotMatch(logs, /"reason":"max_zombies"/);
 });
