@@ -41,7 +41,7 @@ if (shellTools.has(toolName)) {
   const hasDangerousToken = tokens.some((token) => dangerousTokens.has(token) || token.startsWith('-i'));
   const [program, subcommand] = tokens;
   let allowed = false;
-  if (program === 'node') allowed = tokens[1] === '--test' || (tokens.length === 3 && tokens[1] === fileURLToPath(new URL('../scripts/try-zombie.mjs', import.meta.url)) && !isAbsolute(tokens[2]) && !tokens[2].split('/').includes('..') && isTestFile(tokens[2]));
+  if (program === 'node') allowed = tokens[1] === '--test' || (tokens.length === 2 && tokens[1] === fileURLToPath(new URL('../scripts/try-zombie.mjs', import.meta.url)));
   else if (program === 'npx') allowed = tokens[1] === 'tap';
   else if (program === 'npm') allowed = tokens.length === 2 && subcommand === 'test';
   else if (program === 'git') allowed = ['status', 'diff', 'log', 'show'].includes(subcommand);

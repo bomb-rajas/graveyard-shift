@@ -96,27 +96,35 @@ test('exorcise accepts the flat Tirion result-json contract', async (t) => {
 test('try-zombie kills and leaves walking tests without retaining copied files', async (t) => {
   const { branchDir, zombieDir } = await setup(t, 'kill', false);
   const script = join(process.cwd(), 'scripts/try-zombie.mjs');
-  const invoke = async (path) => run(process.execPath, [script, path], {
+  const invoke = async (...args) => run(process.execPath, [script, ...args], {
     cwd: branchDir,
     env: { GRAVEYARD_ZOMBIE_DIR: zombieDir, GRAVEYARD_TEST_FILE_CMD: 'node --test {files}' },
   });
   for (const [name, content, expected] of [
     ['killing.test.mjs', "import test from 'node:test'; import assert from 'node:assert/strict'; import { clamp } from '../src/math.mjs'; test('lower clamp', () => assert.equal(clamp(-2, 0, 10), 0));\n", /ZOMBIE: KILLED/],
-    ['walking.test.mjs', "import test from 'node:test'; import assert from 'node:assert/strict'; import { clamp } from '../src/math.mjs'; test('upper clamp', () => assert.equal(clamp(12, 0, 10), 10));\n", /ZOMBIE: STILL WALKING/],
-    ['broken.test.mjs', "import test from 'node:test'; import assert from 'node:does-not-exist'; test('broken', () => assert.ok(true));\n", /ZOMBIE: BROKEN TEST/],
   ]) {
     const relativePath = `test/${name}`;
     await writeFile(join(branchDir, relativePath), content);
-    const result = await invoke(relativePath);
+    const result = await invoke();
     assert.match(result.stdout, expected);
     assert.equal(await readFile(join(zombieDir, relativePath)).then(() => true, () => false), false);
   }
+  for (const [name, content, expected] of [
+    ['walking.test.mjs', "import test from 'node:test'; import assert from 'node:assert/strict'; import { clamp } from '../src/math.mjs'; test('upper clamp', () => assert.equal(clamp(12, 0, 10), 10));\n", /ZOMBIE: STILL WALKING/],
+  ]) {
+    await writeFile(join(branchDir, `test/${name}`), content);
+    const result = await invoke();
+    assert.match(result.stdout, expected);
+  }
+  await writeFile(join(branchDir, 'test/broken.test.mjs'), "import test from 'node:does-not-exist';\n");
+  const broken = await invoke();
+  assert.match(broken.stdout, /ZOMBIE: BROKEN TEST/);
   const nestedPath = 'test/nested/leftover.test.mjs';
   await (await import('node:fs/promises')).mkdir(join(zombieDir, 'test/nested'), { recursive: true });
   await writeFile(join(zombieDir, nestedPath), 'stale untracked copy');
   await (await import('node:fs/promises')).mkdir(join(branchDir, 'test/nested'), { recursive: true });
   await writeFile(join(branchDir, nestedPath), "import test from 'node:test'; test('ok', () => {});\n");
-  const recovered = await invoke(nestedPath);
+  const recovered = await invoke();
   assert.match(recovered.stdout, /ZOMBIE: STILL WALKING/);
   await assert.rejects(readFile(join(zombieDir, nestedPath)));
   const freshPath = 'test/new/deep/fresh.test.mjs';
@@ -126,7 +134,7 @@ test('try-zombie kills and leaves walking tests without retaining copied files',
   await assert.rejects((await import('node:fs/promises')).readdir(join(zombieDir, 'test/new/deep')));
   const bannedPath = 'test/banned.test.mjs';
   await writeFile(join(branchDir, bannedPath), "import { readFile } from 'node:fs';\n");
-  const banned = await invoke(bannedPath);
+  const banned = await invoke();
   assert.equal(banned.code, 2);
   assert.match(banned.stderr, /banned API/);
   const outside = join((await setup(t, 'kill', false)).dir, 'outside');
@@ -136,13 +144,17 @@ test('try-zombie kills and leaves walking tests without retaining copied files',
   await (await import('node:fs/promises')).mkdir(join(zombieDir, 'test'), { recursive: true });
   await (await import('node:fs/promises')).symlink(outside, join(zombieDir, 'test/link'));
   await writeFile(join(branchDir, escapedPath), "import test from 'node:test'; test('ok', () => {});\n");
-  const escaped = await invoke(escapedPath);
+  const escaped = await invoke();
   assert.equal(escaped.code, 2);
-  assert.match(escaped.stderr, /stay inside/);
+  assert.match(escaped.stderr, /banned API/);
   assert.equal((await (await import('node:fs/promises')).readdir(outside)).length, 0);
-  const injectionPath = 'test/bad;touch.test.mjs';
-  const injection = await invoke(injectionPath);
+  const injection = await invoke('test/bad.test.mjs');
   assert.equal(injection.code, 2);
+  const extraArgument = await invoke('test/killing.test.mjs');
+  assert.equal(extraArgument.code, 2);
+  const empty = await setup(t, 'kill', false);
+  const noTests = await run(process.execPath, [script], { cwd: empty.branchDir, env: { GRAVEYARD_ZOMBIE_DIR: empty.zombieDir, GRAVEYARD_TEST_FILE_CMD: 'node --test {files}' } });
+  assert.equal(noTests.code, 2);
 });
 
 test('isTestFile recognizes test directories and filename suffixes only', () => {
@@ -157,10 +169,12 @@ test('hook enforces safe shell commands, permits reads, and allows re-editing on
   for (const command of ['sed -i src/a.js', 'sed -n 1,10p;1e touch src/a.js', 'sed -n -e1e src/a.js', 'sed -n --expression=1e src/a.js', 'sed -n 1p -f script.sed src/a.js', 'cat > src/x.js', 'rm test/x.test.js', 'node --test; touch src/a.js', 'node other.mjs', 'rg --pre touch src/a.js', 'rg --pre=touch src/a.js', 'find . -exec touch src/a.js \\;', 'find . -execdir touch src/a.js \\;', 'find . -ok touch src/a.js \\;', 'find . -delete', 'find . -fprint-out', 'find . -fls out', 'git diff --output=src/x.js', 'git diff --output src/x.js', 'git diff --ext-diff']) {
     for (const tool of ['Bash', 'shell', 'exec_command']) assert.equal((await check(tool, { command })).code, 2, command);
   }
-  const tryZombie = `node ${join(process.cwd(), 'scripts/try-zombie.mjs')} test/x.test.js`;
+  const tryZombie = `node ${join(process.cwd(), 'scripts/try-zombie.mjs')}`;
   for (const command of ['node --test test/x.test.js', 'npx tap --no-coverage test/x.js', 'sed -n 1,10p src/a.js', 'rg -n TODO src', 'find . -name x.js', 'git diff --stat', tryZombie]) {
     for (const tool of ['Bash', 'shell', 'exec_command']) assert.equal((await check(tool, { command })).code, 0, command);
   }
+  const tryZombieWithArg = `${tryZombie} test/x.test.js`;
+  for (const tool of ['Bash', 'shell', 'exec_command']) assert.equal((await check(tool, { command: tryZombieWithArg })).code, 2, tryZombieWithArg);
   for (const tool of ['read_slice', 'read', 'grep', 'glob', 'list', 'ls', 'view', 'task_output', 'read_tool_output']) {
     assert.equal((await check(tool, { path: 'classes/range.js' })).code, 0, tool);
   }

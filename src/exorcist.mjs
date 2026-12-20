@@ -24,7 +24,7 @@ export async function exorcise({ branchDir, zombieDir, sha, patch, testCmd, test
     `Test command: ${Array.isArray(testCmd) ? testCmd.join(' ') : testCmd ?? ''}`,
     `Single-file test command: ${testFileCmd ?? '(not configured)'}`,
     `Create exactly one new test file under ${testDir}/; never edit or delete existing files.`,
-    `Before you finish, run \`node ${fileURLToPath(new URL('../scripts/try-zombie.mjs', import.meta.url))} <your test file>\` and iterate until it prints ZOMBIE: KILLED, while the test still passes on HEAD with the test command.`,
+    `Before you finish, run \`node ${fileURLToPath(new URL('../scripts/try-zombie.mjs', import.meta.url))}\` (no arguments) and iterate until it prints ZOMBIE: KILLED, while the test still passes on HEAD with the test command.`,
     'Do not read source as text; tests must import the library normally.',
     'Write a test that passes on HEAD and fails if the zombie patch below is applied.',
     feedback ? `Feedback: ${feedback}` : '', 'Zombie patch:', patch,
