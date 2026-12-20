@@ -8,7 +8,7 @@ const ok = (result) => !result.spawnError && !result.timedOut && result.code ===
 const STRYKER_VERSION = process.env.GRAVEYARD_STRYKER_VERSION || '10';
 const strykerEnv = () => Object.fromEntries(Object.entries(process.env).filter(([key]) => !['SONAR_TOKEN', 'GEMINI_API_KEY', 'GROQ_API_KEY', 'GH_TOKEN', 'GITHUB_TOKEN'].includes(key)));
 
-export async function refill({ repoDir, stateDir, testCmd, buildCmd = '', mutate = [], maxMutants = 40, timeoutMs = 300000, ledger }) {
+export async function refill({ repoDir, stateDir, testCmd, buildCmd = '', mutate = [], maxMutants = 40, timeoutMs = 300000, ledger, globIndex = 0 }) {
   if (!Array.isArray(mutate) || mutate.length === 0) throw new Error('refill requires at least one mutate glob');
   if (!process.env.GRAVEYARD_STRYKER_CMD) {
     const check = await run('npm', ['view', `@stryker-mutator/core@${STRYKER_VERSION}`, 'version'], { cwd: repoDir, timeoutMs: 30000 });
@@ -26,7 +26,12 @@ export async function refill({ repoDir, stateDir, testCmd, buildCmd = '', mutate
   if (!excludes.split(/\r?\n/).includes('.stryker-tmp')) await appendFile(excludePath, `${excludes.endsWith('\n') || !excludes ? '' : '\n'}.stryker-tmp\n`, 'utf8');
   const incrementalFile = resolve(stateDir, 'stryker-incremental.json');
   const configPath = join(clone, '.graveyard-stryker.config.mjs');
-  const config = { testRunner: 'command', commandRunner: { command: `${buildCmd ? `${buildCmd} && ` : ''}${testCmd}` }, reporters: ['json'], mutate, concurrency: 2, timeoutMS: 60000, incremental: true, incrementalFile, tempDirName: '.stryker-tmp', cleanTempDir: 'always' };
+  const progressPath = join(stateDir, 'refill.json');
+  let progress = { nextGlob: globIndex };
+  try { progress = JSON.parse(await readFile(progressPath, 'utf8')); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+  const index = Math.max(globIndex, Number(progress.nextGlob) || 0);
+  if (index >= mutate.length) return { survivors: 0, queued: 0, ids: [], nextGlobIndex: index };
+  const config = { testRunner: 'command', commandRunner: { command: `${buildCmd ? `${buildCmd} && ` : ''}${testCmd}` }, reporters: ['json'], mutate: [mutate[index]], concurrency: 2, timeoutMS: 60000, incremental: true, incrementalFile, tempDirName: '.stryker-tmp', cleanTempDir: 'always' };
   await writeFile(configPath, `export default ${JSON.stringify(config, null, 2)};\n`);
   let execution;
   if (process.env.GRAVEYARD_STRYKER_CMD) execution = await run(process.execPath, [process.env.GRAVEYARD_STRYKER_CMD, configPath], { cwd: clone, timeoutMs, env: strykerEnv() });
@@ -98,6 +103,8 @@ export async function refill({ repoDir, stateDir, testCmd, buildCmd = '', mutate
     await run('git', ['worktree', 'remove', '--force', scratch], { cwd: clone });
     await rm(scratch, { recursive: true, force: true });
   }
-  return { survivors: candidates.length, queued: queued.length, ids: queued };
+  const nextGlobIndex = index + 1;
+  await writeFile(progressPath, JSON.stringify({ nextGlob: nextGlobIndex }));
+  return { survivors: candidates.length, queued: queued.length, ids: queued, nextGlobIndex };
 }
 
