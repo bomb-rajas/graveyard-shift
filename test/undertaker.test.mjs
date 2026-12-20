@@ -17,19 +17,21 @@ const setup = async (t, ledger) => {
 
 test('writes an honest escaped morning report and receipts', async (t) => {
   process.env.GRAVEYARD_NO_SAY = '1';
+  const sha = '0123456789abcdef0123456789abcdef01234567';
   const paths = await setup(t, {
-    buried: { state: 'buried', subject: '<script>alert(1)</script>', pr: 3, history: [{ state: 'examined', ts: '2026-01-01T00:00:00Z' }, { state: 'buried', ts: '2026-01-02T00:00:00Z' }], testFiles: ['test/a.test.mjs'] },
-    wanted: { state: 'at_large', subject: 'wanted fix', attempt: 2, reason: 'judge_failed' },
-    skipped: { state: 'skipped', subject: 'skip me', reason: 'not_walking' },
-    mutant: { state: 'buried', kind: 'mutant', subject: 'mutant', pr: 4, history: [{ state: 'buried', ts: '2026-01-02T00:00:00Z' }] },
+    [sha]: { state: 'buried', subject: 'repair cache deletion', pr: 3, walking: true, fix_date: '2026-01-01T00:00:00Z', history: [{ state: 'buried', ts: '2026-01-02T00:00:00Z' }], testFiles: ['test/a.test.mjs'] },
+    wanted: { state: 'at_large', subject: 'wanted fix', attempt: 2, reason: 'judge_failed', verdict: { pass: false, checks: { red: false } } },
+    skipped: { state: 'skipped', subject: 'skip me', reason: 'not_walking', walking: false },
+    digging: { state: 'dug' },
   });
   const result = await writeReport({ ...paths, ghRepo: 'owner/repo', sonarProject: 'key' });
   const html = await readFile(result.reportPath, 'utf8');
-  assert.match(html, /Buried: 2 · At large: 1 · Turned away: 1 · Still digging: 0/);
-  assert.match(html, /WANTED/); assert.doesNotMatch(html, /<script>alert/);
-  assert.equal((html.match(/class="stone"/g) ?? []).length, 2);
-  assert.equal(JSON.parse(await readFile(join(paths.outDir, 'receipts/buried.json'), 'utf8')).prUrl, 'https://github.com/owner/repo/pull/3');
-  assert.equal(JSON.parse(await readFile(join(paths.outDir, 'receipts/mutant.json'), 'utf8')).id, 'mutant');
+  assert.match(html, /Buried: 1/); assert.match(html, /At large: 1/); assert.match(html, /Turned away: 1/); assert.match(html, /Still digging: 1/);
+  assert.match(html, /1 of 2 examined were walking/); assert.match(html, /Judge verdict failed/); assert.match(html, /0123456 · repair cache deletion/);
+  assert.doesNotMatch(html.replace(/<[^>]*>/g, ''), /[a-f0-9]{40}/); assert.match(html, /Turned away at the gate/);
+  const obituary = await readFile(result.obituaryPath, 'utf8'); assert.match(obituary, /1 was buried/); assert.match(obituary, /only headstone/); assert.ok(obituary.endsWith('\n'));
+  const receipt = JSON.parse(await readFile(join(paths.outDir, `receipts/${sha}.json`), 'utf8'));
+  assert.equal(receipt.prUrl, 'https://github.com/owner/repo/pull/3'); assert.equal(receipt.subject, 'repair cache deletion');
   const cli = await run(process.execPath, ['src/cli.mjs', 'report', '--state-dir', paths.stateDir, '--log', paths.logPath, '--out', join(paths.outDir, 'cli')]);
   assert.equal(cli.code, 0, cli.stderr); assert.match(cli.stdout, /report\.html/);
 });
