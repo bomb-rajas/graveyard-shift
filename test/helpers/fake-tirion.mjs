@@ -6,6 +6,7 @@ const cwd = resolve(args[args.indexOf('-C') + 1]);
 const promptArg = args.indexOf('--prompt');
 const prompt = promptArg >= 0 ? args[promptArg + 1] ?? '' : '';
 const mode = /FAKE_TIRION_MODE=(kill|edit-source|delete-lines|read-source|weak)/.exec(prompt)?.[1] ?? 'kill';
+if (process.env.TIRION_TEST_SLEEP === '1') { await writeFile(join(cwd, 'test/tirion-started'), String(process.pid)); process.stdout.write('sleeping'); setInterval(() => {}, 1000); }
 await mkdir(join(cwd, 'test'), { recursive: true });
 const testPath = join(cwd, 'test/exorcist.test.mjs');
 const tests = {

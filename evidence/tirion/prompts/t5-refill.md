@@ -9,3 +9,9 @@ You are working on "Graveyard Shift" (read docs/plan.md; Tasks 1-4 are done: src
 4. Tests: on the fixture repo, with a FAKE stryker (inject the command via env GRAVEYARD_STRYKER_CMD pointing to test/helpers/fake-stryker.mjs that writes a canned mutation.json with 2 survived + 1 killed mutant on fixture files): refill queues exactly 2 mutants, rerun queues 0 new, the workflow on a mutant ends buried with fakes (same fakes as the demo). The demo may stay commit-only.
 
 Rules: plain ESM, no new runtime dependencies in package.json (Stryker runs via npx in the clone only), don't touch docs/, README.md, .ref/, evidence/. `npm test` must exit 0. Do not commit. Short summary reply.
+
+Also finish these leftovers from Task 4b (test-first, small):
+A. Omega spend budget for the small-model calls (classify, Coroner) using --max-model-usd (default 1.00), persisted in <stateDir>/spend.json; when exhausted, classify defaults to "behaviour fix" and Coroner defaults to retry; log `budget_exhausted` once.
+B. Usage-limit profile switch-back: after switching to claude-plan/sonnet, switch back to the default profile once 60 min have passed (log `profile_switch` with from/to both times). Make the clock injectable for the test.
+C. SIGINT/SIGTERM in src/cli.mjs cancels a running Tirion subprocess (kill its process group), logs `interrupted`, exits 130. Test with the fake tirion sleeping.
+D. Coverage: `node --test --experimental-test-coverage test/` must show every src file >= 80% lines (src/workflow.mjs is 77.5% now; cover its uncovered branches with real assertions, not filler).

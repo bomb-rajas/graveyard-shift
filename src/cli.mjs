@@ -8,14 +8,18 @@ import { openLedger } from './ledger.mjs';
 import { baseline } from './examiner.mjs';
 import { openRunLog, teeRunLog } from './runlog.mjs';
 import { runZombie } from './workflow.mjs';
+import { refill } from './refill.mjs';
+import { cancelRunningTirion } from './exorcist.mjs';
+import { handleStepFailure } from './coroner.mjs';
 import { waitGate as pollGate } from './gate.mjs';
 
-const VALUE_FLAGS = new Set(['--repo','--test-cmd','--test-file-cmd','--build-cmd','--gh-repo','--sonar-project','--tag','--state-dir','--max-zombies','--max-tirion-calls','--hours','--max-model-usd']);
+const VALUE_FLAGS = new Set(['--repo','--test-cmd','--test-file-cmd','--build-cmd','--gh-repo','--sonar-project','--tag','--state-dir','--max-zombies','--max-tirion-calls','--hours','--max-model-usd','--mutate']);
 export function parseArgs(argv) {
   const options = { stateDir: '.work', maxTirionCalls: 30, maxModelUsd: 1, tag: 'night' };
   for (let i = 0; i < argv.length; i += 1) {
     const key = argv[i];
     if (key === '--dry-run') { options.dryRun = true; continue; }
+    if (key === '--refill') { options.refill = true; continue; }
     if (!VALUE_FLAGS.has(key)) throw new Error(`unknown option: ${key}`);
     if (argv[i + 1] === undefined) throw new Error(`missing value for ${key}`);
     const normalized = key.slice(2).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
@@ -26,6 +30,8 @@ export function parseArgs(argv) {
   if (options.hours !== undefined) options.hours = Number(options.hours);
   if (!options.repo || !options.testCmd || !options.testFileCmd) throw new Error('required: --repo, --test-cmd and --test-file-cmd');
   if (options.maxModelUsd !== undefined) options.maxModelUsd = Number(options.maxModelUsd);
+  if (options.mutate !== undefined) options.mutate = String(options.mutate).split(',').map((glob) => glob.trim()).filter(Boolean);
+  if (options.refill && !options.mutate?.length) throw new Error('--mutate is required with --refill');
   return options;
 }
 
@@ -61,17 +67,37 @@ export async function night(options) {
   const ledger = await openLedger(join(stateDir, 'ledger.json'));
   const base = await baseline(repoDir, options.testCmd, { buildCmd: options.buildCmd ?? '' });
   if (!base.ok) { await log('preflight_failed', { error: 'HEAD baseline tests failed', baseline: base }); throw new Error('HEAD baseline tests failed'); }
-  const queue = (await listFixCommits(repoDir)).filter(({ sha }) => !['buried','at_large','skipped'].includes(ledger.get(sha)?.state));
+  let queue = (await listFixCommits(repoDir)).filter(({ sha }) => !['buried','at_large','skipped'].includes(ledger.get(sha)?.state));
   const started = Date.now();
   let calls = 0;
   let tirionCalls = 0;
-  for (const commit of queue) {
+  let queueIndex = 0;
+  let refillDone = false;
+  while (true) {
+    if (queueIndex >= queue.length) {
+      if (!options.refill || refillDone || options.hours && Date.now() - started >= options.hours * 3600000 || calls >= options.maxTirionCalls || options.maxZombies && calls >= options.maxZombies) break;
+      refillDone = true;
+      await log('refill_start', {});
+      let result;
+      try {
+        result = await refill({ repoDir, stateDir, testCmd: options.testCmd, buildCmd: options.buildCmd ?? '', mutate: options.mutate ?? [], maxMutants: options.maxZombies ?? 40, timeoutMs: options.timeoutMs, ledger });
+        await log('refill_done', { survivors: result.survivors, queued: result.queued });
+      } catch (error) {
+        await handleStepFailure({ error, sha: 'refill', step: 'refill', attempt: 1, retriesRemain: true, stateDir, runLog: log, decide: async () => 'cause: Stryker refill failed; decision: retry' });
+        await log('refill_failed', { error: error.message });
+        break;
+      }
+      queue = result.ids.map((id) => ledger.get(id));
+      queueIndex = 0;
+      if (!queue.length) break;
+    }
+    const commit = queue[queueIndex++];
     if (options.hours && Date.now() - started >= options.hours * 3600000) { await log('stop', { reason: 'hours' }); break; }
     if (options.maxZombies && calls >= options.maxZombies) { await log('stop', { reason: 'max_zombies' }); break; }
     if (calls >= options.maxTirionCalls) { await log('stop', { reason: 'max_tirion_calls' }); break; }
     calls += 1;
     await log('zombie_start', { sha: commit.sha, subject: commit.subject });
-    const result = await runZombie(commit.sha, { repoDir, stateDir, ledger, commit, testCmd: options.testCmd, testFileCmd: options.testFileCmd, buildCmd: options.buildCmd ?? '', dryRun: Boolean(options.dryRun), runLog: log, ghRepo: options.ghRepo, sonarProject: options.sonarProject, ghBin: process.env.GRAVEYARD_GH_BIN, tirionBin: process.env.GRAVEYARD_TIRION_BIN, maxTirionCalls: options.maxTirionCalls, consumeTirionCall: async () => { const budgetPath = join(stateDir, 'budget.json'); let budget = { calls: 0 }; try { budget = JSON.parse(await (await import('node:fs/promises')).readFile(budgetPath, 'utf8')); } catch {} if (budget.calls >= options.maxTirionCalls) return false; budget.calls += 1; await (await import('node:fs/promises')).writeFile(budgetPath, JSON.stringify(budget)); tirionCalls = budget.calls; return true; }, waitGate: async (_sha, pr) => {
+    const result = await runZombie(commit.sha, { repoDir, stateDir, ledger, commit, testCmd: options.testCmd, testFileCmd: options.testFileCmd, buildCmd: options.buildCmd ?? '', dryRun: Boolean(options.dryRun), maxModelUsd: options.maxModelUsd, runLog: log, ghRepo: options.ghRepo, sonarProject: options.sonarProject, ghBin: process.env.GRAVEYARD_GH_BIN, tirionBin: process.env.GRAVEYARD_TIRION_BIN, maxTirionCalls: options.maxTirionCalls, consumeTirionCall: async () => { const budgetPath = join(stateDir, 'budget.json'); let budget = { calls: 0 }; try { budget = JSON.parse(await (await import('node:fs/promises')).readFile(budgetPath, 'utf8')); } catch {} if (budget.calls >= options.maxTirionCalls) return false; budget.calls += 1; await (await import('node:fs/promises')).writeFile(budgetPath, JSON.stringify(budget)); tirionCalls = budget.calls; return true; }, waitGate: async (_sha, pr) => {
       if (process.env.GRAVEYARD_FAKE_SONAR === '1') return { status: 'OK', conditions: [] };
       const projectKey = options.sonarProject;
       if (!projectKey) throw new Error('--sonar-project is required for live publish');
@@ -85,14 +111,14 @@ export async function night(options) {
     await log('zombie_done', { sha: commit.sha, state: result.state });
     if (tirionCalls >= options.maxTirionCalls) { await log('stop', { reason: 'max_tirion_calls' }); break; }
   }
-  if (!queue.length) await log('stop', { reason: 'queue_empty' });
+  if (!queue.length || queueIndex >= queue.length && (!options.refill || refillDone)) await log('stop', { reason: 'queue_empty' });
   return { path, queue: queue.length };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   let interrupted = false;
-  const onSignal = async () => { if (interrupted) return; interrupted = true; const log = teeRunLog(join('runs', `night-interrupted-${Date.now()}.log`)); await log('interrupted', { signal: 'SIGINT/SIGTERM' }); process.exit(130); };
-  process.once('SIGINT', onSignal); process.once('SIGTERM', onSignal);
+  const onSignal = async (signal) => { if (interrupted) return; interrupted = true; cancelRunningTirion(); const log = teeRunLog(join('runs', `night-interrupted-${Date.now()}.log`)); await log('interrupted', { signal }); process.exit(130); };
+  process.once('SIGINT', () => onSignal('SIGINT')); process.once('SIGTERM', () => onSignal('SIGTERM'));
   try {
     const [command, ...args] = process.argv.slice(2);
     if (command !== 'night') throw new Error('usage: graveyard night --repo <dir> --test-cmd <cmd> --test-file-cmd <cmd> [options]');

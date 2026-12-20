@@ -1,0 +1,94 @@
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
+import { run } from './exec.mjs';
+import { prepareWorktree } from './gravedigger.mjs';
+
+const ok = (result) => !result.spawnError && !result.timedOut && result.code === 0;
+
+export async function refill({ repoDir, stateDir, testCmd, buildCmd = '', mutate = [], maxMutants = 40, timeoutMs = 300000, ledger }) {
+  if (!Array.isArray(mutate) || mutate.length === 0) throw new Error('refill requires at least one mutate glob');
+  if (!process.env.GRAVEYARD_STRYKER_CMD) {
+    const check = await run('npm', ['view', '@stryker-mutator/core@9', 'version'], { cwd: repoDir, timeoutMs: 30000 });
+    if (!ok(check)) throw new Error(`StrykerJS v9 unavailable (npm view @stryker-mutator/core@9 version failed): ${check.stderr || check.spawnError || 'command failed'}`);
+  }
+  await mkdir(stateDir, { recursive: true });
+  const clone = resolve(stateDir, 'stryker-clone');
+  await rm(clone, { recursive: true, force: true });
+  const cloned = await run('git', ['clone', '--local', resolve(repoDir), clone], { cwd: repoDir, timeoutMs: 120000 });
+  if (!ok(cloned)) throw new Error(`could not clone repository for Stryker: ${cloned.stderr}`);
+  await prepareWorktree(repoDir, clone);
+  const incrementalFile = resolve(stateDir, 'stryker-incremental.json');
+  const configPath = join(clone, '.graveyard-stryker.config.mjs');
+  const config = { testRunner: 'command', commandRunner: { command: `${buildCmd ? `${buildCmd} && ` : ''}${testCmd}` }, reporters: ['json'], mutate, concurrency: 2, timeoutMS: 60000, incremental: true, incrementalFile };
+  await writeFile(configPath, `export default ${JSON.stringify(config, null, 2)};\n`);
+  let execution;
+  if (process.env.GRAVEYARD_STRYKER_CMD) execution = await run(process.execPath, [process.env.GRAVEYARD_STRYKER_CMD, configPath], { cwd: clone, timeoutMs });
+  else execution = await run('npx', ['--yes', '@stryker-mutator/core@9', 'run', configPath], { cwd: clone, timeoutMs });
+  const reportPath = join(clone, 'reports/mutation/mutation.json');
+  let report;
+  try { report = JSON.parse(await readFile(reportPath, 'utf8')); }
+  catch (error) { throw new Error(`StrykerJS did not produce a readable mutation report: ${error.message}`); }
+  if (!ok(execution) && !report) throw new Error(`StrykerJS failed: ${execution.stderr}`);
+  const candidates = [];
+  for (const [file, data] of Object.entries(report.files ?? {})) {
+    for (const mutant of data.mutants ?? []) {
+      if (!['Survived', 'NoCoverage'].includes(mutant.status)) continue;
+      candidates.push({ file: file.replaceAll('\\', '/'), mutant, location: mutant.location?.start });
+    }
+  }
+  const groupCounts = new Map();
+  for (const { file, location } of candidates) {
+    const key = `${file}:${location?.line ?? 0}`;
+    groupCounts.set(key, (groupCounts.get(key) ?? 0) + 1);
+  }
+  candidates.sort((a, b) => (groupCounts.get(`${b.file}:${b.location?.line ?? 0}`) ?? 0) - (groupCounts.get(`${a.file}:${a.location?.line ?? 0}`) ?? 0));
+  const queued = [];
+  const scratch = join(stateDir, 'stryker-scratch');
+  await rm(scratch, { recursive: true, force: true });
+  const worktree = await run('git', ['worktree', 'add', '--detach', scratch, 'HEAD'], { cwd: clone, timeoutMs: 120000 });
+  if (!ok(worktree)) throw new Error(`could not prepare mutant scratch worktree: ${worktree.stderr}`);
+  await prepareWorktree(clone, scratch);
+  try {
+    for (const { file, mutant } of candidates) {
+      if (queued.length >= maxMutants) break;
+      const relative = file.replace(/^\.\//, '');
+      const filePath = join(scratch, relative);
+      let original;
+      try { original = await readFile(filePath, 'utf8'); } catch { continue; }
+      const start = mutant.location?.start;
+      const end = mutant.location?.end;
+      if (!start || !Number.isInteger(start.line) || !Number.isInteger(start.column) || typeof mutant.replacement !== 'string') continue;
+      const lines = original.split(/(?<=\n)/);
+      if (start.line < 1 || start.line > lines.length) continue;
+      const startOffset = lines.slice(0, start.line - 1).join('').length + start.column - 1;
+      const endOffset = end?.line && end?.column ? lines.slice(0, end.line - 1).join('').length + end.column - 1 : startOffset + 1;
+      if (startOffset < 0 || endOffset < startOffset || endOffset > original.length) continue;
+      const mutated = `${original.slice(0, startOffset)}${mutant.replacement}${original.slice(endOffset)}`;
+      if (mutated === original) continue;
+      const reset = await run('git', ['-C', scratch, 'checkout', '--', relative]);
+      if (!ok(reset)) continue;
+      await writeFile(filePath, mutated);
+      const diff = await run('git', ['diff', '--no-ext-diff', '--binary', '--', relative], { cwd: scratch, maxBytes: Infinity });
+      await run('git', ['-C', scratch, 'checkout', '--', relative]);
+      if (!ok(diff) || !diff.stdout.trim()) continue;
+      const line = start.line;
+      const col = start.column;
+      const id = `mut-${createHash('sha1').update(`${file}:${line}:${col}:${mutant.replacement}`).digest('hex').slice(0, 10)}`;
+      if (ledger?.get(id)) continue;
+      const workDir = join(stateDir, '.work', id);
+      const patchPath = join(workDir, 'zombie.patch');
+      await mkdir(dirname(patchPath), { recursive: true });
+      await writeFile(patchPath, diff.stdout);
+      const applies = await run('git', ['apply', '--check', patchPath], { cwd: scratch });
+      if (!ok(applies)) { await rm(patchPath, { force: true }); continue; }
+      await ledger?.set(id, { id, sha: id, state: 'dug', kind: 'mutant', subject: `mutant: ${mutant.mutatorName ?? 'unknown'} in ${file}:${line}`, patch: patchPath, file, line, col, replacement: mutant.replacement });
+      queued.push(id);
+    }
+  } finally {
+    await run('git', ['worktree', 'remove', '--force', scratch], { cwd: clone });
+    await rm(scratch, { recursive: true, force: true });
+  }
+  return { survivors: candidates.length, queued: queued.length, ids: queued };
+}
+

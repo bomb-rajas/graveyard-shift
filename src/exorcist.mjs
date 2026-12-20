@@ -6,6 +6,9 @@ import { run } from './exec.mjs';
 import { isTestFile } from './paths.mjs';
 import { inspectChanges } from './worktree-status.mjs';
 
+let activeTirionController;
+export function cancelRunningTirion() { activeTirionController?.abort(new Error('interrupted')); }
+
 export async function exorcise({ branchDir, zombieDir, sha, patch, testCmd, attempt, feedback, subject = '', tirionBin = 'tirion', profileArgs = [], evidenceDir, sessionStorePath, timeoutSec = 900 }) {
   await mkdir(evidenceDir, { recursive: true });
   await run('git', ['reset', '--hard'], { cwd: branchDir });
@@ -28,10 +31,12 @@ export async function exorcise({ branchDir, zombieDir, sha, patch, testCmd, atte
   const profile = createShellSubagentProfile({ id: `graveyard-tirion-${sha}-${attempt}`, name: 'Graveyard Tirion exorcist', command: tirionBin, args: ['-C', branchDir, '--prompt', prompt, '--format', 'result-json', '--access', 'workspace', '--hooks-config', `@${hooksFile}`, '--timeout', String(timeoutSec), ...profileArgs], timeoutMs: timeoutSec * 1000, env: allowedEnv });
   const supervisor = new SubagentSupervisor({ store: new FileSubagentSessionStore(sessionStorePath ?? join(resolve(evidenceDir), 'sessions.json')) });
   let result;
+  const controller = new AbortController();
+  activeTirionController = controller;
   try {
-    const session = await supervisor.start({ task: prompt, profile, sandbox: new LocalSandbox({ mode: 'local', root: branchDir, inheritEnv: true }), parent: { agentId: 'graveyard-exorcist' } });
+    const session = await supervisor.start({ task: prompt, profile, sandbox: new LocalSandbox({ mode: 'local', root: branchDir, inheritEnv: true }), parent: { agentId: 'graveyard-exorcist' }, signal: controller.signal });
     result = await supervisor.wait(session.id);
-  } finally { supervisor.dispose(); }
+  } finally { if (activeTirionController === controller) activeTirionController = undefined; supervisor.dispose(); }
   const sessionResult = result.result ?? {};
   const normalized = { code: sessionResult.exitCode ?? 1, stdout: sessionResult.stdout ?? '', stderr: sessionResult.stderr ?? '', timedOut: sessionResult.timedOut, spawnError: result.status === 'failed' && !result.result ? (result.error ?? 'SUBAGENT_FAILED') : undefined };
   const jsonPath = join(resolve(evidenceDir), `${sha}-attempt${attempt}.json`);
