@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, realpath, rm, rmdir, stat } from 'node:fs/promises';
+import { access, cp, mkdir, readFile, realpath, rm, rmdir, stat } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { dirname, isAbsolute, join, posix, relative, resolve, sep } from 'node:path';
 import { run } from '../src/exec.mjs';
@@ -16,8 +16,14 @@ function fail(message) {
 if (process.argv.length !== 2) fail('try-zombie takes no arguments.');
 if (!zombieDir || !testFileCmd) fail('GRAVEYARD_ZOMBIE_DIR and GRAVEYARD_TEST_FILE_CMD are required.');
 
+let gitBin;
+for (const candidate of ['/usr/bin/git', '/opt/homebrew/bin/git', '/usr/local/bin/git']) {
+  try { await access(candidate); gitBin = candidate; break; } catch {}
+}
+if (!gitBin) throw new Error('git was not found in a fixed trusted directory.');
+
 const branchDir = process.cwd();
-const discovered = execFileSync('git', ['ls-files', '--others', '--exclude-standard', '-z'], { cwd: branchDir, encoding: 'utf8' }).split('\0').filter((path) => path && isTestFile(path));
+const discovered = execFileSync(gitBin, ['ls-files', '--others', '--exclude-standard', '-z'], { cwd: branchDir, encoding: 'utf8' }).split('\0').filter((path) => path && isTestFile(path));
 if (discovered.length === 0) fail('No new test files found.');
 
 const zombieRoot = resolve(zombieDir);
