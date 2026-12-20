@@ -1,6 +1,13 @@
 import { spawn } from 'node:child_process';
 
-export function run(cmd, args = [], { cwd, timeoutMs, env } = {}) {
+const CAPTURE_LIMIT = 1024 * 1024;
+
+function appendTail(current, chunk) {
+  const value = current + chunk;
+  return value.length > CAPTURE_LIMIT ? value.slice(-CAPTURE_LIMIT) : value;
+}
+
+function execute(cmd, args = [], { cwd, timeoutMs, env } = {}, input) {
   return new Promise((resolve) => {
     let stdout = '';
     let stderr = '';
@@ -9,29 +16,30 @@ export function run(cmd, args = [], { cwd, timeoutMs, env } = {}) {
     let timer;
     let child;
 
-    const finish = (code) => {
+    const finish = (code, spawnError) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      resolve({ code: Number.isInteger(code) ? code : 1, stdout, stderr, timedOut });
+      resolve({ code: Number.isInteger(code) ? code : 1, stdout, stderr, timedOut, ...(spawnError ? { spawnError } : {}) });
     };
 
     try {
-      child = spawn(cmd, args, { cwd, env: env ? { ...process.env, ...env } : process.env, detached: process.platform !== 'win32' });
+      child = spawn(cmd, args, { cwd, env: env ? { ...process.env, ...env } : process.env, detached: process.platform !== 'win32', stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'] });
     } catch (error) {
-      resolve({ code: 1, stdout, stderr: String(error), timedOut: false });
+      finish(1, error.code ?? 'UNKNOWN');
       return;
     }
 
     child.stdout?.setEncoding('utf8');
     child.stderr?.setEncoding('utf8');
-    child.stdout?.on('data', (chunk) => { stdout += chunk; });
-    child.stderr?.on('data', (chunk) => { stderr += chunk; });
+    child.stdout?.on('data', (chunk) => { stdout = appendTail(stdout, chunk); });
+    child.stderr?.on('data', (chunk) => { stderr = appendTail(stderr, chunk); });
     child.on('error', (error) => {
-      stderr += error.message;
-      finish(1);
+      stderr = appendTail(stderr, error.message);
+      finish(1, error.code ?? 'UNKNOWN');
     });
     child.on('close', (code) => finish(code));
+    if (input !== undefined) child.stdin.end(input);
 
     if (timeoutMs != null && timeoutMs >= 0) {
       timer = setTimeout(() => {
@@ -45,41 +53,10 @@ export function run(cmd, args = [], { cwd, timeoutMs, env } = {}) {
   });
 }
 
+export function run(cmd, args = [], options = {}) {
+  return execute(cmd, args, options);
+}
+
 export function runWithInput(cmd, args, input, options = {}) {
-  return new Promise((resolve) => {
-    let stdout = '';
-    let stderr = '';
-    let timedOut = false;
-    let settled = false;
-    let timer;
-    const finish = (code) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      resolve({ code: Number.isInteger(code) ? code : 1, stdout, stderr, timedOut });
-    };
-    let child;
-    try {
-      child = spawn(cmd, args, { cwd: options.cwd, env: options.env ? { ...process.env, ...options.env } : process.env, detached: process.platform !== 'win32' });
-    } catch (error) {
-      resolve({ code: 1, stdout, stderr: String(error), timedOut: false });
-      return;
-    }
-    child.stdout?.setEncoding('utf8');
-    child.stderr?.setEncoding('utf8');
-    child.stdout?.on('data', (chunk) => { stdout += chunk; });
-    child.stderr?.on('data', (chunk) => { stderr += chunk; });
-    child.on('error', (error) => { stderr += error.message; finish(1); });
-    child.on('close', (code) => finish(code));
-    child.stdin.end(input);
-    if (options.timeoutMs != null && options.timeoutMs >= 0) {
-      timer = setTimeout(() => {
-        timedOut = true;
-        try {
-          if (process.platform !== 'win32' && child.pid) process.kill(-child.pid, 'SIGKILL');
-          else child.kill('SIGKILL');
-        } catch {}
-      }, options.timeoutMs);
-    }
-  });
+  return execute(cmd, args, options, input);
 }

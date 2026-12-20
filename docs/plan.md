@@ -64,5 +64,8 @@ Files: `src/workflow.mjs`, `src/cli.mjs` (bin `graveyard`), `scripts/demo.mjs`, 
 ### Task 5: Survive the night
 Budget cap (`--max-tirion-calls`, Omega budget `ctx.recordSpend` like cookbook 09), usage-limit detection in Tirion JSON -> switch to `--build-provider-profile claude-plan --build-base-model sonnet`, log `provider_switch`, retry ChatGPT after reset; per-step timeouts and retries; Stryker-free mutant refill deferred unless yield is short; memory of what killed past zombies (append to `runs/memory.jsonl`, fed to the exorcist prompt).
 
+### Task 4b: Coroner (in Task 4 prompt, item 7)
+Wraps every workflow step; unexpected errors never stop the night. Autopsy per failure in `.work/autopsies.jsonl` + run log; small model writes cause + decision retry | fallback_model | skip; max 4 retries per (sha, step); tirion usage limit = immediate profile switch, not a death. Undertaker lists every autopsy.
+
 ### Task 6: Undertaker (morning report)
-`src/undertaker.mjs` -> `report/index.html` from ledger + run log: headstone per buried zombie (commit, date, days unprotected), WANTED poster per at_large with reason, overnight failures, needs-you list. No invented numbers.
+`src/undertaker.mjs` -> `report/index.html` from ledger + run log: headstone per buried zombie (commit, date, days unprotected), WANTED poster per at_large with reason, overnight failures and every Coroner autopsy, needs-you list. No invented numbers.

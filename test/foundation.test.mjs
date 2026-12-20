@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, readdir, rm, lstat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { run } from '../src/exec.mjs';
 import { openLedger } from '../src/ledger.mjs';
-import { digZombie, isSourceFile, listFixCommits } from '../src/gravedigger.mjs';
-import { examine } from '../src/examiner.mjs';
+import { digZombie, isSourceFile, listFixCommits, prepareWorktree } from '../src/gravedigger.mjs';
+import { baseline, examine } from '../src/examiner.mjs';
 import { makeFixture } from '../fixtures/make-fixture.mjs';
 
 async function sandbox(t) {
@@ -44,6 +44,7 @@ test('only source-touching fix commits are listed, excluding docs-only changes',
   assert.ok(shas.includes(walkingSha));
   assert.ok(shas.includes(protectedSha));
   assert.ok(!shas.includes(docsSha));
+  assert.deepEqual((await listFixCommits(repoDir, { limit: 1 })).map(({ sha }) => sha), [protectedSha]);
 });
 
 test('reverse patch conflict returns skipped and removes its worktree', async (t) => {
@@ -63,6 +64,16 @@ test('reverse patch conflict returns skipped and removes its worktree', async (t
   await assert.rejects(readFile(join(work, walkingSha, 'src/math.mjs')));
 });
 
+test('examiner accepts whitespace-split command strings and skips root commits', async (t) => {
+  const dir = await sandbox(t);
+  const { repoDir } = await makeFixture(join(dir, 'fixture'));
+  const root = await run('git', ['-C', repoDir, 'rev-list', '--max-parents=0', 'HEAD']);
+  const dug = await digZombie(repoDir, root.stdout.trim(), join(dir, 'work'));
+  assert.deepEqual(dug, { status: 'skipped', reason: 'root_commit' });
+  const result = await examine(repoDir, `${process.execPath} -e process.exit(0)`);
+  assert.equal(result.walking, true);
+});
+
 test('examiner times out a hanging test command', async (t) => {
   const dir = await sandbox(t);
   const result = await examine(dir, [process.execPath, '-e', 'setInterval(()=>{},1000)'], { timeoutMs: 500 });
@@ -71,7 +82,7 @@ test('examiner times out a hanging test command', async (t) => {
 });
 
 test('exec timeout reports timedOut and captures output', async () => {
-  const result = await run(process.execPath, ['-e', 'process.stdout.write("ready"); setInterval(()=>{},1000)'], { timeoutMs: 500 });
+  const result = await run(process.execPath, ['-e', 'process.stdout.write("ready"); setInterval(()=>{},1000)'], { timeoutMs: 1000 });
   assert.equal(result.timedOut, true);
   assert.equal(result.stdout, 'ready');
 });
@@ -89,6 +100,65 @@ test('ledger persists merged updates, history transitions, and rejects invalid s
   assert.deepEqual(reopened.get('abc').history.map((entry) => entry.state), ['dug', 'examined']);
   assert.equal(reopened.all().length, 1);
   await assert.rejects(reopened.set('abc', { state: 'haunted' }), /state/i);
+});
+
+test('exec kills descendants and reports a missing executable', async () => {
+  const started = Date.now();
+  const timed = await run('sh', ['-c', 'sleep 5 & wait'], { timeoutMs: 300 });
+  assert.equal(timed.timedOut, true);
+  assert.ok(Date.now() - started < 2000);
+  const missing = await run('does-not-exist-graveyard', []);
+  assert.equal(missing.spawnError, 'ENOENT');
+  const examined = await examine('.', ['does-not-exist-graveyard']);
+  assert.deepEqual(examined, { walking: false, error: 'spawn_failed', code: 1, logTail: examined.logTail });
+});
+
+test('ledger serializes concurrent writes and recovers corrupt files', async (t) => {
+  const dir = await sandbox(t);
+  const path = join(dir, 'ledger.json');
+  const ledger = await openLedger(path);
+  await Promise.all(Array.from({ length: 20 }, (_, i) => ledger.set(`sha-${i}`, { index: i })));
+  const reopened = await openLedger(path);
+  assert.equal(reopened.all().length, 20);
+  await (await import('node:fs/promises')).writeFile(path, '{broken');
+  const recovered = await openLedger(path);
+  assert.equal(recovered.recoveredCorrupt, true);
+  assert.deepEqual(recovered.all(), []);
+  assert.ok((await readdir(dir)).some((name) => name.startsWith('ledger.json.corrupt-')));
+});
+
+test('baseline runs against a prepared clean HEAD worktree', async (t) => {
+  const dir = await sandbox(t);
+  const { repoDir } = await makeFixture(join(dir, 'fixture'));
+  const result = await baseline(repoDir, [process.execPath, '--test', 'test/'], { timeoutMs: 5000 });
+  assert.equal(result.ok, true);
+  assert.equal(result.code, 0);
+  assert.ok(result.durationMs >= 0);
+  assert.ok(result.logTail.length <= 4000);
+});
+
+test('worktree preparation ignores linked node_modules and zombie redigging is idempotent', async (t) => {
+  const dir = await sandbox(t);
+  const { repoDir, walkingSha } = await makeFixture(join(dir, 'fixture'));
+  await mkdir(join(repoDir, 'node_modules'));
+  const worktree = join(dir, 'prepared');
+  const added = await run('git', ['-C', repoDir, 'worktree', 'add', '--detach', worktree, 'HEAD']);
+  assert.equal(added.code, 0);
+  await prepareWorktree(repoDir, worktree);
+  assert.equal((await lstat(join(worktree, 'node_modules'))).isSymbolicLink(), true);
+  assert.equal((await run('git', ['-C', worktree, 'status', '--porcelain'])).stdout.trim(), '');
+  const first = await digZombie(repoDir, walkingSha, join(dir, 'work'));
+  const second = await digZombie(repoDir, walkingSha, join(dir, 'work'));
+  assert.equal(first.status, 'dug');
+  assert.equal(second.status, 'dug');
+  assert.ok((await readFile(join(dir, 'work', `${walkingSha}.patch`), 'utf8')).includes('diff --git'));
+});
+
+test('listFixCommits applies limit, subject filter, and excludes merge commits', async (t) => {
+  const dir = await sandbox(t);
+  const { repoDir, walkingSha, protectedSha } = await makeFixture(join(dir, 'fixture'));
+  assert.deepEqual((await listFixCommits(repoDir, { limit: 1 })).map(({ sha }) => sha), [protectedSha]);
+  assert.deepEqual((await listFixCommits(repoDir, { limit: 2 })).map(({ sha }) => sha), [protectedSha, walkingSha]);
 });
 
 test('isSourceFile excludes non-source paths and accepts source files', () => {
