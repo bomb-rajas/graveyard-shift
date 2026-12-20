@@ -69,3 +69,4 @@ Wraps every workflow step; unexpected errors never stop the night. Autopsy per f
 
 ### Task 6: Undertaker (morning report)
 `src/undertaker.mjs` -> `report/index.html` from ledger + run log: headstone per buried zombie (commit, date, days unprotected), WANTED poster per at_large with reason, overnight failures and every Coroner autopsy, needs-you list. No invented numbers.
+
