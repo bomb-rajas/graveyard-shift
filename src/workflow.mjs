@@ -161,7 +161,13 @@ export function zombieWorkflow(deps) {
       if (deps.dryRun && deps.ledger?.get(sha)?.state === 'skipped') return deps.ledger.get(sha);
       const dug = await materializeZombie(deps, sha);
       if (dug.status !== 'dug') { await deps.ledger?.set(sha, { state: 'skipped', reason: dug.reason }); return { skip: true, reason: dug.reason }; }
-      await deps.ledger?.set(sha, { state: 'dug', worktree: dug.worktree, patch: deps.ledger?.get(sha)?.kind === 'mutant' ? deps.ledger.get(sha).patch : `${deps.stateDir}/${sha}.patch` });
+      const prior = deps.ledger?.get(sha);
+      let metadata = {};
+      if (deps.repoDir && prior?.kind !== 'mutant') {
+        const shown = await run('git', ['-C', deps.repoDir, 'show', '-s', '--format=%s%n%aI', sha]);
+        if (shown.code === 0) { const [subject, authorDate] = shown.stdout.trimEnd().split('\n'); metadata = { subject, author_date: authorDate, fix_date: authorDate }; }
+      }
+      await deps.ledger?.set(sha, { state: 'dug', worktree: dug.worktree, ...metadata, patch: prior?.kind === 'mutant' ? prior.patch : `${deps.stateDir}/${sha}.patch` });
       return { worktree: dug.worktree };
     },
     examine: async ({ sha }) => {
@@ -190,7 +196,7 @@ export function zombieWorkflow(deps) {
       await deps.ledger?.set(sha, { state: 'exorcising', attempt: 1, branchDir });
       let result;
       for (let attempt = 1; attempt <= 2; attempt++) {
-        if (deps.consumeTirionCall && !await deps.consumeTirionCall(sha)) { await deps.runLog?.('stop', { reason: 'max_tirion_calls' }); return { skip: true, reason: 'max_tirion_calls' }; }
+        if (deps.consumeTirionCall && !await deps.consumeTirionCall(sha)) { await deps.ledger?.set(sha, { state: 'at_large', reason: 'tirion_budget' }); await deps.runLog?.('stop', { reason: 'max_tirion_calls' }); return { skip: true, reason: 'max_tirion_calls' }; }
         result = deps.exorcist ? await deps.exorcist({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testFileCmd: deps.testFileCmd, testDir: deps.testDir ?? 'test', attempt, feedback: deps.feedback?.[sha], profileArgs: deps.profileArgs }) : await exorcise({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testFileCmd: deps.testFileCmd, testDir: deps.testDir ?? 'test', attempt, feedback: deps.feedback?.[sha], subject: deps.commit?.subject, evidenceDir: join(deps.stateDir, sha, 'evidence'), sessionStorePath: join(deps.stateDir, sha, 'sessions.json'), tirionBin: deps.tirionBin, profileArgs: deps.profileArgs, timeoutSec: deps.timeoutSec });
         await deps.ledger?.set(sha, { state: 'exorcising', attempt, branchDir, testFiles: result.testFiles ?? [] });
         if (result.ok) break;
@@ -198,7 +204,7 @@ export function zombieWorkflow(deps) {
         if (result.usageLimit && attempt === 1) { deps.profileArgs = ['--build-provider-profile', 'claude-plan', '--build-base-model', 'sonnet']; deps.profileSwitchedAt = (deps.now ?? Date.now)(); await deps.runLog?.('profile_switch', { sha, from: 'default', to: 'claude-plan', reason: 'tirion_usage_limit' }); }
         deps.feedback ??= {}; deps.feedback[sha] = result.errorText || `Tirion attempt ${attempt} failed; judge requires a killing test.`;
       }
-      if (!result?.ok) { await deps.ledger?.set(sha, { state: 'at_large', reason: 'judge_failed' }); return { skip: true, reason: 'judge_failed' }; }
+      if (!result?.ok) { const reason = result?.usageLimit ? 'usage_limit' : deps.consumeTirionCall ? 'tirion_budget' : 'exorcist_failed'; await deps.ledger?.set(sha, { state: 'at_large', reason }); return { skip: true, reason }; }
       return { branchDir, testFiles: result.testFiles, ok: true };
     },
     judge: async ({ sha }) => {
@@ -212,7 +218,7 @@ export function zombieWorkflow(deps) {
       if (!verdict.pass) await deps.runLog?.('exorcise_failed', { sha, attempt: entry.attempt ?? 1, tirion: '', judge: verdict.reason ?? JSON.stringify(verdict.checks) });
       let approvedFiles = entry.testFiles;
       for (let attempt = 2; !verdict.pass && attempt <= 2; attempt++) {
-        if (deps.consumeTirionCall && !await deps.consumeTirionCall(sha)) { await deps.ledger?.set(sha, { state: 'at_large', reason: 'judge_failed' }); return { skip: true, reason: 'max_tirion_calls' }; }
+        if (deps.consumeTirionCall && !await deps.consumeTirionCall(sha)) { await deps.ledger?.set(sha, { state: 'at_large', reason: 'tirion_budget', verdict }); return { skip: true, reason: 'max_tirion_calls' }; }
         const retry = deps.exorcist ? await deps.exorcist({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testFileCmd: deps.testFileCmd, testDir: deps.testDir ?? 'test', attempt, feedback: JSON.stringify(verdict.checks), profileArgs: deps.profileArgs }) : await exorcise({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testFileCmd: deps.testFileCmd, testDir: deps.testDir ?? 'test', attempt, feedback: JSON.stringify(verdict.checks), subject: deps.commit?.subject, evidenceDir: join(deps.stateDir, sha, 'evidence'), sessionStorePath: join(deps.stateDir, sha, 'sessions.json'), tirionBin: deps.tirionBin, profileArgs: deps.profileArgs, timeoutSec: deps.timeoutSec });
         approvedFiles = retry.testFiles ?? [];
         if (!retry.ok) {
@@ -222,7 +228,7 @@ export function zombieWorkflow(deps) {
         verdict = await judge({ branchDir, zombieDir: dug.worktree, testCmd: deps.testCmd, testFileCmd: deps.testFileCmd, testDir: deps.testDir ?? 'test', buildCmd: deps.buildCmd, timeoutMs: deps.timeoutMs });
         if (!verdict.pass) await deps.runLog?.('exorcise_failed', { sha, attempt, tirion: String(retry.final_text ?? retry.errorText ?? '').slice(0, 500), judge: verdict.reason ?? JSON.stringify(verdict.checks) });
       }
-      if (!verdict.pass) { await deps.ledger?.set(sha, { state: 'at_large', reason: 'judge_failed' }); return { ...verdict, pass: false }; }
+      if (!verdict.pass) { await deps.ledger?.set(sha, { state: 'at_large', reason: 'judge_failed', verdict }); return { ...verdict, pass: false }; }
       await deps.ledger?.set(sha, { state: 'judged', verdict, testFiles: approvedFiles });
       return { ...verdict, testFiles: approvedFiles };
     },
