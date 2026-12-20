@@ -18,9 +18,12 @@ test('refill queues surviving fixture mutants once and mutant workflow buries wi
   process.env.GRAVEYARD_STRYKER_CMD = join(process.cwd(), 'test/helpers/fake-stryker.mjs');
   t.after(() => { if (old === undefined) delete process.env.GRAVEYARD_STRYKER_CMD; else process.env.GRAVEYARD_STRYKER_CMD = old; });
   const first = await refill({ repoDir, stateDir, testCmd: 'node --test test/', mutate: ['src/**/*.mjs'], ledger, maxMutants: 10 });
-  assert.equal(first.survivors, 2);
-  assert.equal(first.queued, 2);
-  assert.equal(ledger.all().filter((entry) => entry.kind === 'mutant').length, 2);
+  assert.equal(first.survivors, 1);
+  assert.equal(first.queued, 1);
+  const config = await readFile(join(stateDir, 'stryker-clone/.graveyard-stryker.config.mjs'), 'utf8');
+  assert.match(config, /stryker-temp/);
+  assert.match(config, /node --test test\//);
+  assert.equal(ledger.all().filter((entry) => entry.kind === 'mutant').length, 1);
   const mutant = ledger.all().find((entry) => entry.kind === 'mutant');
   assert.match(await readFile(mutant.patch, 'utf8'), /^diff --git/m);
   const again = await refill({ repoDir, stateDir, testCmd: 'node --test test/', mutate: ['src/**/*.mjs'], ledger, maxMutants: 10 });

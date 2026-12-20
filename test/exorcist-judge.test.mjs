@@ -61,6 +61,13 @@ test('judge rejects modified existing tests and source-to-test renames', async (
   assert.equal(verdict.checks.onlyTestFiles, false);
 });
 
+test('judge restricts new tests to configured test dir', async (t) => {
+  const { branchDir, zombieDir } = await setup(t, 'kill', false);
+  await writeFile(join(branchDir, 'test/outside.test.mjs'), "import test from 'node:test'; test('outside', () => {});\\n");
+  const verdict = await judge({ branchDir, zombieDir, testCmd, testDir: 'test/integration' });
+  assert.equal(verdict.checks.hasNewTests, false);
+});
+
 test('judge copies only new test files and removes copies for safe reruns', async (t) => {
   const { branchDir, zombieDir } = await setup(t);
   const file = join(branchDir, 'test/lower.test.mjs');
@@ -82,12 +89,23 @@ test('isTestFile recognizes test directories and filename suffixes only', () => 
   for (const path of ['src/test.mjs', 'src/a.mjs']) assert.equal(isTestFile(path), false);
 });
 
-test('hook enforces safe Bash commands and new in-worktree test paths', async (t) => {
+test('hook enforces safe shell commands, permits reads, and allows re-editing only untracked tests', async (t) => {
   const { repoDir } = await setup(t);
   const hook = join(process.cwd(), 'hooks/block-non-test-edits.mjs');
   const check = (tool_name, tool_input) => runWithInput(process.execPath, [hook], JSON.stringify({ tool_name, cwd: repoDir, tool_input }), { cwd: repoDir });
-  for (const command of ['sed -i src/a.js', 'cat > src/x.js', 'rm test/x.test.js', 'node --test; touch src/a.js']) assert.equal((await check('Bash', { command })).code, 2);
-  for (const command of ['node --test test/x.test.js', 'npx tap --no-coverage test/x.js']) assert.equal((await check('Bash', { command })).code, 0);
+  for (const command of ['sed -i src/a.js', 'cat > src/x.js', 'rm test/x.test.js', 'node --test; touch src/a.js']) {
+    for (const tool of ['Bash', 'shell', 'exec_command']) assert.equal((await check(tool, { command })).code, 2);
+  }
+  for (const command of ['node --test test/x.test.js', 'npx tap --no-coverage test/x.js']) {
+    for (const tool of ['Bash', 'shell', 'exec_command']) assert.equal((await check(tool, { command })).code, 0);
+  }
+  for (const tool of ['read_slice', 'read', 'grep', 'glob', 'list', 'ls', 'view', 'task_output', 'read_tool_output']) {
+    assert.equal((await check(tool, { path: 'classes/range.js' })).code, 0, tool);
+  }
   for (const path of ['../outside/test/x.js', 'test/math.test.mjs', 'src/a.js']) assert.equal((await check('Write', { path })).code, 2);
   assert.equal((await check('Write', { edits: [{ path: 'test/x.test.js' }] })).code, 0);
+  await writeFile(join(repoDir, 'test/x.test.js'), 'test file');
+  assert.equal((await check('Edit', { path: 'test/x.test.js' })).code, 0);
+  assert.equal((await check('apply_patch', { patch: '*** Begin Patch\\n*** Update File: test/math.test.mjs\\n*** End Patch', path: 'test/math.test.mjs' })).code, 2);
+  assert.equal((await check('mystery_writer', { path: 'test/new.js' })).code, 2);
 });

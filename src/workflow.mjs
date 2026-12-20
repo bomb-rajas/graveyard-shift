@@ -128,8 +128,8 @@ function resultTool(name, handler, deps, { idempotent = false } = {}) {
 
 async function materializeZombie(deps, sha) {
   const entry = deps.ledger?.get(sha);
-  if (entry?.kind !== 'mutant') return digZombie(deps.repoDir, sha, join(deps.stateDir, '..', 'dug'));
-  const worktree = resolve(join(deps.stateDir, '..', 'dug', sha));
+  if (entry?.kind !== 'mutant') return digZombie(deps.repoDir, sha, join(deps.stateDir, sha, 'dug'));
+  const worktree = resolve(join(deps.stateDir, sha, 'dug'));
   await mkdir(dirname(worktree), { recursive: true });
   await run('git', ['worktree', 'remove', '--force', worktree], { cwd: deps.repoDir });
   const added = await run('git', ['worktree', 'add', '--detach', worktree, 'HEAD'], { cwd: deps.repoDir });
@@ -183,9 +183,10 @@ export function zombieWorkflow(deps) {
       let result;
       for (let attempt = 1; attempt <= 2; attempt++) {
         if (deps.consumeTirionCall && !await deps.consumeTirionCall(sha)) { await deps.runLog?.('stop', { reason: 'max_tirion_calls' }); return { skip: true, reason: 'max_tirion_calls' }; }
-        result = deps.exorcist ? await deps.exorcist({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, attempt, feedback: deps.feedback?.[sha] }) : await exorcise({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, attempt, feedback: deps.feedback?.[sha], subject: deps.commit?.subject, evidenceDir: join(deps.stateDir, sha, 'evidence'), sessionStorePath: join(deps.stateDir, sha, 'sessions.json'), tirionBin: deps.tirionBin, profileArgs: deps.profileArgs, timeoutSec: deps.timeoutSec });
+        result = deps.exorcist ? await deps.exorcist({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testDir: deps.testDir ?? 'test', attempt, feedback: deps.feedback?.[sha] }) : await exorcise({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testDir: deps.testDir ?? 'test', attempt, feedback: deps.feedback?.[sha], subject: deps.commit?.subject, evidenceDir: join(deps.stateDir, sha, 'evidence'), sessionStorePath: join(deps.stateDir, sha, 'sessions.json'), tirionBin: deps.tirionBin, profileArgs: deps.profileArgs, timeoutSec: deps.timeoutSec });
         await deps.ledger?.set(sha, { state: 'exorcising', attempt, branchDir, testFiles: result.testFiles ?? [] });
         if (result.ok) break;
+        await deps.runLog?.('exorcise_failed', { sha, attempt, tirion: String(result.final_text ?? result.tirionJson?.result?.final_text ?? result.errorText ?? '').slice(0, 500), judge: result.reason ?? 'exorcist_failed' });
         if (result.usageLimit && attempt === 1) { deps.profileArgs = ['--build-provider-profile', 'claude-plan', '--build-base-model', 'sonnet']; deps.profileSwitchedAt = (deps.now ?? Date.now)(); await deps.runLog?.('profile_switch', { sha, from: 'default', to: 'claude-plan', reason: 'tirion_usage_limit' }); }
         deps.feedback ??= {}; deps.feedback[sha] = result.errorText || `Tirion attempt ${attempt} failed; judge requires a killing test.`;
       }
@@ -199,14 +200,19 @@ export function zombieWorkflow(deps) {
       if (deps.dryRun) return { skip: true, reason: 'dry_run' };
       const dug = await materializeZombie(deps, sha);
       const branchDir = entry?.branchDir ?? join(deps.stateDir, sha, 'branch');
-      let verdict = await judge({ branchDir, zombieDir: dug.worktree, testCmd: deps.testCmd, testFileCmd: deps.testFileCmd, buildCmd: deps.buildCmd, timeoutMs: deps.timeoutMs });
+      let verdict = await judge({ branchDir, zombieDir: dug.worktree, testCmd: deps.testCmd, testFileCmd: deps.testFileCmd, testDir: deps.testDir ?? 'test', buildCmd: deps.buildCmd, timeoutMs: deps.timeoutMs });
+      if (!verdict.pass) await deps.runLog?.('exorcise_failed', { sha, attempt: entry.attempt ?? 1, tirion: '', judge: verdict.reason ?? JSON.stringify(verdict.checks) });
       let approvedFiles = entry.testFiles;
       for (let attempt = 2; !verdict.pass && attempt <= 2; attempt++) {
         if (deps.consumeTirionCall && !await deps.consumeTirionCall(sha)) { await deps.ledger?.set(sha, { state: 'at_large', reason: 'judge_failed' }); return { skip: true, reason: 'max_tirion_calls' }; }
-        const retry = deps.exorcist ? await deps.exorcist({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, attempt, feedback: JSON.stringify(verdict.checks) }) : await exorcise({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, attempt, feedback: JSON.stringify(verdict.checks), subject: deps.commit?.subject, evidenceDir: join(deps.stateDir, sha, 'evidence'), sessionStorePath: join(deps.stateDir, sha, 'sessions.json'), tirionBin: deps.tirionBin, profileArgs: deps.profileArgs, timeoutSec: deps.timeoutSec });
+        const retry = deps.exorcist ? await deps.exorcist({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testDir: deps.testDir ?? 'test', attempt, feedback: JSON.stringify(verdict.checks) }) : await exorcise({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testDir: deps.testDir ?? 'test', attempt, feedback: JSON.stringify(verdict.checks), subject: deps.commit?.subject, evidenceDir: join(deps.stateDir, sha, 'evidence'), sessionStorePath: join(deps.stateDir, sha, 'sessions.json'), tirionBin: deps.tirionBin, profileArgs: deps.profileArgs, timeoutSec: deps.timeoutSec });
         approvedFiles = retry.testFiles ?? [];
-        if (!retry.ok) continue;
-        verdict = await judge({ branchDir, zombieDir: dug.worktree, testCmd: deps.testCmd, testFileCmd: deps.testFileCmd, buildCmd: deps.buildCmd, timeoutMs: deps.timeoutMs });
+        if (!retry.ok) {
+          await deps.runLog?.('exorcise_failed', { sha, attempt, tirion: String(retry.final_text ?? retry.tirionJson?.result?.final_text ?? retry.errorText ?? '').slice(0, 500), judge: retry.reason ?? JSON.stringify(verdict.checks) });
+          continue;
+        }
+        verdict = await judge({ branchDir, zombieDir: dug.worktree, testCmd: deps.testCmd, testFileCmd: deps.testFileCmd, testDir: deps.testDir ?? 'test', buildCmd: deps.buildCmd, timeoutMs: deps.timeoutMs });
+        if (!verdict.pass) await deps.runLog?.('exorcise_failed', { sha, attempt, tirion: String(retry.final_text ?? retry.tirionJson?.result?.final_text ?? retry.errorText ?? '').slice(0, 500), judge: verdict.reason ?? JSON.stringify(verdict.checks) });
       }
       if (!verdict.pass) { await deps.ledger?.set(sha, { state: 'at_large', reason: 'judge_failed' }); return { ...verdict, pass: false }; }
       await deps.ledger?.set(sha, { state: 'judged', verdict, testFiles: approvedFiles });
@@ -256,8 +262,9 @@ export function zombieWorkflow(deps) {
         const dug = await materializeZombie(deps, sha);
         const branchDir = entry.branchDir ?? join(deps.stateDir, sha, 'branch');
         const feedback = `Sonar gate failed: ${JSON.stringify(result.conditions)}`;
-        const retry = deps.exorcist ? await deps.exorcist({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, attempt: 3, feedback }) : await exorcise({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, attempt: 3, feedback, subject: deps.commit?.subject, evidenceDir: join(deps.stateDir, sha, 'evidence'), sessionStorePath: join(deps.stateDir, sha, 'sessions.json'), tirionBin: deps.tirionBin, profileArgs: deps.profileArgs, timeoutSec: deps.timeoutSec });
-        const verdict = retry.ok ? await judge({ branchDir, zombieDir: dug.worktree, testCmd: deps.testCmd, testFileCmd: deps.testFileCmd, buildCmd: deps.buildCmd, timeoutMs: deps.timeoutMs }) : { pass: false };
+        const retry = deps.exorcist ? await deps.exorcist({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testDir: deps.testDir ?? 'test', attempt: 3, feedback }) : await exorcise({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testDir: deps.testDir ?? 'test', attempt: 3, feedback, subject: deps.commit?.subject, evidenceDir: join(deps.stateDir, sha, 'evidence'), sessionStorePath: join(deps.stateDir, sha, 'sessions.json'), tirionBin: deps.tirionBin, profileArgs: deps.profileArgs, timeoutSec: deps.timeoutSec });
+        const verdict = retry.ok ? await judge({ branchDir, zombieDir: dug.worktree, testCmd: deps.testCmd, testFileCmd: deps.testFileCmd, testDir: deps.testDir ?? 'test', buildCmd: deps.buildCmd, timeoutMs: deps.timeoutMs }) : { pass: false };
+        if (!verdict.pass) await deps.runLog?.('exorcise_failed', { sha, attempt: 3, tirion: String(retry.final_text ?? retry.tirionJson?.result?.final_text ?? retry.errorText ?? '').slice(0, 500), judge: verdict.reason ?? JSON.stringify(verdict.checks ?? { pass: false }) });
         if (!verdict.pass) { await deps.ledger?.set(sha, { state: 'at_large', reason: 'gate_error' }); return result; }
         await deps.ledger?.set(sha, { state: 'judged', verdict, testFiles: retry.testFiles });
         await handlers.push({ sha }); await handlers.open_pr({ sha });

@@ -9,7 +9,7 @@ import { inspectChanges } from './worktree-status.mjs';
 let activeTirionController;
 export function cancelRunningTirion() { activeTirionController?.abort(new Error('interrupted')); }
 
-export async function exorcise({ branchDir, zombieDir, sha, patch, testCmd, attempt, feedback, subject = '', tirionBin = 'tirion', profileArgs = [], evidenceDir, sessionStorePath, timeoutSec = 900 }) {
+export async function exorcise({ branchDir, zombieDir, sha, patch, testCmd, attempt, feedback, subject = '', tirionBin = 'tirion', profileArgs = [], evidenceDir, sessionStorePath, timeoutSec = 900, testDir = 'test' }) {
   await mkdir(evidenceDir, { recursive: true });
   await run('git', ['reset', '--hard'], { cwd: branchDir });
   await run('git', ['clean', '-fdx', '-e', 'node_modules'], { cwd: branchDir });
@@ -22,7 +22,7 @@ export async function exorcise({ branchDir, zombieDir, sha, patch, testCmd, atte
   const prompt = [
     `Zombie commit: ${sha}`, `Commit subject: ${subject}`, `Attempt: ${attempt}`,
     `Test command: ${Array.isArray(testCmd) ? testCmd.join(' ') : testCmd ?? ''}`,
-    'Only create new test files under the repo test dir; never edit or delete existing files.',
+    `Create exactly one new test file under ${testDir}/; never edit or delete existing files.`,
     'Do not read source as text; tests must import the library normally.',
     'Write a test that passes on HEAD and fails if the zombie patch below is applied.',
     feedback ? `Feedback: ${feedback}` : '', 'Zombie patch:', patch,
@@ -47,5 +47,5 @@ export async function exorcise({ branchDir, zombieDir, sha, patch, testCmd, atte
   try { tirionJson = JSON.parse(normalized.stdout); } catch { tirionJson = null; }
   const cleanChanges = status.ok && status.noDeletedLines && status.entries.every(({ code, path }) => ['??', 'A '].includes(code) && isTestFile(path));
   const usageLimit = /usage.?limit|quota exceeded|rate.?limit/i.test(`${normalized.stderr} ${normalized.stdout}`);
-  return { ok: normalized.code === 0 && !normalized.timedOut && !normalized.spawnError && tirionJson?.result?.status === 'success' && testFiles.length > 0 && cleanChanges, usageLimit, errorText: `${normalized.stderr} ${normalized.stdout}`.slice(-2000), testFiles, tirionJson, jsonPath };
+  return { ok: normalized.code === 0 && !normalized.timedOut && !normalized.spawnError && tirionJson?.result?.status === 'success' && testFiles.length > 0 && cleanChanges, usageLimit, errorText: `${normalized.stderr} ${normalized.stdout}`.slice(-2000), final_text: tirionJson?.result?.final_text ?? tirionJson?.result?.finalText ?? '', testFiles, tirionJson, jsonPath };
 }

@@ -7,10 +7,15 @@ import { inspectChanges } from './worktree-status.mjs';
 const tail = (text) => text.slice(-4000);
 const loadFailure = /SyntaxError|Cannot find module|ERR_MODULE_NOT_FOUND/;
 
-export async function judge({ branchDir, zombieDir, testCmd, testFileCmd, buildCmd = '', ignoredBuildPaths = [], timeoutMs = 120000 }) {
+export async function judge({ branchDir, zombieDir, testCmd, testFileCmd, buildCmd = '', ignoredBuildPaths = [], timeoutMs = 120000, testDir = 'test' }) {
   const status = await inspectChanges(branchDir);
-  const newTests = status.entries.filter(({ code, path }) => ['??', 'A '].includes(code) && isTestFile(path)).map(({ path }) => posix.normalize(path));
-  const onlyTestFiles = status.ok && status.entries.every(({ code, path }) => ['??', 'A '].includes(code) && isTestFile(posix.normalize(path)));
+  const underTestDir = (path) => {
+    const normalized = posix.normalize(path);
+    const root = posix.normalize(testDir).replace(/\/$/, '');
+    return normalized.startsWith(`${root}/`) && isTestFile(normalized);
+  };
+  const newTests = status.entries.filter(({ code, path }) => ['??', 'A '].includes(code) && underTestDir(path)).map(({ path }) => posix.normalize(path));
+  const onlyTestFiles = status.ok && status.entries.every(({ code, path }) => ['??', 'A '].includes(code) && underTestDir(path));
   const noDeletedLines = status.ok && status.noDeletedLines;
   const hasNewTests = newTests.length > 0;
   let noSourceAsText = true;

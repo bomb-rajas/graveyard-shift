@@ -1,0 +1,12 @@
+You are fixing "Graveyard Shift" Task 5 (refill) after a code review. Tonight it runs unattended 6+ hours against the fork bomb-rajas/node-semver. Fix ALL items below, test-first, smallest change, using existing fakes (test/helpers/fake-stryker.mjs, fake tirion/gh). No network in tests. Do not commit. Don't touch docs/, README.md, .ref/, evidence/.
+
+1. Stryker version: one constant / env override `GRAVEYARD_STRYKER_VERSION` (default `10`) used by both the `npm view` preflight and `npx --yes @stryker-mutator/core@<v> run` in src/refill.mjs (if this is already done, leave it).
+2. The Stryker run gets a timeout: `timeoutMs = min(remaining --hours budget, 90 min)` (if --hours unset: 90 min). Kill its process group on timeout.
+3. Refill failure must not end the night: on error log `refill_failed`, retry once (incremental file makes it cheap); if still failing, continue with whatever queue remains and stop only when nothing is left (`stop {reason:'queue_empty'}`). Do not mark refill done before a successful attempt.
+4. Resume orphaned mutants: at night start and after refill, also queue ledger entries with `kind === 'mutant'` whose state is not buried/at_large/skipped (a crash or SIGINT mid-mutant must not orphan it).
+5. Persist the usage-limit profile switch across zombies: create one shared object in night() holding profileArgs/profileSwitchedAt/now and pass it to every runZombie, so after a switch the next zombies use the fallback profile until 60 min have passed. Test it.
+6. SIGINT/SIGTERM: src/exec.mjs tracks live child process groups (spawned detached); the CLI signal handler kills every tracked group (SIGTERM, then SIGKILL after 5 s) before exit 130 — Stryker, tap, git, tirion alike. Test with a fake long-running child.
+7. src/workflow.mjs materializeZombie (mutant worktree): after `git worktree remove`, also `rm -rf` the directory and `git worktree prune`, as removeWorktree/digZombie do, so a half-created worktree from a crash doesn't wedge the mutant.
+8. Small: `--max-model-usd` that is not a finite number → preflight error; spend.json written atomically (tmp + rename); the Stryker child env drops SONAR_TOKEN, GEMINI_API_KEY, GROQ_API_KEY, GH_TOKEN, GITHUB_TOKEN.
+
+Done when `npm test`, `npm run demo`, `CHAOS_N=10 npm run chaos` exit 0 and every src file stays >= 80% line coverage (`node --test --experimental-test-coverage test/`). Short summary of done / not done.

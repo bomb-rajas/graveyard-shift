@@ -8,7 +8,9 @@ import { makeFixture } from '../fixtures/make-fixture.mjs';
 import { parseArgs } from '../src/cli.mjs';
 
 test('CLI parses refill options and SIGINT cancels a running Tirion process', { timeout: 30000 }, async (t) => {
-  assert.deepEqual(parseArgs(['--repo', '.', '--test-cmd', 'true', '--test-file-cmd', 'true', '--refill', '--mutate', 'src/**/*.mjs,test/**/*.js']).mutate, ['src/**/*.mjs', 'test/**/*.js']);
+  const parsed = parseArgs(['--repo', '.', '--test-cmd', 'true', '--test-file-cmd', 'true', '--refill', '--mutate', 'src/**/*.mjs,test/**/*.js', '--test-dir', 'test/integration']);
+  assert.deepEqual(parsed.mutate, ['src/**/*.mjs', 'test/**/*.js']);
+  assert.equal(parsed.testDir, 'test/integration');
   const dir = await mkdtemp(join(tmpdir(), 'graveyard-interrupt-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const { repoDir, walkingSha } = await makeFixture(join(dir, 'repo'));

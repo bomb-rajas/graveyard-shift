@@ -1,4 +1,5 @@
 import { lstat, realpath } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { isTestFile } from '../src/paths.mjs';
 
@@ -20,7 +21,11 @@ let realCwd;
 try { realCwd = await realpath(cwd); } catch { block(`Invalid working directory: ${cwd}`); }
 const toolName = String(event.tool_name ?? '');
 const toolInput = event.tool_input ?? {};
-if (toolName === 'Bash') {
+const readTools = new Set(['read_slice', 'read', 'grep', 'glob', 'list', 'ls', 'view', 'task_output', 'read_tool_output']);
+const shellTools = new Set(['shell', 'Bash', 'exec_command']);
+const writeTools = new Set(['Write', 'Edit', 'MultiEdit', 'apply_patch', 'write_file']);
+if (readTools.has(toolName) || /^(?:read|grep|glob|list|ls|view|task_output|read_tool_output)(?:_|$)/i.test(toolName)) process.exit(0);
+if (shellTools.has(toolName)) {
   const command = String(toolInput.command ?? '');
   const tokens = command.trim().split(/\s+/);
   const forbiddenCharacters = new Set([';', '&', '|', '`', '$', '(', ')', '\n', '>', '<']);
@@ -36,7 +41,7 @@ if (toolName === 'Bash') {
   else if (['ls', 'cat', 'grep', 'rg', 'find', 'head'].includes(program)) allowed = true;
   else if (program === 'sed') allowed = tokens[1] === '-n';
   const validTokens = tokens.every((token) => /^[\w./:=+-]+$/.test(token));
-  if (!allowed || !validTokens || hasForbiddenCharacter || hasDangerousToken || (program === 'git' && ['checkout', 'reset', 'apply', 'mv', 'rm'].includes(subcommand))) block(`Blocked Bash command: ${command}`);
+  if (!allowed || !validTokens || hasForbiddenCharacter || hasDangerousToken || (program === 'git' && ['checkout', 'reset', 'apply', 'mv', 'rm'].includes(subcommand))) block(`Blocked shell command: ${command}`);
   process.exit(0);
 }
 
@@ -68,9 +73,12 @@ for (const candidate of new Set(paths)) {
   let resolvedTarget;
   try { resolvedTarget = resolve(await realpath(parent), ...suffix); } catch { block(`Cannot resolve path: ${candidate}`); }
   const rel = relative(realCwd, resolvedTarget).split(sep).join('/');
-  if (rel === '..' || rel.startsWith('../') || isAbsolute(rel) || !isTestFile(rel)) block(`Blocked path outside new test files: ${candidate}`);
-  try { await lstat(resolvedTarget); block(`Blocked overwrite of existing file: ${rel}`); } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
+  if (!writeTools.has(toolName) || rel === '..' || rel.startsWith('../') || isAbsolute(rel) || !isTestFile(rel)) block(`Blocked path outside new test files: ${candidate}`);
+  try {
+    execFileSync('git', ['ls-files', '--error-unmatch', '--', rel], { cwd, stdio: 'ignore' });
+    block(`Blocked tracked file: ${rel}`);
+  } catch (error) {
+    if (error.status === undefined) throw error;
   }
 }
 process.exit(0);
