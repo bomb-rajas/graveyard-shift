@@ -1,37 +1,63 @@
-import { relative, resolve, sep } from 'node:path';
+import { lstat, realpath } from 'node:fs/promises';
+import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { isTestFile } from '../src/paths.mjs';
 
 let input = '';
 for await (const chunk of process.stdin) input += chunk;
 let event;
-try {
-  event = JSON.parse(input);
-} catch {
+try { event = JSON.parse(input); } catch {
   process.stderr.write('Invalid PreToolUse hook input.');
   process.exit(2);
 }
 
-const cwd = resolve(event.cwd ?? process.cwd());
-const toolInput = event.tool_input ?? {};
-const paths = new Set();
-for (const key of ['file_path', 'path']) {
-  if (typeof toolInput[key] === 'string') paths.add(toolInput[key]);
+function block(reason) {
+  process.stderr.write(reason);
+  process.exit(2);
 }
-const patchPath = /^\*\*\* (?:Add|Update|Delete) File: (.+)$|^\*\*\* Move to: (.+)$/gm;
-function collectStrings(value) {
+
+const cwd = resolve(event.cwd ?? process.cwd());
+let realCwd;
+try { realCwd = await realpath(cwd); } catch { block(`Invalid working directory: ${cwd}`); }
+const toolName = String(event.tool_name ?? '');
+const toolInput = event.tool_input ?? {};
+if (toolName === 'Bash') {
+  const command = String(toolInput.command ?? '');
+  const allowed = /^(?:node\s+--test(?:\s+[^>]+)?|npx\s+tap(?:\s+--no-coverage)?(?:\s+[^>]+)?|npm\s+test|git\s+(?:status|diff|log|show)(?:\s+[^>]+)?|ls(?:\s+[^>]+)?|cat(?:\s+[^>]+)?|grep(?:\s+[^>]+)?|rg(?:\s+[^>]+)?|find(?:\s+[^>]+)?|head(?:\s+[^>]+)?|sed\s+-n(?:\s+[^>]+)?)$/;
+  if (!allowed.test(command) || /[;&|`$()\n]|(?:>>?|\btee\b|(?:^|\s)-i\S*|\brm\b|\bmv\b|\bcp\b|\bgit\s+(?:checkout|reset|apply|mv|rm)\b)/.test(command)) block(`Blocked Bash command: ${command}`);
+  process.exit(0);
+}
+
+const paths = [];
+function collect(value, key = '') {
   if (typeof value === 'string') {
-    for (const match of value.matchAll(patchPath)) paths.add((match[1] ?? match[2]).trim());
+    if (/path$/i.test(key)) paths.push(value);
+    for (const match of value.matchAll(/^\*\*\* (?:Add|Update|Delete) File: (.+)$|^\*\*\* Move to: (.+)$/gm)) paths.push((match[1] ?? match[2]).trim());
+  } else if (Array.isArray(value)) {
+    for (const item of value) collect(item, key);
   } else if (value && typeof value === 'object') {
-    for (const nested of Object.values(value)) collectStrings(nested);
+    for (const [nestedKey, nested] of Object.entries(value)) collect(nested, nestedKey);
   }
 }
-collectStrings(toolInput);
-for (const candidate of paths) {
+collect(toolInput);
+for (const candidate of new Set(paths)) {
   const absolute = resolve(cwd, candidate);
-  const rel = relative(cwd, absolute).split(sep).join('/');
-  if (!isTestFile(rel)) {
-    process.stderr.write(`Blocked non-test edit: ${rel}`);
-    process.exit(2);
+  let parent = absolute;
+  const suffix = [];
+  while (true) {
+    try { await lstat(parent); break; } catch (error) {
+      if (error.code !== 'ENOENT') block(`Cannot resolve path: ${candidate}`);
+      suffix.unshift(parent.slice(dirname(parent).length + 1));
+      const next = dirname(parent);
+      if (next === parent) block(`Cannot resolve path: ${candidate}`);
+      parent = next;
+    }
+  }
+  let resolvedTarget;
+  try { resolvedTarget = resolve(await realpath(parent), ...suffix); } catch { block(`Cannot resolve path: ${candidate}`); }
+  const rel = relative(realCwd, resolvedTarget).split(sep).join('/');
+  if (rel === '..' || rel.startsWith('../') || isAbsolute(rel) || !isTestFile(rel)) block(`Blocked path outside new test files: ${candidate}`);
+  try { await lstat(resolvedTarget); block(`Blocked overwrite of existing file: ${rel}`); } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
   }
 }
 process.exit(0);

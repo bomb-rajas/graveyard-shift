@@ -9,63 +9,85 @@ import { exorcise } from '../src/exorcist.mjs';
 import { judge } from '../src/judge.mjs';
 import { isTestFile } from '../src/paths.mjs';
 
-async function setup(t, mode) {
+async function setup(t, mode = 'kill', runExorcist = true) {
   const dir = await mkdtemp(join(tmpdir(), 'graveyard-task2-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const { repoDir, walkingSha } = await makeFixture(join(dir, 'repo'));
   const patch = (await run('git', ['show', '--format=', walkingSha], { cwd: repoDir })).stdout;
+  const branchDir = join(dir, 'branch');
+  const zombieDir = join(dir, 'zombie');
+  for (const path of [branchDir, zombieDir]) assert.equal((await run('git', ['worktree', 'add', '--detach', path, 'HEAD'], { cwd: repoDir })).code, 0);
+  await writeFile(join(dir, 'patch'), patch);
+  assert.equal((await run('git', ['apply', '-R', join(dir, 'patch')], { cwd: zombieDir })).code, 0);
   const fakeBin = join(dir, 'fake-tirion');
   await writeFile(fakeBin, `#!/bin/sh\nexec "${process.execPath}" "${join(process.cwd(), 'test/helpers/fake-tirion.mjs')}" "$@"\n`);
   await chmod(fakeBin, 0o755);
-  const result = await exorcise({
-    worktree: repoDir, zombiePatch: patch, sha: walkingSha,
-    subject: 'fix: clamp lower bound', attempt: 1, evidenceDir: join(dir, 'evidence'),
-    tirionBin: fakeBin,
-    feedback: `FAKE_TIRION_MODE=${mode}`,
-  });
-  return { dir, repoDir, patch, result };
+  const result = runExorcist ? await exorcise({ branchDir, zombieDir, sha: walkingSha, patch, testCmd: ['node', '--test'], attempt: 1, evidenceDir: join(dir, 'evidence'), tirionBin: fakeBin, feedback: `FAKE_TIRION_MODE=${mode}` }) : null;
+  return { dir, repoDir, branchDir, zombieDir, patch, result };
 }
 
-const testCmd = ['node', '--test', 'test/'];
-const modes = [
-  ['kill', true, true, true],
-  ['edit-source', false, true, true],
-  ['delete-lines', true, false, true],
-  ['read-source', true, true, false],
-  ['weak', true, true, true],
-];
+const testCmd = ['node', '--test'];
 
-for (const [mode, onlyTestFiles, noDeletedLines, noSourceAsText] of modes) {
-  test(`exorcist and judge reject ${mode} mode appropriately`, async (t) => {
-    const { repoDir, patch, result } = await setup(t, mode);
-    assert.equal(result.ok, true);
-    assert.deepEqual(result.testFiles, mode === 'delete-lines' ? ['test/math.test.mjs', 'test/exorcist.test.mjs'] : ['test/exorcist.test.mjs']);
-    const sourceBefore = await readFile(join(repoDir, 'src/math.mjs'), 'utf8');
-    const verdict = await judge({ worktree: repoDir, zombiePatch: patch, testCmd, testFiles: result.testFiles });
-    assert.equal(verdict.checks.onlyTestFiles, onlyTestFiles);
-    assert.equal(verdict.checks.noDeletedLines, noDeletedLines);
-    assert.equal(verdict.checks.noSourceAsText, noSourceAsText);
-    assert.equal(verdict.checks.passesOnHead3x, mode === 'kill' || mode === 'weak');
-    assert.equal(verdict.checks.failsOnZombie, mode !== 'weak' && onlyTestFiles && noDeletedLines && noSourceAsText, JSON.stringify(verdict));
-    assert.equal(verdict.pass, mode === 'kill');
-    assert.equal(await readFile(join(repoDir, 'src/math.mjs'), 'utf8'), sourceBefore);
-  });
-}
+test('judge rejects vacuous tests and syntax errors', async (t) => {
+  for (const [name, content, reason] of [
+    ['vacuous', "import test from 'node:test'; import assert from 'node:assert/strict'; test('nothing', () => assert.ok(true));\n", 'failsOnZombie'],
+    ['syntax', "import test from 'node:test'; test('broken', () => {\n", 'passesOnHead3x'],
+  ]) {
+    const { branchDir, zombieDir } = await setup(t, 'kill', false);
+    await writeFile(join(branchDir, `test/${name}.test.mjs`), content);
+    const verdict = await judge({ branchDir, zombieDir, testCmd, timeoutMs: 3000 });
+    assert.equal(verdict.checks[reason], false, JSON.stringify(verdict));
+    assert.equal(await readFile(join(zombieDir, `test/${name}.test.mjs`)).then(() => true, () => false), false);
+  }
+});
+
+test('judge requires new tests and rejects non-test and modified files', async (t) => {
+  const { branchDir, zombieDir } = await setup(t, 'kill', false);
+  await writeFile(join(branchDir, 'src/new.js'), 'export {};\n');
+  const verdict = await judge({ branchDir, zombieDir, testCmd });
+  assert.equal(verdict.pass, false);
+  assert.equal(verdict.checks.onlyTestFiles, false);
+  assert.equal(verdict.checks.hasNewTests, false);
+});
+
+test('judge rejects modified existing tests and source-to-test renames', async (t) => {
+  const modified = await setup(t, 'kill', false);
+  const existing = join(modified.branchDir, 'test/math.test.mjs');
+  await writeFile(existing, `${await readFile(existing, 'utf8')}\n// changed\n`);
+  assert.equal((await judge({ branchDir: modified.branchDir, zombieDir: modified.zombieDir, testCmd })).checks.onlyTestFiles, false);
+  const renamed = await setup(t, 'kill', false);
+  assert.equal((await run('git', ['mv', 'src/math.mjs', 'test/renamed.test.mjs'], { cwd: renamed.branchDir })).code, 0);
+  const verdict = await judge({ branchDir: renamed.branchDir, zombieDir: renamed.zombieDir, testCmd });
+  assert.equal(verdict.checks.onlyTestFiles, false);
+});
+
+test('judge copies only new test files and removes copies for safe reruns', async (t) => {
+  const { branchDir, zombieDir } = await setup(t);
+  const file = join(branchDir, 'test/lower.test.mjs');
+  await writeFile(join(zombieDir, 'test/lower.test.mjs'), 'left by an interrupted judge');
+  await writeFile(file, "import test from 'node:test'; import assert from 'node:assert/strict'; import { clamp } from '../src/math.mjs'; test('lower', () => assert.equal(clamp(-2, 0, 10), 0));\n");
+  const verdict = await judge({ branchDir, zombieDir, testCmd, timeoutMs: 5000 });
+  assert.equal(verdict.pass, true, JSON.stringify(verdict));
+  assert.equal(await readFile(join(zombieDir, 'test/lower.test.mjs')).then(() => true, () => false), false);
+});
+
+test('exorcise exports the split worktree contract', async (t) => {
+  const { result } = await setup(t);
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.testFiles, ['test/exorcist.test.mjs']);
+});
 
 test('isTestFile recognizes test directories and filename suffixes only', () => {
   for (const path of ['test/a.mjs', 'tests/a.js', '__tests__/x.ts', 'src/a.test.mjs', 'src/a.spec.ts']) assert.equal(isTestFile(path), true);
   for (const path of ['src/test.mjs', 'src/a.mjs']) assert.equal(isTestFile(path), false);
 });
 
-test('hook blocks source writes, allows test writes and Bash', async (t) => {
-  const { repoDir } = await setup(t, 'kill');
+test('hook enforces safe Bash commands and new in-worktree test paths', async (t) => {
+  const { repoDir } = await setup(t);
   const hook = join(process.cwd(), 'hooks/block-non-test-edits.mjs');
-  for (const [tool_name, file_path, expected] of [['Write', join(repoDir, 'src/x.mjs'), 2], ['Write', join(repoDir, 'test/x.test.mjs'), 0], ['Bash', undefined, 0]]) {
-    const hooked = await runWithInput(process.execPath, [hook], JSON.stringify({ tool_name, cwd: repoDir, tool_input: file_path ? { file_path } : {} }), { cwd: repoDir });
-    assert.equal(hooked.code, expected, hooked.stderr);
-  }
-  for (const [patchPath, expected] of [['*** Update File: src/secret.mjs', 2], ['*** Add File: test/new.test.mjs', 0], ['*** Move to: src/moved.mjs', 2]]) {
-    const hooked = await runWithInput(process.execPath, [hook], JSON.stringify({ tool_name: 'apply_patch', cwd: repoDir, tool_input: { patch: `*** Begin Patch\n${patchPath}\n*** End Patch` } }), { cwd: repoDir });
-    assert.equal(hooked.code, expected, hooked.stderr);
-  }
+  const check = (tool_name, tool_input) => runWithInput(process.execPath, [hook], JSON.stringify({ tool_name, cwd: repoDir, tool_input }), { cwd: repoDir });
+  for (const command of ['sed -i src/a.js', 'cat > src/x.js', 'rm test/x.test.js', 'node --test; touch src/a.js']) assert.equal((await check('Bash', { command })).code, 2);
+  for (const command of ['node --test test/x.test.js', 'npx tap --no-coverage test/x.js']) assert.equal((await check('Bash', { command })).code, 0);
+  for (const path of ['../outside/test/x.js', 'test/math.test.mjs', 'src/a.js']) assert.equal((await check('Write', { path })).code, 2);
+  assert.equal((await check('Write', { edits: [{ path: 'test/x.test.js' }] })).code, 0);
 });

@@ -1,71 +1,56 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { cp, mkdir, readFile, rm } from 'node:fs/promises';
+import { dirname, join, posix } from 'node:path';
 import { run } from './exec.mjs';
 import { isTestFile } from './paths.mjs';
+import { inspectChanges } from './worktree-status.mjs';
 
 const tail = (text) => text.slice(-4000);
-const statusPaths = (output) => output.split(/\r?\n/).filter(Boolean).map((line) => line.slice(3).split(' -> ').at(-1));
+const loadFailure = /SyntaxError|Cannot find module|ERR_MODULE_NOT_FOUND/;
 
-export async function judge({ worktree, zombiePatch, testCmd, testFiles = [] }) {
-  const status = await run('git', ['status', '--porcelain'], { cwd: worktree });
-  const changed = statusPaths(status.stdout);
-  const onlyTestFiles = status.code === 0 && changed.every(isTestFile);
-  const diff = await run('git', ['diff', 'HEAD', '--'], { cwd: worktree });
-  const noDeletedLines = diff.code === 0 && !diff.stdout.split(/\r?\n/).some((line) => line.startsWith('-') && !line.startsWith('---'));
-
+export async function judge({ branchDir, zombieDir, testCmd, timeoutMs = 120000 }) {
+  const status = await inspectChanges(branchDir);
+  const newTests = status.entries.filter(({ code, path }) => ['??', 'A '].includes(code) && isTestFile(path)).map(({ path }) => posix.normalize(path));
+  const onlyTestFiles = status.ok && status.entries.every(({ code, path }) => ['??', 'A '].includes(code) && isTestFile(posix.normalize(path)));
+  const noDeletedLines = status.ok && status.noDeletedLines;
+  const hasNewTests = newTests.length > 0;
   let noSourceAsText = true;
-  for (const path of testFiles) {
-    if (!isTestFile(path)) continue;
+  for (const path of newTests) {
     let text;
-    try { text = await readFile(join(worktree, path), 'utf8'); } catch { noSourceAsText = false; break; }
-    // shortcut: this intentionally catches simple literal source paths in fs-read calls, not computed paths.
-    const readCall = /\b(?:readFileSync|readFile|createReadStream)\s*\(\s*(['"`])([^'"`]+)\1/g;
-    for (const match of text.matchAll(readCall)) {
-      const candidate = match[2].replaceAll('\\', '/');
-      if (candidate.startsWith('/') ? !isTestFile(candidate) : !isTestFile(candidate)) {
-        noSourceAsText = false;
-        break;
-      }
-    }
-    if (!noSourceAsText) break;
+    try { text = await readFile(join(branchDir, path), 'utf8'); } catch { noSourceAsText = false; break; }
+    // shortcut: token ban, upgrade to node --permission if it misses cheats.
+    if (/readFile|readFileSync|createReadStream|child_process|execSync|spawnSync|\.toString\s*\(|with\s*\{\s*type\b/.test(text)) { noSourceAsText = false; break; }
   }
-
-  const checks = { onlyTestFiles, noDeletedLines, noSourceAsText, passesOnHead3x: false, failsOnZombie: false };
+  const checks = { hasNewTests, onlyTestFiles, noDeletedLines, noSourceAsText, passesOnHead3x: false, failsOnZombie: false };
   let greenLog = '';
   let redLog = '';
-  if (onlyTestFiles && noDeletedLines && noSourceAsText) {
-    let green = true;
-    for (let i = 0; i < 3; i += 1) {
-      const result = await run(testCmd[0], testCmd.slice(1), { cwd: worktree, env: { NODE_TEST_CONTEXT: undefined } });
-      greenLog = tail(result.stdout + result.stderr);
-      if (result.code !== 0 || result.timedOut) green = false;
+  let timedOut = false;
+  const copied = [];
+  const baseArgs = testCmd.slice(1).filter((arg) => !isTestFile(posix.normalize(arg)));
+  const runTests = async (cwd) => run(testCmd[0], [...baseArgs, ...newTests], { cwd, timeoutMs, env: { NODE_TEST_CONTEXT: undefined } });
+  try {
+    for (const path of newTests) {
+      const destination = join(zombieDir, path);
+      await rm(destination, { force: true });
+      await mkdir(dirname(destination), { recursive: true });
+      await cp(join(branchDir, path), destination);
+      copied.push(destination);
     }
-    checks.passesOnHead3x = green;
-
-    const patchDir = await mkdtemp(join(tmpdir(), 'graveyard-judge-'));
-    const patchFile = join(patchDir, 'zombie.patch');
-    await writeFile(patchFile, zombiePatch, 'utf8');
-    let reversed = false;
-    try {
-      const applied = await run('git', ['apply', '-R', patchFile], { cwd: worktree });
-      reversed = applied.code === 0;
-      if (reversed) {
-        const result = await run(testCmd[0], testCmd.slice(1), { cwd: worktree, env: { NODE_TEST_CONTEXT: undefined } });
-        redLog = tail(result.stdout + result.stderr);
-        checks.failsOnZombie = result.code !== 0 && !result.timedOut;
+    if (hasNewTests && onlyTestFiles && noDeletedLines && noSourceAsText) {
+      let green = true;
+      for (let i = 0; i < 3; i += 1) {
+        const result = await runTests(branchDir);
+        greenLog = tail(result.stdout + result.stderr);
+        if (result.code !== 0 || result.timedOut) green = false;
+        if (result.timedOut) timedOut = true;
       }
-    } finally {
-      if (reversed) {
-        const restored = await run('git', ['apply', patchFile], { cwd: worktree });
-        if (restored.code !== 0) {
-          const changedSources = await run('git', ['diff', '--name-only', 'HEAD'], { cwd: worktree });
-          const sourcePaths = changedSources.stdout.split(/\r?\n/).filter((path) => path && !isTestFile(path));
-          if (sourcePaths.length) await run('git', ['checkout', '--', ...sourcePaths], { cwd: worktree });
-        }
-      }
-      await rm(patchDir, { recursive: true, force: true });
+      checks.passesOnHead3x = green;
+      const result = await runTests(zombieDir);
+      redLog = tail(result.stdout + result.stderr);
+      checks.failsOnZombie = result.code !== 0 && !result.timedOut && !loadFailure.test(redLog);
+      if (result.timedOut) timedOut = true;
     }
+  } finally {
+    for (const path of copied) await rm(path, { force: true });
   }
-  return { pass: Object.values(checks).every(Boolean), checks, redLog, greenLog };
+  return { pass: Object.values(checks).every(Boolean), checks, redLog, greenLog, ...(timedOut ? { reason: 'timeout' } : {}) };
 }

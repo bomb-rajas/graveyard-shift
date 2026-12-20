@@ -22,4 +22,4 @@ if (mode === 'delete-lines') {
   const original = await (await import('node:fs/promises')).readFile(existingPath, 'utf8');
   await writeFile(existingPath, original.replace("test('average numbers', () => assert.equal(average([2, 4]), 3));\n", ''));
 }
-process.stdout.write(JSON.stringify({ result: { status: 'completed' } }));
+process.stdout.write(JSON.stringify({ result: { status: 'success' } }));
