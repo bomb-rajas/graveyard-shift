@@ -1,0 +1,23 @@
+You are building "Graveyard Shift". Read docs/plan.md (Global constraints, Task 1 interfaces, Task 2). Task 1 is done (src/exec.mjs, src/ledger.mjs, src/gravedigger.mjs, src/examiner.mjs, fixtures/make-fixture.mjs). Implement ONLY Task 2, test-first. Reuse run() from src/exec.mjs for every subprocess.
+
+1. hooks/block-non-test-edits.mjs + hooks/exorcist-hooks.json
+   - Tirion PreToolUse hook. Facts measured on this Tirion version: the hook gets one JSON object on stdin with fields tool_name (e.g. "Write", "Edit", "Bash") and tool_input (Write/Edit have tool_input.file_path, an absolute path) and cwd. Exit 0 = allow; exit 2 = block, stderr is the reason shown to the model.
+   - Tirion also has an apply_patch tool: its tool_input may carry patch text with lines like `*** Add File: <path>`, `*** Update File: <path>`, `*** Delete File: <path>`, `*** Move to: <path>`. Collect target paths from tool_input.file_path, tool_input.path, and those patch lines found in ANY string value of tool_input.
+   - Rule: for any collected path, block unless isTestFile(relative path) where isTestFile matches test/, tests/, __tests__/, *.test.*, *.spec.*. Everything else allowed (the Judge enforces the rest).
+   - hooks/exorcist-hooks.json: {"hooks":{"PreToolUse":[{"hooks":[{"id":"graveyard-block-non-test-edits","shell":"bash","command":"node <ABS path filled at runtime>","onFailure":"block"}]}]}} -- exorcist.mjs writes a concrete copy with the absolute hook path into its work dir and passes it via --hooks-config @file.
+   - Export isTestFile from src/paths.mjs and make gravedigger.isSourceFile reuse it (do not duplicate the patterns).
+2. .tirion/agents/exorcist.md: a Tirion custom agent file describing the exorcist role (writes exactly one new test file that fails when the zombie patch is applied and passes on HEAD; never edits non-test files; never reads source files as text in the test; uses the repo's existing test framework and style).
+3. src/exorcist.mjs  exorcise({worktree, zombiePatch, sha, subject, attempt, feedback, tirionBin='tirion', profileArgs=[], evidenceDir, timeoutSec=900}) -> {ok, testFiles, tirionJson, jsonPath}
+   - Builds the prompt (zombie patch, commit subject, attempt number, optional feedback from a previous failed judge/gate, and the rules above), runs `tirionBin -C worktree --prompt <prompt> --format result-json --access auto --hooks-config @<hooksfile> --timeout <timeoutSec> ...profileArgs`. Saves stdout JSON to evidenceDir/<sha>-attempt<attempt>.json. ok = exit 0 and at least one new/changed test file in `git status --porcelain` of the worktree. testFiles = those paths.
+   - tirionBin is injectable so tests use a fake.
+4. src/judge.mjs  judge({worktree, zombiePatch, testCmd, testFiles}) -> {pass, checks:{onlyTestFiles, noDeletedLines, noSourceAsText, passesOnHead3x, failsOnZombie}, redLog, greenLog}
+   - onlyTestFiles: every changed path (git status --porcelain, incl. untracked) isTestFile.
+   - noDeletedLines: `git diff HEAD` of tracked files has no removed lines (lines starting with '-' excluding '---').
+   - noSourceAsText: no new test file contains readFileSync/readFile/createReadStream whose argument mentions a non-test source path (keep it a simple regex over the file text; document the limit with a `// shortcut:` comment).
+   - passesOnHead3x: testCmd exits 0 three times on the worktree as is. greenLog = last run log tail.
+   - failsOnZombie: apply zombiePatch in reverse (`git apply -R`, same as gravedigger) on the worktree, run testCmd, expect non-zero; ALWAYS restore the worktree (`git apply` forward, or `git checkout -- <source files>`) in a finally. redLog = that log tail.
+   - pass = all checks true. Cheap checks first; skip test runs when a static check fails.
+5. test/fake-tirion.mjs (test helper, not a test file name pattern that node --test picks up — put it in test/helpers/fake-tirion.mjs and make sure `node --test test/` does not run it as a test, or name it so it is not matched) — a script that, depending on env FAKE_TIRION_MODE (kill|edit-source|delete-lines|read-source|weak), writes the corresponding test file into its -C dir and prints a minimal result-json.
+6. Tests (fixture from fixtures/make-fixture.mjs, walking sha): mode kill -> judge pass; edit-source -> onlyTestFiles false; delete-lines -> noDeletedLines false; read-source -> noSourceAsText false; weak (test that passes on zombie too) -> failsOnZombie false; worktree source is unchanged after judge; hook script: Write to src/x.mjs -> exit 2, Write to test/x.test.mjs -> exit 0, Bash -> exit 0.
+
+Rules: plain ESM, no new dependencies, small readable code, do not touch docs/, README.md, .ref/, evidence/. Run `npm test`, it must exit 0. Do not commit. Reply with a short summary.

@@ -1,0 +1,13 @@
+{
+  "name": "graveyard-shift",
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "node --test test/",
+    "precoverage": "node --input-type=module -e \"import { mkdirSync } from 'node:fs'; mkdirSync('coverage', { recursive: true })\"",
+    "coverage": "node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test-reporter=spec --test-reporter-destination=stdout test/"
+  },
+  "dependencies": { "@future-agi/omega-core": "1.8.0" }
+}
