@@ -1,0 +1,5 @@
+Graveyard Shift: fix exhume (src/exhume.mjs, scripts/exhume.mjs, test/exhume.test.mjs; touch nothing else). A real replay on a node-semver receipt failed. Don't commit.
+1. Receipts store the *fix* patch, not the zombie, so `git apply` gives the wrong direction. When a receipt is for a fix commit (kind is not 'mutant'), build the zombie worktree with digZombie(repoDir, receipt.id, workDir) from src/gravedigger.mjs. It reverse-applies the fix's source hunks exactly as the night did. Keep patchPath only for kind 'mutant', and apply that one forward.
+2. Resolve `--receipts` against process.cwd(), not repoDir. Runs live in the graveyard-shift repo, not the target. The default stays 'runs'. Each run dir is <receipts>/<run>/receipts/<sha>.json, so also accept a dir that directly contains <sha>.json files.
+3. Tests: a fix-commit receipt (fixture) replays as REPLAYED using digZombie, and a receipt dir given directly works. Keep the existing tests.
+`node --test test/exhume.test.mjs` must pass. Give a short summary.
