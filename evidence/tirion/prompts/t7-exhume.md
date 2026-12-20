@@ -1,0 +1,11 @@
+Add `npm run exhume <sha>` to "Graveyard Shift" (Node ESM, no new dependencies). It replays one burial from its receipt, so a judge can see with their own eyes that the test is red on the zombie and green on today's code.
+
+Context: the Undertaker writes receipts to runs/<run-id>/receipts/<sha>.json with fields id, subject, testFiles, prUrl, sonarUrl, patchPath (the zombie patch, i.e. the reversed fix hunks, under the state dir), buriedTs. Look at src/undertaker.mjs and src/gravedigger.mjs (digZombie / prepareWorktree) and src/exec.mjs run() to reuse what exists.
+
+Build:
+- src/exhume.mjs: `export async function exhume({ sha, receiptsDir='runs', repoDir, testFileCmd, testDir })`. Find the newest receipt whose id starts with sha (≥7 chars, hex only, validated). Create two throwaway git worktrees of repoDir at HEAD under a temp dir inside repoDir's .git (or os.tmpdir()): "zombie" with the receipt's patch applied (git apply), and "today" without it. Copy the receipt's test files into both from the merged commit in repoDir (git show HEAD:<file>; validate each path is relative, inside testDir, with no '..'). Run testFileCmd ({files} replaced) in each. Return {sha, subject, red:{code, log}, green:{code, log}, verdict}, where verdict = 'REPLAYED' if red.code!==0 && green.code===0, else 'MISMATCH'. Always remove the worktrees (finally).
+- scripts/exhume.mjs: CLI `node scripts/exhume.mjs <sha> --repo <dir> --test-file-cmd "<cmd {files}>" [--receipts runs] [--test-dir test]`. It prints a short tombstone header (short sha + subject + PR url + Sonar url), the tail (20 lines) of the red log under "ON THE ZOMBIE (fix reverted):", the tail of the green log under "ON TODAY'S CODE:", then the verdict. Exit 0 on REPLAYED, 1 on MISMATCH, 2 on usage error. package.json gets "exhume": "node scripts/exhume.mjs".
+- test/exhume.test.mjs uses the bundled fixture (fixtures/make-fixture.mjs) and a hand-made receipt. Test REPLAYED, MISMATCH (test that passes on both), a bad sha and path traversal in testFiles rejected, and worktrees cleaned up.
+
+File ownership (parallel jobs are running): create/edit only src/exhume.mjs, scripts/exhume.mjs, test/exhume.test.mjs and the one "exhume" line in package.json. Don't touch any other file.
+`npm test` must exit 0, and the new src file must have at least 80% line coverage. Don't commit. Give a short summary.
