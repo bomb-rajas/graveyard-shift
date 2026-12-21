@@ -150,7 +150,7 @@ export function zombieWorkflow(deps) {
         const shown = await run('git', ['-C', deps.repoDir, 'show', '-s', '--format=%s%n%aI', sha]);
         if (shown.code === 0) { const [subject, authorDate] = shown.stdout.trimEnd().split('\n'); metadata = { subject, author_date: authorDate, fix_date: authorDate }; }
       }
-      await deps.ledger?.set(sha, { state: 'dug', worktree: dug.worktree, ...metadata, patch: prior?.kind === 'mutant' ? prior.patch : `${deps.stateDir}/${sha}.patch` });
+      await deps.ledger?.set(sha, { state: 'dug', worktree: dug.worktree, ...metadata, patch: prior?.kind === 'mutant' ? prior.patch : join(deps.stateDir, sha, 'dug', `${sha}.patch`) });
       return { worktree: dug.worktree };
     },
     examine: async ({ sha }) => {

@@ -35,6 +35,7 @@ test('run log appends timestamped JSON events without rewriting prior lines', as
   const result = await runZombie(fixture.protectedSha, deps);
   assert.equal(result.state, 'skipped');
   assert.equal(result.reason, 'not_walking');
+  await assert.doesNotReject(() => readFile(ledger.get(fixture.protectedSha).patch));
  });
 
 test('workflow only publishes judge-approved fixture tests and persists the PR through merge', async (t) => {
