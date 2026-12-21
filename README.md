@@ -54,7 +54,7 @@ The project's [SonarQube Cloud dashboard](https://sonarcloud.io/summary/new_code
 
 ## Quick start
 
-Use Node.js **26** (tested on 26.13.1) with npm, Git and a POSIX shell. Node 22 and 24 are not supported yet: `npm test` and `npm run demo` fail there (see the note below). Run the commands from the repository root.
+Use Node.js **22.18** or newer (tested on 22.24.0, 24.24.0 and 26.13.1) with npm, Git and a POSIX shell. Run the commands from the repository root.
 
 ```bash
 git clone https://github.com/bomb-rajas/graveyard-shift
@@ -67,7 +67,7 @@ CHAOS_N=10 npm run chaos
 
 The demo creates a local fixture under `.demo/`. It prints a report path after a successful run. Keep `.demo/` when checking restart behavior. `npm run demo -- --reset` starts over on that fixture. The chaos harness tests random interruptions and three targeted publish interruptions, then checks for duplicate branches, PRs, or merges in the fixture.
 
-On Node 26.13.1, the 89 tests on `main` pass, as did the fixture demo and the chaos check above. Two timing tests (`test/interrupt.test.mjs` SIGINT, `test/foundation.test.mjs` exec timeout) can fail under heavy load and pass when rerun. Node 22 and 24 currently fail, on WSL and on macOS: `node --test test/` throws MODULE_NOT_FOUND (22.24.0, 24.24.0), and the demo and chaos preflights fail the same way. `package.json` still declares `engines >=22.18`; that is wrong until the fix lands.
+On Node 22.24.0, 24.24.0 and 26.13.1, the tests, the fixture demo and the chaos check above pass. Two timing tests (`test/interrupt.test.mjs` SIGINT, `test/foundation.test.mjs` exec timeout) can fail under heavy load and pass when rerun.
 
 ### Run your own shift
 

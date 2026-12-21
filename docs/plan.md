@@ -6,7 +6,7 @@
 
 **Architecture:** Node ESM CLI. Each zombie is one Omega durable workflow (`defineWorkflow` + `AgentWorkflowRunner`, checkpoints saved to disk as in cookbook 39) whose tool steps are plain modules: gravedigger, examiner, exorcist, judge, gate, undertaker. All side effects (git, gh, tirion, sonar HTTP) go through one injectable `exec`/`fetch` so tests run offline against a bundled fixture repo.
 
-**Tech stack:** Node >= 22.18 (machine: 26), ESM `.mjs`, `node:test` + `node:assert`, `@future-agi/omega-core@1.8.0` pinned exactly. No other runtime deps.
+**Tech stack:** Node >= 22.18 (tested on 22, 24, 26), ESM `.mjs`, `node:test` + `node:assert`, `@future-agi/omega-core@1.8.0` pinned exactly. No other runtime deps.
 
 **Spec:** `goal.md` sections 2, 4, 5, 6 (copied into the prompts that need them).
 

@@ -16,7 +16,7 @@ try {
     const stateDir = join(iteration, 'work'); const ghState = join(iteration, 'gh-state.json'); const marker = join(iteration, 'marker');
     const wrapper = join(iteration, 'tirion'); await mkdir(iteration, { recursive: true });
     await writeFile(wrapper, `#!/bin/sh\nexec "${process.execPath}" "${resolve('test/helpers/fake-tirion.mjs')}" "$@"\n`); await chmod(wrapper, 0o755);
-    const args = [resolve('src/cli.mjs'), 'night', '--repo', fixture.repoDir, '--test-cmd', 'node --test test/', '--test-file-cmd', 'node --test {files}', '--state-dir', stateDir, '--tag', 'chaos', '--gh-repo', 'fixture/graveyard', '--sonar-project', 'fixture', '--max-tirion-calls', '10'];
+    const args = [resolve('src/cli.mjs'), 'night', '--repo', fixture.repoDir, '--test-cmd', 'node --test "test/**/*.test.mjs"', '--test-file-cmd', 'node --test {files}', '--state-dir', stateDir, '--tag', 'chaos', '--gh-repo', 'fixture/graveyard', '--sonar-project', 'fixture', '--max-tirion-calls', '10'];
     const env = { ...process.env, GRAVEYARD_SCRIPTED_MODEL: '1', GRAVEYARD_FAKE_SONAR: '1', GRAVEYARD_TIRION_BIN: wrapper, GRAVEYARD_GH_BIN: resolve('scripts/fakes/gh.mjs'), GRAVEYARD_GH_STATE: ghState, GRAVEYARD_CHAOS_MARKER: marker, GRAVEYARD_GIT_PUSH_CMD: `"${process.execPath}" "${resolve('scripts/fakes/git-push.mjs')}"`, ...(i >= count ? { CHAOS_SLOW: '1' } : {}) };
     const childArgs = [process.execPath, ...args];
     const first = spawn(childArgs[0], childArgs.slice(1), { env, stdio: 'ignore' });
