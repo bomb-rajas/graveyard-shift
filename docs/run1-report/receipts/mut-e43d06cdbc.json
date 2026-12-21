@@ -1,0 +1,12 @@
+{
+  "id": "mut-e43d06cdbc",
+  "subject": "mutant: StringLiteral in classes/semver.js:112",
+  "kind": "mutant",
+  "testFiles": [
+    "test/integration/semver-self-compare.js"
+  ],
+  "prUrl": "https://github.com/bomb-rajas/node-semver/pull/4",
+  "sonarUrl": "https://sonarcloud.io/summary/new_code?id=bomb-rajas_node-semver&pullRequest=4",
+  "patchPath": "<operator-path-removed>/run1-state/.work/mut-e43d06cdbc/zombie.patch",
+  "buriedTs": "2026-12-20T17:17:12.988Z"
+}

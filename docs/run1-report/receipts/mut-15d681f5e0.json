@@ -1,0 +1,12 @@
+{
+  "id": "mut-15d681f5e0",
+  "subject": "mutant: BlockStatement in classes/semver.js:112",
+  "kind": "mutant",
+  "testFiles": [
+    "test/integration/semver-compare-equal-string.js"
+  ],
+  "prUrl": "https://github.com/bomb-rajas/node-semver/pull/5",
+  "sonarUrl": "https://sonarcloud.io/summary/new_code?id=bomb-rajas_node-semver&pullRequest=5",
+  "patchPath": "<operator-path-removed>/run1-state/.work/mut-15d681f5e0/zombie.patch",
+  "buriedTs": "2026-12-20T17:19:29.962Z"
+}
