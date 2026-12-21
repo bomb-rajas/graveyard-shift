@@ -1,0 +1,12 @@
+{
+  "id": "mut-3e1e62f8ef",
+  "subject": "mutant: BlockStatement in classes/semver.js:111",
+  "kind": "mutant",
+  "testFiles": [
+    "test/integration/semver-compare-coercion.js"
+  ],
+  "prUrl": "https://github.com/bomb-rajas/node-semver/pull/8",
+  "sonarUrl": "https://sonarcloud.io/summary/new_code?id=bomb-rajas_node-semver&pullRequest=8",
+  "patchPath": "<operator-path-removed>/run1-state/.work/mut-3e1e62f8ef/zombie.patch",
+  "buriedTs": "2026-12-20T17:29:55.898Z"
+}

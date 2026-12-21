@@ -1,0 +1,12 @@
+{
+  "id": "mut-dc45f35098",
+  "subject": "mutant: ConditionalExpression in classes/semver.js:112",
+  "kind": "mutant",
+  "testFiles": [
+    "test/integration/compare-identical-string.js"
+  ],
+  "prUrl": "https://github.com/bomb-rajas/node-semver/pull/3",
+  "sonarUrl": "https://sonarcloud.io/summary/new_code?id=bomb-rajas_node-semver&pullRequest=3",
+  "patchPath": "<operator-path-removed>/run1-state/.work/mut-dc45f35098/zombie.patch",
+  "buriedTs": "2026-12-20T17:11:44.294Z"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "mut-e67a4daad8",
+  "subject": "mutant: BooleanLiteral in classes/semver.js:111",
+  "kind": "mutant",
+  "testFiles": [
+    "test/integration/semver-compare-types.js"
+  ],
+  "prUrl": "https://github.com/bomb-rajas/node-semver/pull/6",
+  "sonarUrl": "https://sonarcloud.io/summary/new_code?id=bomb-rajas_node-semver&pullRequest=6",
+  "patchPath": "<operator-path-removed>/run1-state/.work/mut-e67a4daad8/zombie.patch",
+  "buriedTs": "2026-12-20T17:22:01.473Z"
+}
