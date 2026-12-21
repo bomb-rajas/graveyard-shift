@@ -34,7 +34,7 @@ flowchart TD
 
 Omega saves a checkpoint and a durable task journal per candidate. Restart with the same state directory and target checkout. Finished ledger entries are skipped, an unfinished workflow can resume from its saved checkpoint, and the push, PR, and merge handlers check for existing effects. The [workflow](src/workflow.mjs) and [chaos harness](scripts/chaos.mjs) implement and exercise these paths.
 
-In a local fixture diagnostic, we stopped the process after Judge, during a simulated push. After restarting with the same state, push was the first completed step. The fixture recorded one simulated PR and one merge. The scripted fixture substitutes for Tirion, GitHub, and SonarQube Cloud.
+In the local `npm run demo` fixture, we pressed Ctrl+C after Judge, during a simulated push. After restarting with the same state, push was the first completed step. The fixture recorded one simulated PR and one merge. The scripted fixture substitutes for Tirion, GitHub, and SonarQube Cloud. A separate `CHAOS_N=10` run included three targeted scenarios and recorded 12 interruptions with zero duplicate branches, PRs, or merges.
 
 ## First overnight run
 
@@ -48,13 +48,13 @@ The run log spans **6 h 3 min** on the [team's `node-semver` fork](https://githu
 | Stryker refill | **10 of 32** configured ranges finished. The next range failed twice with a heap exhaustion error. |
 | Tirion calls | **30** used by 23:31 IST. Stryker activity continued after the Tirion budget ran out. |
 
-The run ended after the refill failures even though the final stop code said `queue_empty`. Report generation then rejected a legitimate historical commit title containing `undefined`. The overnight log and ledger are preserved for submission. The downloadable report and public log links can be added when those artifacts are cleared for release.
+The run ended after the refill failures even though the final stop code said `queue_empty`. Report generation then rejected a legitimate historical commit title containing `undefined`. We regenerated a report from the archived log and ledger. Its tally matches the source data, and it still needs the original budget snapshot and a review of its links before release. The overnight log and ledger are preserved for submission.
 
 The project's [SonarQube Cloud dashboard](https://sonarcloud.io/dashboard?id=bomb-rajas_graveyard-shift&branch=main) shows the quality gate on `main`.
 
 ## Quick start
 
-Use Node.js **22.18 or newer** as declared in `package.json`, with npm, Git and a POSIX shell. Run the commands from the repository root.
+Use Node.js **26.13.1** with npm, Git and a POSIX shell to reproduce the verified local run below. Run the commands from the repository root.
 
 ```bash
 git clone https://github.com/bomb-rajas/graveyard-shift
@@ -67,7 +67,7 @@ CHAOS_N=10 npm run chaos
 
 The demo creates a local fixture under `.demo/`. It prints a report path after a successful run. Keep `.demo/` when checking restart behavior. `npm run demo -- --reset` starts over on that fixture. The chaos harness tests random interruptions and three targeted publish interruptions, then checks for duplicate branches, PRs, or merges in the fixture.
 
-On one Ubuntu 24.04 WSL setup, the `node --test test/` directory argument failed on Node 22.24.0 and 24.24.0. The fixture demo and chaos harness also use this form for their baseline test. The recovery diagnostic above used the existing fixture with an explicit test-file pattern.
+On Ubuntu 24.04 under WSL, Node 26.13.1 passed all 48 tests, the clean fixture demo, and the chaos check above. `package.json` declares a minimum of Node 22.18. On this setup the directory argument in `node --test test/` failed on Node 22.24.0 and 24.24.0. The fixture demo and chaos harness also use this form for their baseline test.
 
 ### Run your own shift
 
