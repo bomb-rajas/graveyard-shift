@@ -7,6 +7,8 @@ import { run, runWithInput } from '../src/exec.mjs';
 import { makeFixture } from '../fixtures/make-fixture.mjs';
 import { exorcise } from '../src/exorcist.mjs';
 import { judge } from '../src/judge.mjs';
+import { openLedger } from '../src/ledger.mjs';
+import { runZombie } from '../src/workflow.mjs';
 import { isTestFile } from '../src/paths.mjs';
 
 async function setup(t, mode = 'kill', runExorcist = true) {
@@ -23,7 +25,7 @@ async function setup(t, mode = 'kill', runExorcist = true) {
   await writeFile(fakeBin, `#!/bin/sh\nexec "${process.execPath}" "${join(process.cwd(), 'test/helpers/fake-tirion.mjs')}" "$@"\n`);
   await chmod(fakeBin, 0o755);
   const result = runExorcist ? await exorcise({ branchDir, zombieDir, sha: walkingSha, patch, testCmd: ['node', '--test'], testFileCmd: 'node --test {files}', attempt: 1, evidenceDir: join(dir, 'evidence'), tirionBin: fakeBin, feedback: `FAKE_TIRION_MODE=${mode}` }) : null;
-  return { dir, repoDir, branchDir, zombieDir, patch, result };
+  return { dir, repoDir, branchDir, zombieDir, patch, result, walkingSha, fakeBin };
 }
 
 const testCmd = ['node', '--test'];
@@ -91,6 +93,60 @@ test('exorcise accepts the flat Tirion result-json contract', async (t) => {
   const weak = await setup(t, 'weak');
   assert.equal(weak.result.ok, false);
   assert.equal(weak.result.usageLimit, false);
+});
+
+test('possible equivalence only saves a call for unchanged successful mutants and retains at_large', async (t) => {
+  for (const [mode, kind, expectedCalls, reason] of [
+    ['equivalent', 'mutant', 1, 'possible_equivalent'],
+    ['equivalent', 'commit', 2, 'exorcist_failed'],
+    ['equivalent-failure', 'mutant', 2, 'exorcist_failed'],
+    ['equivalent-tool-failure', 'mutant', 2, 'exorcist_failed'],
+    ['equivalent-unclear', 'mutant', 2, 'exorcist_failed'],
+    ['equivalent-edit', 'mutant', 2, 'exorcist_failed'],
+    ['equivalent-test', 'mutant', 2, 'judge_failed'],
+    ['equivalent-limit', 'mutant', 1, 'usage_limit'],
+  ]) {
+    await t.test(`${kind}: ${mode}`, async (t) => {
+      const { dir, repoDir, zombieDir, walkingSha, fakeBin } = await setup(t, 'kill', false);
+      const stateDir = join(dir, 'state');
+      const ledgerPath = join(stateDir, 'ledger.json');
+      const ledger = await openLedger(ledgerPath);
+      const sha = kind === 'mutant' ? 'fixture-mutant' : walkingSha;
+      const patchPath = join(dir, 'mutant.patch');
+      await writeFile(patchPath, (await run('git', ['diff', 'HEAD'], { cwd: zombieDir })).stdout);
+      await ledger.set(sha, { state: 'examined', kind, patch: patchPath });
+      let calls = 0;
+      let budget = 2;
+      const deps = { repoDir, stateDir, ledger, testCmd, testFileCmd: 'node --test {files}', classify: async () => true,
+        consumeTirionCall: async () => { if (!budget) return false; budget--; calls++; return true; },
+        exorcist: (args) => exorcise({ ...args, evidenceDir: join(dir, 'evidence'), tirionBin: fakeBin, feedback: `FAKE_TIRION_MODE=${mode}` }),
+        dryRun: false, coroner: async () => 'cause: fixture stop; decision: skip',
+      };
+      if (mode === 'equivalent-test') {
+        // Deliberately fail HEAD: the marker must not bypass the Judge or its retry.
+        deps.exorcist = async (args) => {
+          const result = await exorcise({ ...args, evidenceDir: join(dir, 'evidence'), tirionBin: fakeBin, feedback: 'FAKE_TIRION_MODE=equivalent-test' });
+          await writeFile(join(args.branchDir, 'test/exorcist.test.mjs'), "import test from 'node:test'; test('fails', () => { throw new Error('fixture'); });\n");
+          return result;
+        };
+      }
+      const result = await runZombie(sha, deps);
+      const expected = expectedCalls;
+      assert.equal(calls, expected);
+      assert.equal(budget, 2 - expected);
+      if (mode === 'equivalent-limit') {
+        assert.equal(result.stopTirion, 'usage_limit');
+        assert.equal(ledger.get(sha).state, 'examined');
+      } else {
+        assert.equal(result.state, 'at_large');
+        assert.equal(result.reason, reason);
+        const retained = await openLedger(ledgerPath);
+        assert.equal(retained.get(sha).state, 'at_large');
+        await runZombie(sha, deps);
+        assert.equal(calls, expected);
+      }
+    });
+  }
 });
 
 test('try-zombie kills and leaves walking tests without retaining copied files', async (t) => {

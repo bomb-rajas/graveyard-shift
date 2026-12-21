@@ -27,6 +27,7 @@ export async function exorcise({ branchDir, zombieDir, sha, patch, testCmd, test
     `Before you finish, run \`node ${fileURLToPath(new URL('../scripts/try-zombie.mjs', import.meta.url))}\` (no arguments) and iterate until it prints ZOMBIE: KILLED, while the test still passes on HEAD with the test command.`,
     'Do not read source as text; tests must import the library normally.',
     'Write a test that passes on HEAD and fails if the zombie patch below is applied.',
+    'If you find no behavior difference and write no test, leave all files unchanged and respond with exactly POSSIBLY EQUIVALENT as your entire final response. This reports uncertainty, not proof of equivalence; only synthetic mutants may stop without a retry.',
     feedback ? `Feedback: ${feedback}` : '', 'Zombie patch:', patch,
   ].filter(Boolean).join('\n\n');
   const allowedEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => /^(PATH|HOME|USER|SHELL|TMPDIR|LANG|TIRION_.*|OPENAI_.*|ANTHROPIC_.*|GRAVEYARD_ZOMBIE_DIR|GRAVEYARD_TEST_FILE_CMD)$/.test(key)));
@@ -53,5 +54,6 @@ export async function exorcise({ branchDir, zombieDir, sha, patch, testCmd, test
   const finalText = tirionJson?.final_text ?? '';
   const feedbackText = `${normalized.stderr} ${finalText}`;
   const usageLimit = /usage.?limit|quota exceeded|rate.?limit/i.test(feedbackText);
-  return { ok: normalized.code === 0 && !normalized.timedOut && !normalized.spawnError && tirionJson?.exit_code === 0 && tirionJson?.exit_classification === 'success' && testFiles.length > 0 && cleanChanges, usageLimit, errorText: feedbackText.slice(-2000), final_text: finalText, testFiles, tirionJson, jsonPath };
+  const possiblyEquivalent = normalized.code === 0 && !normalized.timedOut && !normalized.spawnError && tirionJson?.exit_code === 0 && tirionJson?.exit_classification === 'success' && !usageLimit && finalText === 'POSSIBLY EQUIVALENT' && status.ok && status.entries.length === 0;
+  return { possiblyEquivalent, ok: normalized.code === 0 && !normalized.timedOut && !normalized.spawnError && tirionJson?.exit_code === 0 && tirionJson?.exit_classification === 'success' && testFiles.length > 0 && cleanChanges, usageLimit, errorText: feedbackText.slice(-2000), final_text: finalText, testFiles, tirionJson, jsonPath };
 }
