@@ -10,6 +10,7 @@ import { digZombie, prepareWorktree } from './gravedigger.mjs';
 import { examine } from './examiner.mjs';
 import { exorcise } from './exorcist.mjs';
 import { judge } from './judge.mjs';
+import { inspectChanges } from './worktree-status.mjs';
 import { handleStepFailure } from './coroner.mjs';
 import { redactSecrets } from './runlog.mjs';
 
@@ -184,6 +185,13 @@ export function zombieWorkflow(deps) {
         result = deps.exorcist ? await deps.exorcist({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testFileCmd: deps.testFileCmd, testDir: deps.testDir ?? 'test', attempt, feedback: deps.feedback?.[sha], profileArgs: deps.profileArgs }) : await exorcise({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testFileCmd: deps.testFileCmd, testDir: deps.testDir ?? 'test', attempt, feedback: deps.feedback?.[sha], subject: deps.commit?.subject, evidenceDir: join(deps.stateDir, sha, 'evidence'), sessionStorePath: join(deps.stateDir, sha, 'sessions.json'), tirionBin: deps.tirionBin, profileArgs: deps.profileArgs, timeoutSec: deps.timeoutSec });
         await deps.ledger?.set(sha, { state: 'exorcising', attempt, branchDir, testFiles: result.testFiles ?? [] });
         if (result.ok) break;
+        if (entry.kind === 'mutant' && result.possiblyEquivalent && !result.usageLimit && !result.testFiles?.length) {
+          const changes = await inspectChanges(branchDir);
+          if (changes.ok && changes.entries.length === 0) {
+            await deps.ledger?.set(sha, { state: 'at_large', reason: 'possible_equivalent' });
+            return { skip: true, reason: 'possible_equivalent' };
+          }
+        }
         await deps.runLog?.('exorcise_failed', { sha, attempt, tirion: String(result.final_text ?? result.errorText ?? '').slice(0, 500), judge: result.reason ?? 'exorcist_failed' });
         if (result.usageLimit) { if (previous) await deps.ledger?.set(sha, { ...previous, state: previous.state }); await deps.runLog?.('usage_limit', { sha: String(sha) }); deps._stopTirion = 'usage_limit'; return { skip: true, reason: 'usage_limit' }; }
         deps.feedback ??= {}; deps.feedback[sha] = result.errorText || `Tirion attempt ${attempt} failed; judge requires a killing test.`;
