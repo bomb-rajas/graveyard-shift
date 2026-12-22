@@ -1,4 +1,4 @@
-import { access, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import {
   AgentWorkflowRunner, FileOmegaDurableTaskJournalStore, OmegaRuntime, ProviderRegistry,
@@ -146,6 +146,7 @@ export function zombieWorkflow(deps) {
   const handlers = {
     classify: async ({ sha }) => {
       if (deps.ledger?.get(sha)?.kind === 'mutant') return { sha, subject: deps.ledger.get(sha).subject };
+      if (['dug', 'examined', 'exorcising', 'judged'].includes(deps.ledger?.get(sha)?.state)) return { sha, subject: deps.ledger.get(sha).subject ?? '' };
       const commit = deps.commit ?? { sha, subject: deps.subject ?? '' };
       const yes = await classifyCommit(deps, commit);
       if (!yes) { await deps.ledger?.set(sha, { state: 'skipped', reason: 'not_behaviour_fix' }); return { skip: true, reason: 'not_behaviour_fix' }; }
@@ -153,6 +154,8 @@ export function zombieWorkflow(deps) {
     },
     dig: async ({ sha }) => {
       if (deps.dryRun && deps.ledger?.get(sha)?.state === 'skipped') return deps.ledger.get(sha);
+      const current = deps.ledger?.get(sha);
+      if (['exorcising', 'judged'].includes(current?.state)) return { worktree: current.worktree };
       const dug = await materializeZombie(deps, sha);
       if (dug.status !== 'dug') { await deps.ledger?.set(sha, { state: 'skipped', reason: dug.reason }); return { skip: true, reason: dug.reason }; }
       const prior = deps.ledger?.get(sha);
@@ -167,6 +170,7 @@ export function zombieWorkflow(deps) {
     examine: async ({ sha }) => {
       const entry = deps.ledger?.get(sha);
       if (entry?.state === 'skipped') return { skip: true, reason: entry.reason };
+      if (['exorcising', 'judged'].includes(entry?.state)) return { worktree: entry.worktree };
       const dug = await materializeZombie(deps, sha);
       const result = await examine(dug.worktree, deps.testCmd, { buildCmd: deps.buildCmd, timeoutMs: deps.timeoutMs });
       await deps.ledger?.set(sha, { state: result.walking ? 'examined' : 'skipped', walking: result.walking, ...(result.walking ? {} : { reason: 'not_walking' }) });
@@ -175,7 +179,8 @@ export function zombieWorkflow(deps) {
     exorcise: async ({ sha }) => {
       const entry = deps.ledger?.get(sha);
       if (entry?.state === 'skipped') return { skip: true, reason: entry.reason };
-      if (entry?.state !== 'examined') return { skip: true, reason: 'not_walking' };
+      if (entry?.state === 'exorcising' && entry.testFiles?.length) return { skip: true, reason: 'exorcised' };
+      if (entry?.state !== 'examined' && entry?.state !== 'exorcising') return { skip: true, reason: 'not_walking' };
       if (deps.dryRun) return { skip: true, reason: 'dry_run' };
       const slot = await takeTirionSlot(deps, sha);
       if (slot !== true) return stopForSlot(deps, sha, slot);
@@ -190,7 +195,7 @@ export function zombieWorkflow(deps) {
       }
       await prepareWorktree(deps.repoDir, branchDir);
       const previous = deps.ledger?.get(sha);
-      await deps.ledger?.set(sha, { state: 'exorcising', attempt: 1, branchDir });
+      await deps.ledger?.set(sha, { state: 'exorcising', attempt: 1, branchDir, testFiles: [] });
       let result;
       for (let attempt = 1; attempt <= 2; attempt++) {
         if (attempt > 1) {
@@ -341,6 +346,9 @@ export async function runZombie(sha, deps) {
   const path = join(dir, 'checkpoint.json');
   let saved;
   try { saved = JSON.parse(await readFile(path, 'utf8')); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+  if (saved?.checkpoint?.phase === 'finished' && !TERMINAL.has(ledgerEntry?.state)) {
+    await rm(path, { force: true }); await rm(join(dir, 'journal.json'), { force: true }); saved = undefined;
+  }
   const providers = deps.model ? new ProviderRegistry().register(deps.model) : new ProviderRegistry();
   const workflow = zombieWorkflow(deps);
   const tools = workflowRegistries.get(workflow);

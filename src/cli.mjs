@@ -84,8 +84,9 @@ export async function night(options) {
   const started = Date.now();
   let calls = 0;
   const budgetPath = join(stateDir, 'budget.json');
-  let tirionCalls = 0;
-  try { tirionCalls = Number(JSON.parse(await (await import('node:fs/promises')).readFile(budgetPath, 'utf8')).calls ?? 0); } catch {}
+  let tirionCalls;
+  try { tirionCalls = Number((await readBudget(budgetPath)).calls ?? 0); if (!Number.isFinite(tirionCalls)) throw new Error('calls is not a number'); }
+  catch (error) { throw new Error(`cannot read ${budgetPath}: ${error.message}`); }
   let queueIndex = 0;
   let refillDone = false;
   let tirionStopped = false;
@@ -124,6 +125,7 @@ export async function night(options) {
   };
   while (true) {
     if (tirionStopped) { queue = []; queueIndex = 0; }
+    if (queueIndex >= queue.length && !tirionStopped) { queue = await queueEntries(); queueIndex = 0; }
     if (queueIndex >= queue.length) {
       if (!options.refill || refillDone || options.hours && Date.now() - started >= options.hours * 3600000 || !tirionStopped && tirionCalls >= options.maxTirionCalls || !tirionStopped && options.maxZombies > 0 && calls >= options.maxZombies) break;
       const failure = await runRefillRange();

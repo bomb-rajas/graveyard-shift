@@ -1,12 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { makeFixture } from '../fixtures/make-fixture.mjs';
 import { openLedger } from '../src/ledger.mjs';
 import { createTirionPacer, oneAtATime, readBudget } from '../src/pace.mjs';
-import { parseArgs } from '../src/cli.mjs';
+import { night, parseArgs } from '../src/cli.mjs';
+import { refill } from '../src/refill.mjs';
 import { runZombie } from '../src/workflow.mjs';
 
 const MIN = 60000;
@@ -224,4 +227,189 @@ test('wait_gate: an hours slot leaves the PR open with no gate error and no gate
   assert.equal(entry.reason, undefined);
   assert.ok(entry.pr);
   assert.equal(events.some(({ event }) => event === 'tirion_budget_spent'), false);
+});
+
+const okGate = async () => ({ status: 'OK', conditions: [] });
+// The gate fix adds a new test file: the first night already committed pace-kill.test.mjs.
+const gateFix = async ({ branchDir }) => {
+  await writeFile(join(branchDir, 'test/pace-gate.test.mjs'), KILL);
+  return { ok: true, testFiles: ['test/pace-gate.test.mjs'] };
+};
+const failing = async () => ({ ok: false, testFiles: [], errorText: 'no killing test yet' });
+const exists = (path) => readFile(path).then(() => true, () => false);
+// A newly opened ledger on the same state dir: what the next night sees.
+const nextNight = async (deps, extra) => ({ ...deps, ledger: await openLedger(join(deps.stateDir, 'ledger.json')), ...extra });
+
+test('exorcise: a night stopped by hours is finished by the next night, which buries the zombie', async (t) => {
+  const { sha, deps } = await fixtureZombie(t);
+  const first = await runZombie(sha, { ...deps, consumeTirionCall: slotsOf('hours'), exorcist: killing, waitGate: okGate });
+  assert.equal(first.stopTirion, 'hours');
+  const second = await runZombie(sha, await nextNight(deps, { consumeTirionCall: slotsOf(true), exorcist: killing, waitGate: okGate }));
+  assert.equal(second.state, 'buried');
+});
+
+test('exorcise: a night stopped by the Tirion cap is finished by the next night', async (t) => {
+  const { sha, deps } = await fixtureZombie(t);
+  const first = await runZombie(sha, { ...deps, consumeTirionCall: slotsOf('cap'), exorcist: killing, waitGate: okGate });
+  assert.equal(first.stopTirion, 'tirion_budget_spent');
+  const second = await runZombie(sha, await nextNight(deps, { consumeTirionCall: slotsOf(true), exorcist: killing, waitGate: okGate }));
+  assert.equal(second.state, 'buried');
+});
+
+test('judge: a night stopped by hours for the retry is finished by the next night', async (t) => {
+  const { sha, deps } = await fixtureZombie(t);
+  const first = await runZombie(sha, { ...deps, consumeTirionCall: slotsOf(true, 'hours'), exorcist: passing, waitGate: okGate });
+  assert.equal(first.stopTirion, 'hours');
+  const second = await runZombie(sha, await nextNight(deps, { consumeTirionCall: slotsOf(true), exorcist: killing, waitGate: okGate }));
+  assert.equal(second.state, 'buried');
+});
+
+test('wait_gate: the next night keeps the PR and spends exactly one Tirion call on the gate fix', async (t) => {
+  const { sha, deps } = await fixtureZombie(t);
+  const first = await runZombie(sha, { ...deps, consumeTirionCall: slotsOf(true, 'hours'), exorcist: killing, waitGate: async () => ({ status: 'ERROR', conditions: [] }) });
+  assert.equal(first.stopTirion, 'hours');
+  const pr = deps.ledger.get(sha).pr;
+  assert.ok(pr);
+  let classifyCalls = 0;
+  let slotCalls = 0;
+  const gateResults = [{ status: 'ERROR', conditions: [] }, { status: 'OK', conditions: [] }];
+  const laterDeps = await nextNight(deps, {
+    classify: async () => { classifyCalls += 1; return true; },
+    consumeTirionCall: async () => { slotCalls += 1; return true; },
+    exorcist: gateFix,
+    waitGate: async () => gateResults.shift(),
+  });
+  const second = await runZombie(sha, laterDeps);
+  assert.equal(second.state, 'buried');
+  assert.equal(classifyCalls, 0);
+  assert.equal(slotCalls, 1);
+  assert.deepEqual(laterDeps.ledger.get(sha).pr, pr);
+});
+
+test('exorcise: hours on attempt 2 leaves the zombie examined and the next night buries it', async (t) => {
+  const { sha, deps } = await fixtureZombie(t);
+  const first = await runZombie(sha, { ...deps, consumeTirionCall: slotsOf(true, 'hours'), exorcist: failing, waitGate: okGate });
+  assert.equal(first.stopTirion, 'hours');
+  assert.equal(deps.ledger.get(sha).state, 'examined');
+  const second = await runZombie(sha, await nextNight(deps, { consumeTirionCall: slotsOf(true, true), exorcist: killing, waitGate: okGate }));
+  assert.equal(second.state, 'buried');
+});
+
+test('a refill that carries the clock past the deadline returns hours and leaves budget.json unchanged', async (t) => {
+  const { budgetPath } = await setup(t);
+  const clock = fakeClock();
+  let refills = 0;
+  const cpuWork = async () => {
+    if (refills > 0) return false;
+    refills += 1;
+    clock.advance(20 * MIN);
+    return true;
+  };
+  const pacer = createTirionPacer({ budgetPath, maxCalls: 4, paceMs: 10 * MIN, deadline: clock.start + 15 * MIN, now: clock.now, sleep: clock.sleep, cpuWork });
+  assert.equal(await pacer('a'), true);
+  const before = await readBudget(budgetPath);
+  assert.equal(await pacer('b'), 'hours');
+  assert.equal(refills, 1);
+  assert.deepEqual(await readBudget(budgetPath), before);
+  assert.equal((await readBudget(budgetPath)).calls, 1);
+});
+
+test('a SIGKILL during the attempt-2 wait does not lose the zombie: the next night buries it', { timeout: 60000 }, async (t) => {
+  const { sha, deps } = await fixtureZombie(t);
+  const dir = dirname(deps.stateDir);
+  const marker = join(dir, 'attempt2-wait');
+  const childScript = join(dir, 'wait-child.mjs');
+  const src = (file) => pathToFileURL(join(process.cwd(), 'src', file)).href;
+  await writeFile(childScript, [
+    "import { writeFile } from 'node:fs/promises';",
+    `import { runZombie } from '${src('workflow.mjs')}';`,
+    `import { openLedger } from '${src('ledger.mjs')}';`,
+    `import { createTirionPacer } from '${src('pace.mjs')}';`,
+    'const args = JSON.parse(process.argv[2]);',
+    "const log = async (event) => { if (event === 'tirion_slot_wait') await writeFile(args.marker, 'waiting'); };",
+    'const ledger = await openLedger(args.ledgerPath);',
+    'const consumeTirionCall = createTirionPacer({ budgetPath: args.budgetPath, maxCalls: 6, paceMs: 10 * 60000, runLog: log });',
+    'const exorcist = async () => ({ ok: false, testFiles: [], errorText: "attempt one failed" });',
+    'await runZombie(args.sha, { ...args.deps, classify: async () => true, ledger, consumeTirionCall, exorcist, runLog: log });',
+  ].join('\n'));
+  const budgetPath = join(deps.stateDir, 'budget.json');
+  const args = { sha, marker, budgetPath, ledgerPath: join(deps.stateDir, 'ledger.json'), deps: { repoDir: deps.repoDir, stateDir: deps.stateDir, testCmd: deps.testCmd, testFileCmd: deps.testFileCmd, commit: deps.commit, dryRun: false, ghRepo: deps.ghRepo, ghBin: deps.ghBin } };
+  const child = spawn(process.execPath, [childScript, JSON.stringify(args)], { stdio: 'ignore' });
+  let exited = false;
+  const exit = new Promise((resolve) => child.once('exit', (code, signal) => { exited = true; resolve(signal); }));
+  try {
+    const until = Date.now() + 30000;
+    while (!(await exists(marker)) && !exited && Date.now() < until) await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.ok(await exists(marker), 'child never reached the attempt-2 wait');
+  } finally {
+    child.kill('SIGKILL');
+  }
+  assert.equal(await exit, 'SIGKILL');
+  assert.ok(await exists(join(deps.stateDir, sha, 'checkpoint.json')), 'an unfinished checkpoint must be on disk');
+  const ledger = await openLedger(join(deps.stateDir, 'ledger.json'));
+  assert.equal(ledger.get(sha).state, 'exorcising');
+  assert.deepEqual(ledger.get(sha).testFiles, []);
+  const second = await runZombie(sha, { ...deps, ledger, consumeTirionCall: async () => true, exorcist: killing, waitGate: okGate });
+  assert.equal(second.state, 'buried');
+});
+
+test('a corrupt budget.json stops the night before any zombie starts, naming the file', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'graveyard-corrupt-budget-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const { repoDir } = await makeFixture(join(dir, 'repo'));
+  const stateDir = join(dir, 'state');
+  await mkdir(stateDir, { recursive: true });
+  const budgetPath = join(stateDir, 'budget.json');
+  await writeFile(budgetPath, '{"calls": 2,');
+  const oldCwd = process.cwd();
+  t.after(() => process.chdir(oldCwd));
+  process.chdir(dir);
+  const options = parseArgs(['--repo', repoDir, '--test-cmd', 'node --test "test/**/*.test.mjs"', '--test-file-cmd', 'node --test {files}', '--dry-run', '--state-dir', stateDir]);
+  await assert.rejects(night(options), (error) => error.message.includes(budgetPath));
+  const ledger = await openLedger(join(stateDir, 'ledger.json'));
+  assert.deepEqual(ledger.all().filter((entry) => entry.state === 'skipped'), []);
+});
+
+test('a mutant queued during a Tirion wait still runs after a later refill fails twice', { timeout: 120000 }, async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'graveyard-wait-refill-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const { repoDir } = await makeFixture(join(dir, 'repo'));
+  const stateDir = join(dir, 'state');
+  const testCmd = 'node --test "test/**/*.test.mjs"';
+  const fakeStryker = join(dir, 'two-glob-stryker.mjs');
+  await writeFile(fakeStryker, [
+    "import { mkdir, writeFile } from 'node:fs/promises';",
+    'const config = (await import(`file://${process.argv.at(-1)}`)).default;',
+    'const glob = config.mutate[0];',
+    "if (glob.startsWith('fail/')) { console.error('stryker crashed'); process.exit(1); }",
+    "const replacement = glob.startsWith('src/second/') ? 'Math.min(max, Math.max(value, value))' : 'Math.min(max, value)';",
+    "await mkdir('reports/mutation', { recursive: true });",
+    "await writeFile('reports/mutation/mutation.json', JSON.stringify({ files: { 'src/math.mjs': { mutants: [{ id: 1, mutatorName: 'ArithmeticOperator', location: { start: { line: 2, column: 10 }, end: { line: 2, column: 46 } }, replacement, status: 'Survived' }] } } }));",
+  ].join('\n'));
+  const fakeTirion = join(dir, 'tirion');
+  await writeFile(fakeTirion, `#!/bin/sh\nexec "${process.execPath}" "${join(process.cwd(), 'test/helpers/fake-tirion.mjs')}" "$@"\n`);
+  await chmod(fakeTirion, 0o755);
+  const env = {
+    GRAVEYARD_STRYKER_CMD: fakeStryker, GRAVEYARD_SCRIPTED_MODEL: '1', GRAVEYARD_FAKE_SONAR: '1',
+    GRAVEYARD_GH_BIN: join(process.cwd(), 'scripts/fakes/gh.mjs'), GRAVEYARD_GH_STATE: join(dir, 'gh-state.json'),
+    GRAVEYARD_GIT_PUSH_CMD: `"${process.execPath}" "${join(process.cwd(), 'scripts/fakes/git-push.mjs')}"`, GRAVEYARD_TIRION_BIN: fakeTirion,
+  };
+  const saved = Object.fromEntries(Object.keys(env).map((key) => [key, process.env[key]]));
+  const oldCwd = process.cwd();
+  t.after(() => {
+    process.chdir(oldCwd);
+    for (const [key, value] of Object.entries(saved)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
+  });
+  Object.assign(process.env, env);
+  // The first mutant is queued before the night; the night's refill during its Tirion wait queues the second.
+  const ledger = await openLedger(join(stateDir, 'ledger.json'));
+  await refill({ repoDir, stateDir, testCmd, mutate: ['src/**/*.mjs'], ledger, maxMutants: 10 });
+  assert.equal(ledger.all().filter((entry) => entry.kind === 'mutant').length, 1);
+  await writeFile(join(stateDir, 'budget.json'), JSON.stringify({ calls: 1, lastCallAt: Date.now() + 4000 }));
+  process.chdir(dir);
+  await night(parseArgs(['--repo', repoDir, '--test-cmd', testCmd, '--test-file-cmd', 'node --test {files}', '--state-dir', stateDir, '--gh-repo', 'fixture/repo', '--refill', '--mutate', 'src/**/*.mjs,src/second/**/*.mjs,fail/**/*.mjs', '--max-zombies', '0', '--tirion-pace-minutes', '0.01']));
+  const after = await openLedger(join(stateDir, 'ledger.json'));
+  const mutants = after.all().filter((entry) => entry.kind === 'mutant');
+  assert.equal(mutants.length, 2);
+  assert.deepEqual(mutants.map((entry) => entry.state), ['buried', 'buried']);
 });

@@ -34,6 +34,7 @@ export function createTirionPacer({ budgetPath, maxCalls, paceMs = 0, deadline =
     const last = Number(budget.lastCallAt);
     const dueAt = paceMs > 0 && calls > 0 && Number.isFinite(last) ? last + paceMs : now();
     const release = async () => {
+      if (now() > deadline) return 'hours';
       await writeBudget(budgetPath, { calls: calls + 1, lastCallAt: now() });
       if (paceMs > 0) await runLog('tirion_slot_open', { sha, calls: calls + 1, max: maxCalls });
       return true;
