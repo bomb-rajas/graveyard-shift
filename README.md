@@ -87,7 +87,7 @@ node src/cli.mjs night --repo ../run-semver \
   --tag trial --state-dir ../trial-state --hours 1 --max-tirion-calls 4
 ```
 
-Use `--dry-run` to inspect candidates without publishing. Use `--refill --mutate 'functions/diff.js,internal/identifiers.js'` to enable Stryker for those ranges. `--max-tirion-calls` caps Tirion calls. `--max-model-usd` caps an estimate, not measured spend: each classifier or Coroner call is charged a flat $0.001. When the Tirion budget or usage limit stops test-writing, the workflow records the stop and preserves state.
+Use `--dry-run` to inspect candidates without publishing. Use `--refill --mutate 'functions/diff.js,internal/identifiers.js'` to enable Stryker for those ranges. `--max-tirion-calls` caps Tirion calls. `--tirion-pace-minutes M` sets the gap between them (default `hours × 60 / max-tirion-calls` with `--hours`, else 0); during a wait refill runs, and a slot past the `--hours` deadline stops the night with reason `hours`. `--max-model-usd` caps an estimate, not measured spend: each classifier or Coroner call is charged a flat $0.001. When the Tirion budget or usage limit stops test-writing, the workflow records the stop and preserves state.
 
 ### Regenerate a report or replay a receipt
 
