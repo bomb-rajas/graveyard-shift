@@ -8,13 +8,30 @@ import { openLedger } from './ledger.mjs';
 import { baseline } from './examiner.mjs';
 import { openRunLog, teeRunLog } from './runlog.mjs';
 import { runZombie } from './workflow.mjs';
-import { refill } from './refill.mjs';
+import { recordFailedRange, refill } from './refill.mjs';
 import { cancelRunningTirion } from './exorcist.mjs';
 import { waitGate as pollGate } from './gate.mjs';
 import { writeReport } from './undertaker.mjs';
 import { createTirionPacer, oneAtATime, readBudget } from './pace.mjs';
 
 const VALUE_FLAGS = new Set(['--repo','--test-cmd','--test-file-cmd','--build-cmd','--gh-repo','--sonar-project','--tag','--state-dir','--max-zombies','--max-tirion-calls','--hours','--max-model-usd','--mutate','--test-dir','--tirion-pace-minutes']);
+const LINE_RANGE = /^(.+):(\d+)-(\d+)$/;
+const RANGE_LINES = 100;
+// A `path:start-end` entry longer than RANGE_LINES becomes consecutive ranges of at most RANGE_LINES lines.
+export function splitRanges(globs) {
+  return globs.flatMap((glob) => {
+    const match = LINE_RANGE.exec(glob);
+    if (!match) return [glob];
+    const [, file, startText, endText] = match;
+    const start = Number(startText);
+    const end = Number(endText);
+    if (end - start + 1 <= RANGE_LINES) return [glob];
+    const ranges = [];
+    for (let from = start; from <= end; from += RANGE_LINES) ranges.push(`${file}:${from}-${Math.min(end, from + RANGE_LINES - 1)}`);
+    return ranges;
+  });
+}
+
 export function parseArgs(argv) {
   const options = { stateDir: '.work', testDir: 'test', maxTirionCalls: 30, maxModelUsd: 1, tag: 'night' };
   for (let i = 0; i < argv.length; i += 1) {
@@ -37,7 +54,7 @@ export function parseArgs(argv) {
     options.maxModelUsd = Number(options.maxModelUsd);
     if (!Number.isFinite(options.maxModelUsd)) throw new Error('--max-model-usd must be a finite number');
   }
-  if (options.mutate !== undefined) options.mutate = String(options.mutate).split(',').map((glob) => glob.trim()).filter(Boolean);
+  if (options.mutate !== undefined) options.mutate = splitRanges(String(options.mutate).split(',').map((glob) => glob.trim()).filter(Boolean));
   if (options.refill && !options.mutate?.length) throw new Error('--mutate is required with --refill');
   return options;
 }
@@ -88,12 +105,26 @@ export async function night(options) {
   try { tirionCalls = Number((await readBudget(budgetPath)).calls ?? 0); if (!Number.isFinite(tirionCalls)) throw new Error('calls is not a number'); }
   catch (error) { throw new Error(`cannot read ${budgetPath}: ${error.message}`); }
   let queueIndex = 0;
-  let refillDone = false;
   let tirionStopped = false;
+  let tirionReason;
+  let zombiesCapped = false;
+  let rangesTried = 0;
+  let rangesFailed = 0;
+  let endReason;
   let refillIndex = 0;
   try { refillIndex = Number(JSON.parse(await (await import('node:fs/promises')).readFile(join(stateDir, 'refill.json'), 'utf8')).nextGlob ?? 0); } catch {}
   const paceMs = options.dryRun ? 0 : options.tirionPaceMinutes * 60000;
+  const deadlinePassed = () => Boolean(options.hours) && Date.now() - started >= options.hours * 3600000;
+  const stopTirion = async (reason) => {
+    if (tirionStopped) return;
+    tirionStopped = true;
+    tirionReason = reason;
+    await log('tirion_stopped', { reason });
+  };
+  // 'ok', 'failed' (recorded in refill.json and skipped) or 'hours' (cut short by the deadline: not recorded, not retried).
   const runRefillRange = async () => {
+    if (deadlinePassed()) return 'hours';
+    const range = options.mutate[refillIndex];
     let failure;
     for (let attempt = 1; attempt <= 2; attempt++) {
       await log('refill_start', { attempt });
@@ -102,20 +133,24 @@ export async function night(options) {
         const result = await refill({ repoDir, stateDir, testCmd: options.testCmd, buildCmd: options.buildCmd ?? '', mutate: options.mutate ?? [], maxMutants: options.maxZombies > 0 ? options.maxZombies : 40, timeoutMs: Math.min(remaining, 90 * 60 * 1000), ledger, globIndex: refillIndex });
         refillIndex = result.nextGlobIndex;
         await log('refill_done', { glob: options.mutate[refillIndex - 1], survivors: result.survivors, queued: result.queued });
-        failure = undefined;
-        break;
+        rangesTried += 1;
+        return 'ok';
       } catch (error) {
         failure = error;
         await log('refill_failed', { attempt, error: error.message });
+        if (error.timedOut && deadlinePassed()) return 'hours';
       }
     }
-    refillDone = Boolean(failure);
-    return failure;
+    rangesTried += 1;
+    rangesFailed += 1;
+    refillIndex += 1;
+    await recordFailedRange({ stateDir, range, error: failure.message, nextGlob: refillIndex });
+    await log('refill_skipped', { range, error: failure.message });
+    return 'failed';
   };
   const refillWhileWaiting = oneAtATime(async () => {
-    if (!options.refill || refillDone || refillIndex >= (options.mutate?.length ?? 0)) return false;
-    await runRefillRange();
-    return true;
+    if (!options.refill || refillIndex >= (options.mutate?.length ?? 0)) return false;
+    return (await runRefillRange()) !== 'hours';
   });
   const tirionPacer = createTirionPacer({ budgetPath, maxCalls: options.maxTirionCalls, paceMs, deadline: options.hours ? started + options.hours * 3600000 : Infinity, cpuWork: refillWhileWaiting, runLog: log });
   const consumeSlot = async (sha) => {
@@ -124,23 +159,24 @@ export async function night(options) {
     return slot;
   };
   while (true) {
+    if (deadlinePassed()) { endReason = 'hours'; break; }
     if (tirionStopped) { queue = []; queueIndex = 0; }
     if (queueIndex >= queue.length && !tirionStopped) { queue = await queueEntries(); queueIndex = 0; }
     if (queueIndex >= queue.length) {
-      if (!options.refill || refillDone || options.hours && Date.now() - started >= options.hours * 3600000 || !tirionStopped && tirionCalls >= options.maxTirionCalls || !tirionStopped && options.maxZombies > 0 && calls >= options.maxZombies) break;
-      const failure = await runRefillRange();
-      queue = await queueEntries();
-      queueIndex = 0;
-      if (failure) continue;
-      if (tirionStopped) queue = [];
-      if (!queue.length) { if (refillIndex >= (options.mutate?.length ?? 0)) { await log('stop', { reason: 'globs_exhausted' }); break; } continue; }
+      if (!options.refill) { endReason = tirionStopped ? tirionReason : zombiesCapped ? 'max_zombies' : 'queue_empty'; break; }
+      if (refillIndex >= (options.mutate?.length ?? 0)) { endReason = rangesFailed > 0 && rangesFailed === rangesTried ? 'refill_failures' : 'globs_exhausted'; break; }
+      await runRefillRange();
+      continue;
     }
     const commit = queue[queueIndex++];
     processed.add(commit.sha);
-    if (options.hours && Date.now() - started >= options.hours * 3600000) { await log('stop', { reason: 'hours' }); break; }
     const fixCommit = commit.kind !== 'mutant';
-    if (fixCommit && options.maxZombies !== undefined && calls >= options.maxZombies) { await log('stop', { reason: 'max_zombies' }); continue; }
-    if (tirionCalls >= options.maxTirionCalls) { tirionStopped = true; await log('stop', { reason: 'max_tirion_calls' }); continue; }
+    if (fixCommit && options.maxZombies !== undefined && calls >= options.maxZombies) {
+      if (!zombiesCapped) await log('tirion_stopped', { reason: 'max_zombies' });
+      zombiesCapped = true;
+      continue;
+    }
+    if (tirionCalls >= options.maxTirionCalls) { await stopTirion('tirion_budget_spent'); continue; }
     if (fixCommit) calls += 1;
     await log('zombie_start', { sha: commit.sha, subject: commit.subject });
     const result = await runZombie(commit.sha, { repoDir, stateDir, ledger, commit, testCmd: options.testCmd, testFileCmd: options.testFileCmd, testDir: options.testDir, buildCmd: options.buildCmd ?? '', dryRun: Boolean(options.dryRun), maxModelUsd: options.maxModelUsd, runLog: log, ghRepo: options.ghRepo, sonarProject: options.sonarProject, ghBin: process.env.GRAVEYARD_GH_BIN, tirionBin: process.env.GRAVEYARD_TIRION_BIN, maxTirionCalls: options.maxTirionCalls, consumeTirionCall: consumeSlot, waitGate: async (_sha, pr) => {
@@ -155,11 +191,12 @@ export async function night(options) {
       } });
     } });
     await log('zombie_done', { sha: commit.sha, state: result.state, reason: result.reason ?? null });
-    if (result.stopTirion) { tirionStopped = true; queueIndex = queue.length; await log('stop', { reason: result.stopTirion }); continue; }
-    if (tirionCalls >= options.maxTirionCalls) { tirionStopped = true; queueIndex = queue.length; await log('stop', { reason: 'max_tirion_calls' }); continue; }
+    if (result.stopTirion === 'hours') { endReason = 'hours'; break; }
+    if (result.stopTirion) { await stopTirion(result.stopTirion); continue; }
+    if (tirionCalls >= options.maxTirionCalls) { await stopTirion('tirion_budget_spent'); continue; }
     if (result.judgeFailed) continue;
   }
-  if (!queue.length || queueIndex >= queue.length && (!options.refill || refillDone)) await log('stop', { reason: 'queue_empty' });
+  await log('stop', { reason: endReason, ...(rangesFailed > 0 ? { failed_ranges: rangesFailed } : {}) });
   const outDir = join('runs', `${options.tag}-${stamp}`);
   try { await writeReport({ stateDir, logPath: path, outDir, repoDir, ghRepo: options.ghRepo, sonarProject: options.sonarProject }); }
   catch (error) { await log('report_failed', { error: error.message }); }
