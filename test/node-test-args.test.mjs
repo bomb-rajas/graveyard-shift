@@ -3,11 +3,23 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-const SHELL_DIR_RE = /\bnode\s+--test\b[^'"`\n]*?\s(['"]?)test\/?\1(?=\s|['"`]|$)/;
-const ARRAY_DIR_RE = /\[[^\]\n]*?(['"])--test\1[^\]\n]*?(['"])test\/?\2\s*(?:,|\])/;
+const TEST_DIR_TOKENS = new Set(['test', 'test/', './test', './test/']);
 
+// Known limit: an argument array spread over several lines is not detected.
 export function hasBareTestDirArg(source) {
-  return SHELL_DIR_RE.test(source) || ARRAY_DIR_RE.test(source);
+  for (const line of source.split('\n')) {
+    if (!line.includes('--test')) continue;
+    let inArgs = false;
+    for (const token of line.split(/[\s'"`,\[\]]+/)) {
+      if (token === '--test') {
+        inArgs = true;
+      } else if (inArgs && !token.startsWith('-')) {
+        if (TEST_DIR_TOKENS.has(token)) return true;
+        inArgs = false;
+      }
+    }
+  }
+  return false;
 }
 
 test('detector catches bare directory arguments in shell-string and array forms', () => {
@@ -21,6 +33,18 @@ test('detector catches bare directory arguments in shell-string and array forms'
   assert.equal(hasBareTestDirArg('node --test test/x.test.js'), false);
   assert.equal(hasBareTestDirArg('node --test {files}'), false);
   assert.equal(hasBareTestDirArg("['node', '--test', 'test/**/*.test.mjs']"), false);
+});
+
+test('detector accepts ./test/ and quoted flags before the directory', () => {
+  assert.equal(hasBareTestDirArg('node --test ' + './test/'), true);
+  assert.equal(hasBareTestDirArg("['--test', './test/']"), true);
+  assert.equal(hasBareTestDirArg("['node', '--test', '--test-reporter=dot', 'test/']"), true);
+});
+
+test('detector ignores a long repeated flag run without a directory', () => {
+  let source = '';
+  for (let i = 0; i < 20000; i++) source += "['--test',";
+  assert.equal(hasBareTestDirArg(source), false);
 });
 
 test('no project file passes a bare test directory to node --test', async () => {
