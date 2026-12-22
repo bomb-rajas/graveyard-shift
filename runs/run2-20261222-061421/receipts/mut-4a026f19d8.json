@@ -1,0 +1,12 @@
+{
+  "id": "mut-4a026f19d8",
+  "subject": "mutant: LogicalOperator in internal/identifiers.js:12",
+  "kind": "mutant",
+  "testFiles": [
+    "test/integration/numeric-prerelease-coercion.js"
+  ],
+  "prUrl": "https://github.com/nagotarishab/node-semver/pull/21",
+  "sonarUrl": "https://sonarcloud.io/summary/new_code?id=nagotarishab_node-semver&pullRequest=21",
+  "patchPath": "~/projects/run2-state/.work/mut-4a026f19d8/zombie.patch",
+  "buriedTs": "2026-12-22T12:25:34.869Z"
+}

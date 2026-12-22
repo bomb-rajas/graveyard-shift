@@ -1,0 +1,12 @@
+{
+  "id": "mut-2c9e99fb72",
+  "subject": "mutant: EqualityOperator in internal/identifiers.js:5",
+  "kind": "mutant",
+  "testFiles": [
+    "test/integration/identifier-mixed-types.js"
+  ],
+  "prUrl": "https://github.com/nagotarishab/node-semver/pull/16",
+  "sonarUrl": "https://sonarcloud.io/summary/new_code?id=nagotarishab_node-semver&pullRequest=16",
+  "patchPath": "~/projects/run2-state/.work/mut-2c9e99fb72/zombie.patch",
+  "buriedTs": "2026-12-22T11:48:55.449Z"
+}

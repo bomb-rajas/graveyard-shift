@@ -1,0 +1,12 @@
+{
+  "id": "mut-5e808d9ad5",
+  "subject": "mutant: BlockStatement in internal/identifiers.js:5",
+  "kind": "mutant",
+  "testFiles": [
+    "test/integration/numeric-identifiers-large.test.js"
+  ],
+  "prUrl": "https://github.com/nagotarishab/node-semver/pull/19",
+  "sonarUrl": "https://sonarcloud.io/summary/new_code?id=nagotarishab_node-semver&pullRequest=19",
+  "patchPath": "~/projects/run2-state/.work/mut-5e808d9ad5/zombie.patch",
+  "buriedTs": "2026-12-22T12:09:47.737Z"
+}

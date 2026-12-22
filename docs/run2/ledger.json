@@ -1,0 +1,4965 @@
+{
+  "69b305d8a243c1ae9e0982dbe67217ab2bb9474b": {
+    "state": "skipped",
+    "reason": "not_behaviour_fix",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:10:50.946Z"
+      }
+    ]
+  },
+  "9c8692ae05416e9dbe88d95ffe2b80e6964550fe": {
+    "state": "skipped",
+    "worktree": "~/projects/run2-state/9c8692ae05416e9dbe88d95ffe2b80e6964550fe/dug/9c8692ae05416e9dbe88d95ffe2b80e6964550fe",
+    "subject": "fix: include prereleases in tilde range lower bound with includePrerelease (#878)",
+    "author_date": "2026-06-20T01:22:00+07:00",
+    "fix_date": "2026-06-20T01:22:00+07:00",
+    "patch": "~/projects/run2-state/9c8692ae05416e9dbe88d95ffe2b80e6964550fe/dug/9c8692ae05416e9dbe88d95ffe2b80e6964550fe.patch",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T06:10:52.141Z"
+      },
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:10:56.945Z"
+      }
+    ],
+    "walking": false,
+    "reason": "not_walking"
+  },
+  "e583226b165edd6530502cf731eda334527af6fe": {
+    "state": "skipped",
+    "worktree": "~/projects/run2-state/e583226b165edd6530502cf731eda334527af6fe/dug/e583226b165edd6530502cf731eda334527af6fe",
+    "subject": "fix: reject numeric segments after x-ranges",
+    "author_date": "2026-06-09T21:01:19+08:00",
+    "fix_date": "2026-06-09T21:01:19+08:00",
+    "patch": "~/projects/run2-state/e583226b165edd6530502cf731eda334527af6fe/dug/e583226b165edd6530502cf731eda334527af6fe.patch",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T06:14:35.996Z"
+      },
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:14:40.497Z"
+      }
+    ],
+    "walking": false,
+    "reason": "not_walking"
+  },
+  "046da7f527cc72a482b5dea8cb59392be65bf186": {
+    "state": "skipped",
+    "worktree": "~/projects/run2-state/046da7f527cc72a482b5dea8cb59392be65bf186/dug/046da7f527cc72a482b5dea8cb59392be65bf186",
+    "subject": "fix: align caret includePrerelease lower bounds (#872)",
+    "author_date": "2026-06-08T23:10:17+08:00",
+    "fix_date": "2026-06-08T23:10:17+08:00",
+    "patch": "~/projects/run2-state/046da7f527cc72a482b5dea8cb59392be65bf186/dug/046da7f527cc72a482b5dea8cb59392be65bf186.patch",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T06:14:50.978Z"
+      },
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:14:55.558Z"
+      }
+    ],
+    "walking": false,
+    "reason": "not_walking"
+  },
+  "bea6028694a75e840f48b288ac019e9644cfe6e8": {
+    "state": "skipped",
+    "worktree": "~/projects/run2-state/bea6028694a75e840f48b288ac019e9644cfe6e8/dug/bea6028694a75e840f48b288ac019e9644cfe6e8",
+    "subject": "fix: increment dotted prerelease identifiers (#870)",
+    "author_date": "2026-06-04T22:43:32+08:00",
+    "fix_date": "2026-06-04T22:43:32+08:00",
+    "patch": "~/projects/run2-state/bea6028694a75e840f48b288ac019e9644cfe6e8/dug/bea6028694a75e840f48b288ac019e9644cfe6e8.patch",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T06:15:02.512Z"
+      },
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:15:06.840Z"
+      }
+    ],
+    "walking": false,
+    "reason": "not_walking"
+  },
+  "17aa702d91166472b197a2ea768f085083bee2e4": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:15:07.856Z"
+      }
+    ]
+  },
+  "5f3ca133e040210b6ea80c350a1d61d9da02e722": {
+    "state": "skipped",
+    "worktree": "~/projects/run2-state/5f3ca133e040210b6ea80c350a1d61d9da02e722/dug/5f3ca133e040210b6ea80c350a1d61d9da02e722",
+    "subject": "fix: handle prerelease bounds in subset (#867)",
+    "author_date": "2026-05-21T21:39:17+05:30",
+    "fix_date": "2026-05-21T21:39:17+05:30",
+    "patch": "~/projects/run2-state/5f3ca133e040210b6ea80c350a1d61d9da02e722/dug/5f3ca133e040210b6ea80c350a1d61d9da02e722.patch",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T06:15:15.975Z"
+      },
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:15:20.226Z"
+      }
+    ],
+    "walking": false,
+    "reason": "not_walking"
+  },
+  "3905343045dc293c3694d5e46170b1bb1fb5cf58": {
+    "state": "skipped",
+    "worktree": "~/projects/run2-state/3905343045dc293c3694d5e46170b1bb1fb5cf58/dug/3905343045dc293c3694d5e46170b1bb1fb5cf58",
+    "subject": "fix: Warn when defaulting to --inc=patch in CLI",
+    "author_date": "2026-05-06T20:57:02-05:00",
+    "fix_date": "2026-05-06T20:57:02-05:00",
+    "patch": "~/projects/run2-state/3905343045dc293c3694d5e46170b1bb1fb5cf58/dug/3905343045dc293c3694d5e46170b1bb1fb5cf58.patch",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T06:15:26.900Z"
+      },
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:15:31.148Z"
+      }
+    ],
+    "walking": false,
+    "reason": "not_walking"
+  },
+  "c368af612e521767e960419e6388c5129c857984": {
+    "state": "skipped",
+    "reason": "not_behaviour_fix",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:15:37.332Z"
+      }
+    ]
+  },
+  "37776c31e2f3448fd852c975888e37b03efe9afe": {
+    "state": "skipped",
+    "reason": "not_behaviour_fix",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:15:45.461Z"
+      }
+    ]
+  },
+  "a29faa5f3309a01c8e5aeb965fb5c02c4c4e80e2": {
+    "state": "skipped",
+    "worktree": "~/projects/run2-state/a29faa5f3309a01c8e5aeb965fb5c02c4c4e80e2/dug/a29faa5f3309a01c8e5aeb965fb5c02c4c4e80e2",
+    "subject": "fix(cli): pass options to semver.valid() for loose version validation (#835)",
+    "author_date": "2026-01-15T11:08:46-08:00",
+    "fix_date": "2026-01-15T11:08:46-08:00",
+    "patch": "~/projects/run2-state/a29faa5f3309a01c8e5aeb965fb5c02c4c4e80e2/dug/a29faa5f3309a01c8e5aeb965fb5c02c4c4e80e2.patch",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T06:15:46.530Z"
+      },
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:15:50.743Z"
+      }
+    ],
+    "walking": false,
+    "reason": "not_walking"
+  },
+  "1d28d5e82de16163daf721a7c76fff93e0d333ab": {
+    "state": "skipped",
+    "reason": "not_behaviour_fix",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:15:57.783Z"
+      }
+    ]
+  },
+  "e37e0ca0b5fc910d2b1948d25dbc83cc3a0921ea": {
+    "state": "skipped",
+    "reason": "not_behaviour_fix",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:16:04.429Z"
+      }
+    ]
+  },
+  "2471d7543e2e63d9d95358e2405e7e1cde926c36": {
+    "state": "at_large",
+    "worktree": "~/projects/run2-state/2471d7543e2e63d9d95358e2405e7e1cde926c36/dug/2471d7543e2e63d9d95358e2405e7e1cde926c36",
+    "subject": "fix: x-range build metadata support",
+    "author_date": "2025-09-24T13:21:26+05:30",
+    "fix_date": "2025-09-24T13:21:26+05:30",
+    "patch": "~/projects/run2-state/2471d7543e2e63d9d95358e2405e7e1cde926c36/dug/2471d7543e2e63d9d95358e2405e7e1cde926c36.patch",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T06:16:10.953Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T06:16:15.208Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T06:16:15.268Z"
+      },
+      {
+        "state": "at_large",
+        "ts": "2026-12-22T06:36:25.948Z"
+      }
+    ],
+    "walking": true,
+    "attempt": 2,
+    "branchDir": "~/projects/run2-state/2471d7543e2e63d9d95358e2405e7e1cde926c36/branch",
+    "testFiles": [],
+    "reason": "exorcist_failed"
+  },
+  "fcafb61ed566ff8ccf24818dd94b76738f037aa4": {
+    "state": "skipped",
+    "reason": "not_behaviour_fix",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:36:31.906Z"
+      }
+    ]
+  },
+  "c99f336fa3bdff465652f9041eab2127d2f52eb2": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:36:40.650Z"
+      }
+    ]
+  },
+  "af761c05bd53eef83b5e20f8b09360b0e70557dc": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:36:47.303Z"
+      }
+    ]
+  },
+  "d588e3782864b1cab2fe9f2452b848e8c7f609d1": {
+    "state": "skipped",
+    "worktree": "~/projects/run2-state/d588e3782864b1cab2fe9f2452b848e8c7f609d1/dug/d588e3782864b1cab2fe9f2452b848e8c7f609d1",
+    "subject": "fix(diff): fix prerelease to stable version diff logic (#755)",
+    "author_date": "2025-01-29T19:22:04+03:00",
+    "fix_date": "2025-01-29T19:22:04+03:00",
+    "patch": "~/projects/run2-state/d588e3782864b1cab2fe9f2452b848e8c7f609d1/dug/d588e3782864b1cab2fe9f2452b848e8c7f609d1.patch",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T06:36:51.890Z"
+      },
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:36:56.472Z"
+      }
+    ],
+    "walking": false,
+    "reason": "not_walking"
+  },
+  "8a34bdecc783407f4e1a8a1ee1f67906b84a4b78": {
+    "state": "skipped",
+    "worktree": "~/projects/run2-state/8a34bdecc783407f4e1a8a1ee1f67906b84a4b78/dug/8a34bdecc783407f4e1a8a1ee1f67906b84a4b78",
+    "subject": "fix: add identifier validation to `inc()` (#754)",
+    "author_date": "2025-01-28T18:50:51+01:00",
+    "fix_date": "2025-01-28T18:50:51+01:00",
+    "patch": "~/projects/run2-state/8a34bdecc783407f4e1a8a1ee1f67906b84a4b78/dug/8a34bdecc783407f4e1a8a1ee1f67906b84a4b78.patch",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T06:37:01.919Z"
+      },
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:37:06.216Z"
+      }
+    ],
+    "walking": false,
+    "reason": "not_walking"
+  },
+  "73a3d79c4ec32d5dd62c9d5f64e5af7fbdad9ec0": {
+    "state": "skipped",
+    "reason": "not_behaviour_fix",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:37:13.058Z"
+      }
+    ]
+  },
+  "6466ba9b540252db405fdd2a289dd4651495beea": {
+    "state": "at_large",
+    "worktree": "~/projects/run2-state/6466ba9b540252db405fdd2a289dd4651495beea/dug/6466ba9b540252db405fdd2a289dd4651495beea",
+    "subject": "fix(lru): use map.delete() directly (#713)",
+    "author_date": "2024-05-09T13:02:38+11:00",
+    "fix_date": "2024-05-09T13:02:38+11:00",
+    "patch": "~/projects/run2-state/6466ba9b540252db405fdd2a289dd4651495beea/dug/6466ba9b540252db405fdd2a289dd4651495beea.patch",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T06:37:14.024Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T06:37:18.327Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T06:37:18.373Z"
+      },
+      {
+        "state": "judged",
+        "ts": "2026-12-22T06:42:57.734Z"
+      },
+      {
+        "state": "at_large",
+        "ts": "2026-12-22T06:58:11.242Z"
+      }
+    ],
+    "walking": true,
+    "attempt": 1,
+    "branchDir": "~/projects/run2-state/6466ba9b540252db405fdd2a289dd4651495beea/branch",
+    "testFiles": [
+      "test/integration/lru-delete-return.js"
+    ],
+    "verdict": {
+      "pass": true,
+      "checks": {
+        "hasNewTests": true,
+        "onlyTestFiles": true,
+        "noDeletedLines": true,
+        "noSourceAsText": true,
+        "passesOnHead3x": true,
+        "failsOnZombie": true
+      },
+      "redLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/lru-delete-return.js\n ✖ should be equal\n\n  test/integration/lru-delete-return.js\n  12 |   }\n  13 |\n> 14 |   t.equal(cache.delete('key'), false)\n     | ----^\n  15 |   t.equal(cache.map.has('key'), false)\n  16 |   t.equal(cache.delete('key'), false)\n  17 |   t.end()\n\n  test: test/integration/lru-delete-return.js delete returns the map delete\nresult\n  found: true\n  wanted: false\n  compare: ===\n  stack: |\n    Test.<anonymous> (test/integration/lru-delete-return.js:14:5)\n    Object.<anonymous> (test/integration/lru-delete-return.js:6:3)\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​2 passed​, ​of 3​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/lru-delete-return.js 1 failed of 3 11.159ms\n ✖ should be equal\n\nSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​2 passed​, ​of 3​\n",
+      "greenLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 passed​, ​1 of 1 completed​\nAsserts:  ​​​3 passed​, ​of 3​\n"
+    },
+    "pr": {
+      "number": 1,
+      "url": "https://github.com/nagotarishab/node-semver/pull/1"
+    },
+    "reason": "gate_timeout"
+  },
+  "c570a348ffc6612af07fe94fa46b9affa5e4eff0": {
+    "state": "skipped",
+    "reason": "not_behaviour_fix",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:58:16.310Z"
+      }
+    ]
+  },
+  "ad8ff11dd200dac3a05097d9a82d1977ccfa1535": {
+    "state": "skipped",
+    "reason": "not_behaviour_fix",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:58:20.948Z"
+      }
+    ]
+  },
+  "ac9b35769ab0ddfefd5a3af4a3ecaf3da2012352": {
+    "state": "skipped",
+    "reason": "not_behaviour_fix",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:58:27.456Z"
+      }
+    ]
+  },
+  "cc6fde2d34b95cb600d126649d926901bd2a9703": {
+    "state": "skipped",
+    "worktree": "~/projects/run2-state/cc6fde2d34b95cb600d126649d926901bd2a9703/dug/cc6fde2d34b95cb600d126649d926901bd2a9703",
+    "subject": "fix: trim each range set before parsing",
+    "author_date": "2023-07-07T10:04:43-07:00",
+    "fix_date": "2023-07-07T10:04:43-07:00",
+    "patch": "~/projects/run2-state/cc6fde2d34b95cb600d126649d926901bd2a9703/dug/cc6fde2d34b95cb600d126649d926901bd2a9703.patch",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T06:58:32.468Z"
+      },
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:58:37.730Z"
+      }
+    ],
+    "walking": false,
+    "reason": "not_walking"
+  },
+  "99d8287516a1d2abf0286033e2e26eca6b69c09f": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:58:48.100Z"
+      }
+    ]
+  },
+  "abdd93d55496d22e3c15a454a5cf13f101e48bce": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:58:56.068Z"
+      }
+    ]
+  },
+  "58c791f40ba8cf4be35a5ca6644353ecd6249edc": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:59:01.173Z"
+      }
+    ]
+  },
+  "5c8efbcb3c6c125af10746d054faff13e8c33fbd": {
+    "state": "skipped",
+    "worktree": "~/projects/run2-state/5c8efbcb3c6c125af10746d054faff13e8c33fbd/dug/5c8efbcb3c6c125af10746d054faff13e8c33fbd",
+    "subject": "fix: preserve build in raw after inc (#565)",
+    "author_date": "2023-06-15T12:21:30-07:00",
+    "fix_date": "2023-06-15T12:21:30-07:00",
+    "patch": "~/projects/run2-state/5c8efbcb3c6c125af10746d054faff13e8c33fbd/dug/5c8efbcb3c6c125af10746d054faff13e8c33fbd.patch",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T06:59:07.711Z"
+      },
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:59:11.994Z"
+      }
+    ],
+    "walking": false,
+    "reason": "not_walking"
+  },
+  "717534ee353682f3bcf33e60a8af4292626d4441": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:59:21.944Z"
+      }
+    ]
+  },
+  "d30d25a5c1fb963c3cc9178cb1769fe45e4a3cab": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:59:22.964Z"
+      }
+    ]
+  },
+  "e219bb454036a0c23e34407591f921c8edb688e7": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:59:27.815Z"
+      }
+    ]
+  },
+  "fc2f3df0b5d25253b3580607e111a9a280d888ca": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:59:35.023Z"
+      }
+    ]
+  },
+  "27817677794f592b592bf6181a80a4824ff762b2": {
+    "state": "skipped",
+    "reason": "not_behaviour_fix",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:59:41.714Z"
+      }
+    ]
+  },
+  "940723d22bca824993627c45ac30dd3d2854b8cd": {
+    "state": "skipped",
+    "worktree": "~/projects/run2-state/940723d22bca824993627c45ac30dd3d2854b8cd/dug/940723d22bca824993627c45ac30dd3d2854b8cd",
+    "subject": "fix: intersects with v0.0.0 and v0.0.0-0 (#538)",
+    "author_date": "2023-04-10T11:07:55-07:00",
+    "fix_date": "2023-04-10T11:07:55-07:00",
+    "patch": "~/projects/run2-state/940723d22bca824993627c45ac30dd3d2854b8cd/dug/940723d22bca824993627c45ac30dd3d2854b8cd.patch",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T06:59:42.347Z"
+      },
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:59:46.825Z"
+      }
+    ],
+    "walking": false,
+    "reason": "not_walking"
+  },
+  "aa516b50b32f5a144017d8fc1b9efe0540963c91": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:59:51.847Z"
+      }
+    ]
+  },
+  "61e6ea1e9b7af01baf19ab0c0a63c8e3ebfac97c": {
+    "state": "skipped",
+    "reason": "not_behaviour_fix",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:59:52.976Z"
+      }
+    ]
+  },
+  "f8b8b619e71746a47852a9d301f3087ab311444f": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:59:55.988Z"
+      }
+    ]
+  },
+  "796cbe29b06d102e1b16f3ed78eaba210ece951e": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T06:59:59.651Z"
+      }
+    ]
+  },
+  "3f222b144033525ca9f8a2ce5bc6e02f0401881f": {
+    "state": "at_large",
+    "worktree": "~/projects/run2-state/3f222b144033525ca9f8a2ce5bc6e02f0401881f/dug/3f222b144033525ca9f8a2ce5bc6e02f0401881f",
+    "subject": "fix: reuse comparators on subset (#537)",
+    "author_date": "2023-04-10T14:14:30-03:00",
+    "fix_date": "2023-04-10T14:14:30-03:00",
+    "patch": "~/projects/run2-state/3f222b144033525ca9f8a2ce5bc6e02f0401881f/dug/3f222b144033525ca9f8a2ce5bc6e02f0401881f.patch",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T07:00:00.462Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T07:00:04.785Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T07:00:04.835Z"
+      },
+      {
+        "state": "judged",
+        "ts": "2026-12-22T07:07:56.100Z"
+      },
+      {
+        "state": "at_large",
+        "ts": "2026-12-22T07:23:05.556Z"
+      }
+    ],
+    "walking": true,
+    "attempt": 1,
+    "branchDir": "~/projects/run2-state/3f222b144033525ca9f8a2ce5bc6e02f0401881f/branch",
+    "testFiles": [
+      "test/integration/subset-comparator-lifetime.js"
+    ],
+    "verdict": {
+      "pass": true,
+      "checks": {
+        "hasNewTests": true,
+        "onlyTestFiles": true,
+        "noDeletedLines": true,
+        "noSourceAsText": true,
+        "passesOnHead3x": true,
+        "failsOnZombie": true
+      },
+      "redLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/subset-comparator-lifetime.js\n ✖ only the domain comparators are parsed\n\n  test/integration/subset-comparator-lifetime.js\n  14 |     t.equal(semver.subset('*', '>=1.0.0'), false)\n  15 |     t.equal(semver.subset('*', '>=1.0.0'), false)\n> 16 |     t.equal(minimums.length, 2, 'only the domain comparators are parsed')\n     | ------^\n  17 |   } finally {\n  18 |     semver.Comparator.prototype.parse = original\n  19 |   }\n\n  --- expected\n  +++ actual\n  @@ -1,1 +1,1 @@\n  -2\n  +4\n\n  test: test/integration/subset-comparator-lifetime.js subset reuses its minimum\n    comparator for wildcard ranges\n  stack: |\n    Test.<anonymous> (test/integration/subset-comparator-lifetime.js:16:7)\n    Object.<anonymous> (test/integration/subset-comparator-lifetime.js:6:3)\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​1 failed​, ​2 passed​, ​of 3​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​2 passed​, ​of 3​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/subset-comparator-lifetime.js 1 failed of 3 15.639ms\n ✖ only the domain comparators are parsed\n\nSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​2 passed​, ​of 3​\n",
+      "greenLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 passed​, ​1 of 1 completed​\nAsserts:  ​​​3 passed​, ​of 3​\n"
+    },
+    "pr": {
+      "number": 2,
+      "url": "https://github.com/nagotarishab/node-semver/pull/2"
+    },
+    "reason": "gate_timeout"
+  },
+  "f66cc45c6e82eebb4b5b51af73e7b8dcaeda7e21": {
+    "state": "skipped",
+    "reason": "not_behaviour_fix",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:23:09.529Z"
+      }
+    ]
+  },
+  "d8ef32cee7a7e34310838f32451c9bcf52956b64": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:23:10.688Z"
+      }
+    ]
+  },
+  "f070dde0cc22894ac254e281cb36a79ab790272d": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:23:13.186Z"
+      }
+    ]
+  },
+  "802e16174fe2a704dba16e97891ce36dc4f2ad76": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:23:14.032Z"
+      }
+    ]
+  },
+  "4ceca76729c577166395f19172854cbbcce3cec1": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:23:16.422Z"
+      }
+    ]
+  },
+  "11494f1446a907c8fa5d9cfbc9fab04d553311f5": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:23:19.084Z"
+      }
+    ]
+  },
+  "9ab7b717dd7848c639b8ce3366d2241d430cdad2": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:23:23.862Z"
+      }
+    ]
+  },
+  "15ed20833cb5377ba3a219f6a86b5deabd806f20": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:23:24.945Z"
+      }
+    ]
+  },
+  "1bd5bdd9aba7be6e1aa90728faf135b4ed425880": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:23:25.759Z"
+      }
+    ]
+  },
+  "044c54cc7c10cacc2c87a7e0fd57c0166c6c6c62": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:23:27.690Z"
+      }
+    ]
+  },
+  "673e820718acdcf466c5555fa2d75874622da243": {
+    "state": "skipped",
+    "reason": "not_behaviour_fix",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:23:28.688Z"
+      }
+    ]
+  },
+  "9b8e961c0cf3efd71a83c4658cc32a64f9bbf9a4": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:23:29.805Z"
+      }
+    ]
+  },
+  "8473d6534e1db6a030eaf9dd9633301d78fd1f58": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:23:30.733Z"
+      }
+    ]
+  },
+  "da8a77157f96bba581193b666586ad87733cb924": {
+    "state": "skipped",
+    "reason": "not_behaviour_fix",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:23:32.846Z"
+      }
+    ]
+  },
+  "12398e0109123a897eb62be3468f3c683bab684b": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:23:38.767Z"
+      }
+    ]
+  },
+  "ec6f97ad9bb4e8ffe9100c2f331f4e0015a24212": {
+    "state": "at_large",
+    "worktree": "~/projects/run2-state/ec6f97ad9bb4e8ffe9100c2f331f4e0015a24212/dug/ec6f97ad9bb4e8ffe9100c2f331f4e0015a24212",
+    "subject": "range.bnf: Fix invalid bracket expression",
+    "author_date": "2017-07-25T21:59:15-05:00",
+    "fix_date": "2017-07-25T21:59:15-05:00",
+    "patch": "~/projects/run2-state/ec6f97ad9bb4e8ffe9100c2f331f4e0015a24212/dug/ec6f97ad9bb4e8ffe9100c2f331f4e0015a24212.patch",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T07:23:41.273Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T07:23:46.221Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T07:23:46.268Z"
+      },
+      {
+        "state": "at_large",
+        "ts": "2026-12-22T07:26:29.033Z"
+      }
+    ],
+    "walking": true,
+    "attempt": 2,
+    "branchDir": "~/projects/run2-state/ec6f97ad9bb4e8ffe9100c2f331f4e0015a24212/branch",
+    "testFiles": [],
+    "reason": "exorcist_failed"
+  },
+  "3cc5a94c15f5874b7c12f7cc5cf03f8f07b476ba": {
+    "state": "skipped",
+    "reason": "not_behaviour_fix",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:26:34.676Z"
+      }
+    ]
+  },
+  "8bd070b550db2646362c9883c8d008d32f66a234": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:26:37.893Z"
+      }
+    ]
+  },
+  "adaf9b0f285aea248a5d58de9f6933e1e73964d9": {
+    "state": "skipped",
+    "reason": "not_behaviour_fix",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:26:44.293Z"
+      }
+    ]
+  },
+  "aad3543b8c3f767f80ad3a194b281f900b488218": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:26:51.207Z"
+      }
+    ]
+  },
+  "93a870665bba0f4be5c4edc19d6f94ff39ad60e8": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:26:55.951Z"
+      }
+    ]
+  },
+  "c835c1ddef4a3d0e27c31fafa8098150815ef72b": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:26:57.026Z"
+      }
+    ]
+  },
+  "6f6e325436528b5ed8f19e970697bd50f04714ab": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:27:02.673Z"
+      }
+    ]
+  },
+  "1fa5a6c5edfd345eae4814aeb1228db6b2184b5d": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:27:03.650Z"
+      }
+    ]
+  },
+  "e8ed0e554c7be0e684d7929ecbe37fcbc7fb81bc": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:27:04.851Z"
+      }
+    ]
+  },
+  "b537e13c2765135a57f54e1e4fd7623115a98236": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:27:05.652Z"
+      }
+    ]
+  },
+  "b161453310bb25bca41bfa4a801bfb3f48bfe09d": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:27:07.715Z"
+      }
+    ]
+  },
+  "ff7e65e5a09c9ba54d7eefb7bec416d00dcb275a": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:27:08.767Z"
+      }
+    ]
+  },
+  "35565789e0a8e19387fac88a672b95e816ffb1b8": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:27:09.633Z"
+      }
+    ]
+  },
+  "c8d3e10a3834893c6d5a8656a1d220b3012188bb": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:27:10.234Z"
+      }
+    ]
+  },
+  "6425710716d30d4831244e3e63d7b67ee987d5b3": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:27:11.450Z"
+      }
+    ]
+  },
+  "d8811f60c262dc8da0ac1f2cc158f505c192da6a": {
+    "state": "skipped",
+    "reason": "not_behaviour_fix",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:27:15.453Z"
+      }
+    ]
+  },
+  "98fc9a6b43f273e041018f1b77d502f295cb841f": {
+    "state": "skipped",
+    "reason": "conflict",
+    "history": [
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T07:27:18.961Z"
+      }
+    ]
+  },
+  "mut-dc45f35098": {
+    "id": "mut-dc45f35098",
+    "sha": "mut-dc45f35098",
+    "state": "at_large",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/semver.js:112",
+    "patch": "~/projects/run2-state/.work/mut-dc45f35098/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 112,
+    "col": 11,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T07:28:45.883Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T07:28:51.937Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T07:28:51.983Z"
+      },
+      {
+        "state": "judged",
+        "ts": "2026-12-22T07:33:30.777Z"
+      },
+      {
+        "state": "at_large",
+        "ts": "2026-12-22T07:48:48.678Z"
+      }
+    ],
+    "worktree": "~/projects/run2-state/mut-dc45f35098/dug",
+    "walking": true,
+    "attempt": 1,
+    "branchDir": "~/projects/run2-state/mut-dc45f35098/branch",
+    "testFiles": [
+      "test/integration/semver-compare-identical-version.js"
+    ],
+    "verdict": {
+      "pass": true,
+      "checks": {
+        "hasNewTests": true,
+        "onlyTestFiles": true,
+        "noDeletedLines": true,
+        "noSourceAsText": true,
+        "passesOnHead3x": true,
+        "failsOnZombie": true
+      },
+      "redLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/semver-compare-identical-version.js\n ✖ Invalid Version: not a valid semantic version\n\n  classes/semver.js\n  54 |\n  55 |     if (!m) {\n> 56 |       throw new TypeError(`Invalid Version: ${version}`)\n     | ------------^\n  57 |     }\n  58 |\n  59 |     this.raw = version\n\n  test: compare returns zero for the instance version without reparsing\n  stack: |\n    new SemVer (classes/semver.js:56:13)\n    SemVer.compare (classes/semver.js:115:15)\n    Test.<anonymous> (test/integration/semver-compare-identical-version.js:7:19)\n  type: TypeError\n  tapCaught: testFunctionThrow\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G FAIL ​ test/integration/semver-compare-identical-version.j 1 failed of 1 12.3ms\n\n\n ✖ Invalid Version: not a valid semantic version\n\nSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n",
+      "greenLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 passed​, ​1 of 1 completed​\nAsserts:  ​​​1 passed​, ​of 1​\n"
+    },
+    "pr": {
+      "number": 3,
+      "url": "https://github.com/nagotarishab/node-semver/pull/3"
+    },
+    "reason": "gate_timeout"
+  },
+  "mut-4e4363cfc1": {
+    "id": "mut-4e4363cfc1",
+    "sha": "mut-4e4363cfc1",
+    "state": "at_large",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/semver.js:112",
+    "patch": "~/projects/run2-state/.work/mut-4e4363cfc1/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 112,
+    "col": 11,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T07:28:45.901Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T07:48:53.713Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T07:48:53.758Z"
+      },
+      {
+        "state": "judged",
+        "ts": "2026-12-22T07:52:40.807Z"
+      },
+      {
+        "state": "at_large",
+        "ts": "2026-12-22T08:08:00.238Z"
+      }
+    ],
+    "worktree": "~/projects/run2-state/mut-4e4363cfc1/dug",
+    "walking": true,
+    "attempt": 1,
+    "branchDir": "~/projects/run2-state/mut-4e4363cfc1/branch",
+    "testFiles": [
+      "test/integration/compare-non-string-version.js"
+    ],
+    "verdict": {
+      "pass": true,
+      "checks": {
+        "hasNewTests": true,
+        "onlyTestFiles": true,
+        "noDeletedLines": true,
+        "noSourceAsText": true,
+        "passesOnHead3x": true,
+        "failsOnZombie": true
+      },
+      "redLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/compare-non-string-version.js\n ✖ expected to throw\n\n  test/integration/compare-non-string-version.js\n   7 |   const version = new SemVer('1.2.3')\n   8 |   version.version = 123\n>  9 |   t.throws(() => version.compare(123), TypeError)\n     | ----^\n  10 |   t.end()\n  11 | })\n\n  test: test/integration/compare-non-string-version.js compare rejects\nnon-string\n    inputs even when version matches\n  stack: |\n    Test.<anonymous> (test/integration/compare-non-string-version.js:9:5)\n    Object.<anonymous> (test/integration/compare-non-string-version.js:6:3)\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/compare-non-string-version.js 1 failed of 1 11.73ms\n ✖ expected to throw\n\nSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n",
+      "greenLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 passed​, ​1 of 1 completed​\nAsserts:  ​​​1 passed​, ​of 1​\n"
+    },
+    "pr": {
+      "number": 4,
+      "url": "https://github.com/nagotarishab/node-semver/pull/4"
+    },
+    "reason": "gate_timeout"
+  },
+  "mut-9342c6f546": {
+    "id": "mut-9342c6f546",
+    "sha": "mut-9342c6f546",
+    "state": "at_large",
+    "kind": "mutant",
+    "subject": "mutant: EqualityOperator in classes/semver.js:112",
+    "patch": "~/projects/run2-state/.work/mut-9342c6f546/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 112,
+    "col": 11,
+    "replacement": "typeof other !== 'string'",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T07:28:45.918Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T08:08:05.184Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T08:08:05.228Z"
+      },
+      {
+        "state": "judged",
+        "ts": "2026-12-22T08:12:11.652Z"
+      },
+      {
+        "state": "at_large",
+        "ts": "2026-12-22T08:27:24.773Z"
+      }
+    ],
+    "worktree": "~/projects/run2-state/mut-9342c6f546/dug",
+    "walking": true,
+    "attempt": 1,
+    "branchDir": "~/projects/run2-state/mut-9342c6f546/branch",
+    "testFiles": [
+      "test/integration/compare-identical-version-string.js"
+    ],
+    "verdict": {
+      "pass": true,
+      "checks": {
+        "hasNewTests": true,
+        "onlyTestFiles": true,
+        "noDeletedLines": true,
+        "noSourceAsText": true,
+        "passesOnHead3x": true,
+        "failsOnZombie": true
+      },
+      "redLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/compare-identical-version-string.js\n ✖ Invalid Version: not a valid version\n\n  classes/semver.js\n  54 |\n  55 |     if (!m) {\n> 56 |       throw new TypeError(`Invalid Version: ${version}`)\n     | ------------^\n  57 |     }\n  58 |\n  59 |     this.raw = version\n\n  test: compare accepts the instance’s current version string\n  stack: |\n    new SemVer (classes/semver.js:56:13)\n    SemVer.compare (classes/semver.js:115:15)\n    Test.<anonymous> (test/integration/compare-identical-version-string.js:9:19)\n  type: TypeError\n  tapCaught: testFunctionThrow\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G FAIL ​                                                    1 failed of 1 12.84ms\n       test/integration/compare-identical-version-string.js\n\n ✖ Invalid Version: not a valid version\n\nSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n",
+      "greenLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 passed​, ​1 of 1 completed​\nAsserts:  ​​​1 passed​, ​of 1​\n"
+    },
+    "pr": {
+      "number": 5,
+      "url": "https://github.com/nagotarishab/node-semver/pull/5"
+    },
+    "reason": "gate_timeout"
+  },
+  "mut-e43d06cdbc": {
+    "id": "mut-e43d06cdbc",
+    "sha": "mut-e43d06cdbc",
+    "state": "at_large",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/semver.js:112",
+    "patch": "~/projects/run2-state/.work/mut-e43d06cdbc/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 112,
+    "col": 28,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T07:28:45.936Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T08:27:29.635Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T08:27:29.686Z"
+      },
+      {
+        "state": "judged",
+        "ts": "2026-12-22T08:39:46.760Z"
+      },
+      {
+        "state": "at_large",
+        "ts": "2026-12-22T08:55:03.290Z"
+      }
+    ],
+    "worktree": "~/projects/run2-state/mut-e43d06cdbc/dug",
+    "walking": true,
+    "attempt": 1,
+    "branchDir": "~/projects/run2-state/mut-e43d06cdbc/branch",
+    "testFiles": [
+      "test/integration/compare-identical-version-shortcut.js"
+    ],
+    "verdict": {
+      "pass": true,
+      "checks": {
+        "hasNewTests": true,
+        "onlyTestFiles": true,
+        "noDeletedLines": true,
+        "noSourceAsText": true,
+        "passesOnHead3x": true,
+        "failsOnZombie": true
+      },
+      "redLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/compare-identical-version-shortcut.js\n ✖ Invalid Version: not a valid version\n\n  classes/semver.js\n  54 |\n  55 |     if (!m) {\n> 56 |       throw new TypeError(`Invalid Version: ${version}`)\n     | ------------^\n  57 |     }\n  58 |\n  59 |     this.raw = version\n\n  test: compare returns zero for the current version string without reparsing\n  stack: |\n    new SemVer (classes/semver.js:56:13)\n    SemVer.compare (classes/semver.js:115:15)\n    Test.<anonymous>\n(test/integration/compare-identical-version-shortcut.js:7:19)\n  type: TypeError\n  tapCaught: testFunctionThrow\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G FAIL ​ test/integration/compare-identical-version-shortcu 1 failed of 111.243ms\n       .js\n ✖ Invalid Version: not a valid version\n\nSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n",
+      "greenLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 passed​, ​1 of 1 completed​\nAsserts:  ​​​1 passed​, ​of 1​\n"
+    },
+    "pr": {
+      "number": 6,
+      "url": "https://github.com/nagotarishab/node-semver/pull/6"
+    },
+    "reason": "gate_timeout"
+  },
+  "mut-15d681f5e0": {
+    "id": "mut-15d681f5e0",
+    "sha": "mut-15d681f5e0",
+    "state": "at_large",
+    "kind": "mutant",
+    "subject": "mutant: BlockStatement in classes/semver.js:112",
+    "patch": "~/projects/run2-state/.work/mut-15d681f5e0/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 112,
+    "col": 64,
+    "replacement": "{}",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T07:28:45.953Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T08:55:08.187Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T08:55:08.233Z"
+      },
+      {
+        "state": "judged",
+        "ts": "2026-12-22T08:59:22.269Z"
+      },
+      {
+        "state": "at_large",
+        "ts": "2026-12-22T09:14:30.323Z"
+      }
+    ],
+    "worktree": "~/projects/run2-state/mut-15d681f5e0/dug",
+    "walking": true,
+    "attempt": 1,
+    "branchDir": "~/projects/run2-state/mut-15d681f5e0/branch",
+    "testFiles": [
+      "test/integration/compare-identical-version.js"
+    ],
+    "verdict": {
+      "pass": true,
+      "checks": {
+        "hasNewTests": true,
+        "onlyTestFiles": true,
+        "noDeletedLines": true,
+        "noSourceAsText": true,
+        "passesOnHead3x": true,
+        "failsOnZombie": true
+      },
+      "redLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/compare-identical-version.js\n ✖ Invalid Version: not a valid version\n\n  classes/semver.js\n  54 |\n  55 |     if (!m) {\n> 56 |       throw new TypeError(`Invalid Version: ${version}`)\n     | ------------^\n  57 |     }\n  58 |\n  59 |     this.raw = version\n\n  test: compare returns zero for the current version string without reparsing\n  stack: |\n    new SemVer (classes/semver.js:56:13)\n    SemVer.compare (classes/semver.js:113:15)\n    Test.<anonymous> (test/integration/compare-identical-version.js:9:19)\n  type: TypeError\n  tapCaught: testFunctionThrow\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/compare-identical-version.js 1 failed of 1 11.739ms\n ✖ Invalid Version: not a valid version\n\nSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n",
+      "greenLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 passed​, ​1 of 1 completed​\nAsserts:  ​​​1 passed​, ​of 1​\n"
+    },
+    "pr": {
+      "number": 7,
+      "url": "https://github.com/nagotarishab/node-semver/pull/7"
+    },
+    "reason": "gate_timeout"
+  },
+  "mut-e67a4daad8": {
+    "id": "mut-e67a4daad8",
+    "sha": "mut-e67a4daad8",
+    "state": "at_large",
+    "kind": "mutant",
+    "subject": "mutant: BooleanLiteral in classes/semver.js:111",
+    "patch": "~/projects/run2-state/.work/mut-e67a4daad8/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 111,
+    "col": 9,
+    "replacement": "other instanceof SemVer",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T07:28:45.970Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T09:14:35.430Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T09:14:35.475Z"
+      },
+      {
+        "state": "judged",
+        "ts": "2026-12-22T09:23:45.904Z"
+      },
+      {
+        "state": "at_large",
+        "ts": "2026-12-22T09:39:06.519Z"
+      }
+    ],
+    "worktree": "~/projects/run2-state/mut-e67a4daad8/dug",
+    "walking": true,
+    "attempt": 1,
+    "branchDir": "~/projects/run2-state/mut-e67a4daad8/branch",
+    "testFiles": [
+      "test/integration/zombie-semver-compare-string.js"
+    ],
+    "verdict": {
+      "pass": true,
+      "checks": {
+        "hasNewTests": true,
+        "onlyTestFiles": true,
+        "noDeletedLines": true,
+        "noSourceAsText": true,
+        "passesOnHead3x": true,
+        "failsOnZombie": true
+      },
+      "redLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/zombie-semver-compare-string.js\n ✖ Invalid Version: not-a-version\n\n  classes/semver.js\n  54 |\n  55 |     if (!m) {\n> 56 |       throw new TypeError(`Invalid Version: ${version}`)\n     | ------------^\n  57 |     }\n  58 |\n  59 |     this.raw = version\n\n  test: SemVer compares against version strings\n  stack: |\n    new SemVer (classes/semver.js:56:13)\n    SemVer.compareMain (classes/semver.js:127:15)\n    SemVer.compare (classes/semver.js:122:17)\n    Test.<anonymous> (test/integration/zombie-semver-compare-string.js:15:20)\n  type: TypeError\n  tapCaught: testFunctionThrow\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​1 failed​, ​4 passed​, ​of 5​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​4 passed​, ​of 5​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/zombie-semver-compare-string.js 1 failed of 5 12.103ms\n ✖ Invalid Version: not-a-version\n\nSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​4 passed​, ​of 5​\n",
+      "greenLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 passed​, ​1 of 1 completed​\nAsserts:  ​​​5 passed​, ​of 5​\n"
+    },
+    "pr": {
+      "number": 8,
+      "url": "https://github.com/nagotarishab/node-semver/pull/8"
+    },
+    "reason": "gate_timeout"
+  },
+  "mut-59fb60b314": {
+    "id": "mut-59fb60b314",
+    "sha": "mut-59fb60b314",
+    "state": "at_large",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/semver.js:111",
+    "patch": "~/projects/run2-state/.work/mut-59fb60b314/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 111,
+    "col": 9,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T07:28:45.988Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T09:39:11.341Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T09:39:11.386Z"
+      },
+      {
+        "state": "judged",
+        "ts": "2026-12-22T09:41:50.445Z"
+      },
+      {
+        "state": "at_large",
+        "ts": "2026-12-22T09:57:01.193Z"
+      }
+    ],
+    "worktree": "~/projects/run2-state/mut-59fb60b314/dug",
+    "walking": true,
+    "attempt": 1,
+    "branchDir": "~/projects/run2-state/mut-59fb60b314/branch",
+    "testFiles": [
+      "test/integration/semver-compare-instance-options.js"
+    ],
+    "verdict": {
+      "pass": true,
+      "checks": {
+        "hasNewTests": true,
+        "onlyTestFiles": true,
+        "noDeletedLines": true,
+        "noSourceAsText": true,
+        "passesOnHead3x": true,
+        "failsOnZombie": true
+      },
+      "redLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/semver-compare-instance-options.js\n ✖ compares the instance rather than reparsing its version\n\n  test/integration/semver-compare-instance-options.js\n   9 |   right.major = 0\n  10 |\n> 11 |   t.equal(left.compare(right), 1, 'compares the instance rather than\nreparsing its version')\n     | ----^\n  12 |   t.end()\n  13 | })\n\n  --- expected\n  +++ actual\n  @@ -1,1 +1,1 @@\n  -1\n  +-1\n\n  test: test/integration/semver-compare-instance-options.js compare uses the\n    supplied SemVer instance even with different options\n  stack: |\n    Test.<anonymous> (test/integration/semver-compare-instance-options.js:11:5)\n    Object.<anonymous> (test/integration/semver-compare-instance-options.js:6:3)\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G FAIL ​                                                   1 failed of 1 12.367ms\n       test/integration/semver-compare-instance-options.js\n\n ✖ compares the instance rather than reparsing its version\n\nSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n",
+      "greenLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 passed​, ​1 of 1 completed​\nAsserts:  ​​​1 passed​, ​of 1​\n"
+    },
+    "pr": {
+      "number": 9,
+      "url": "https://github.com/nagotarishab/node-semver/pull/9"
+    },
+    "reason": "gate_timeout"
+  },
+  "mut-c5fbbce090": {
+    "id": "mut-c5fbbce090",
+    "sha": "mut-c5fbbce090",
+    "state": "at_large",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/semver.js:111",
+    "patch": "~/projects/run2-state/.work/mut-c5fbbce090/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 111,
+    "col": 9,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T07:28:46.007Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T09:57:06.100Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T09:57:06.147Z"
+      },
+      {
+        "state": "judged",
+        "ts": "2026-12-22T10:06:14.311Z"
+      },
+      {
+        "state": "at_large",
+        "ts": "2026-12-22T10:21:25.762Z"
+      }
+    ],
+    "worktree": "~/projects/run2-state/mut-c5fbbce090/dug",
+    "walking": true,
+    "attempt": 1,
+    "branchDir": "~/projects/run2-state/mut-c5fbbce090/branch",
+    "testFiles": [
+      "test/integration/zombie-semver-compare-string.js"
+    ],
+    "verdict": {
+      "pass": true,
+      "checks": {
+        "hasNewTests": true,
+        "onlyTestFiles": true,
+        "noDeletedLines": true,
+        "noSourceAsText": true,
+        "passesOnHead3x": true,
+        "failsOnZombie": true
+      },
+      "redLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/zombie-semver-compare-string.js\n ✖ Invalid Version: not a version\n\n  classes/semver.js\n  54 |\n  55 |     if (!m) {\n> 56 |       throw new TypeError(`Invalid Version: ${version}`)\n     | ------------^\n  57 |     }\n  58 |\n  59 |     this.raw = version\n\n  test: SemVer.compare accepts version strings\n  stack: |\n    new SemVer (classes/semver.js:56:13)\n    SemVer.compareMain (classes/semver.js:127:15)\n    SemVer.compare (classes/semver.js:122:17)\n    Test.<anonymous> (test/integration/zombie-semver-compare-string.js:13:19)\n  type: TypeError\n  tapCaught: testFunctionThrow\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​1 failed​, ​4 passed​, ​of 5​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​4 passed​, ​of 5​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/zombie-semver-compare-string.js 1 failed of 5 14.287ms\n ✖ Invalid Version: not a version\n\nSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​4 passed​, ​of 5​\n",
+      "greenLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 passed​, ​1 of 1 completed​\nAsserts:  ​​​5 passed​, ​of 5​\n"
+    },
+    "pr": {
+      "number": 10,
+      "url": "https://github.com/nagotarishab/node-semver/pull/10"
+    },
+    "reason": "gate_timeout"
+  },
+  "mut-3e1e62f8ef": {
+    "id": "mut-3e1e62f8ef",
+    "sha": "mut-3e1e62f8ef",
+    "state": "at_large",
+    "kind": "mutant",
+    "subject": "mutant: BlockStatement in classes/semver.js:111",
+    "patch": "~/projects/run2-state/.work/mut-3e1e62f8ef/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 111,
+    "col": 37,
+    "replacement": "{}",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T07:28:46.022Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T10:21:30.540Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T10:21:30.590Z"
+      },
+      {
+        "state": "judged",
+        "ts": "2026-12-22T10:33:25.625Z"
+      },
+      {
+        "state": "at_large",
+        "ts": "2026-12-22T10:48:37.637Z"
+      }
+    ],
+    "worktree": "~/projects/run2-state/mut-3e1e62f8ef/dug",
+    "walking": true,
+    "attempt": 1,
+    "branchDir": "~/projects/run2-state/mut-3e1e62f8ef/branch",
+    "testFiles": [
+      "test/integration/semver-compare-string-zombie.js"
+    ],
+    "verdict": {
+      "pass": true,
+      "checks": {
+        "hasNewTests": true,
+        "onlyTestFiles": true,
+        "noDeletedLines": true,
+        "noSourceAsText": true,
+        "passesOnHead3x": true,
+        "failsOnZombie": true
+      },
+      "redLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/semver-compare-string-zombie.js\n ✖ rejects a non-SemVer object\n\n  test/integration/semver-compare-string-zombie.js\n  7 | t.equal(new SemVer('1.2.3').compare('1.2.4'), -1, 'compares a later\nversion string')\n  8 | t.equal(new SemVer('1.2.3').compare('1.2.2'), 1, 'compares an earlier\nversion string')\n> 9 | t.throws(() => new SemVer('1.2.3').compare({ version: '1.2.3' }),\nTypeError, 'rejects a non-SemVer object')\n    | --^\n\n  test: test/integration/semver-compare-string-zombie.js\n  stack: |\n    Object.<anonymous> (test/integration/semver-compare-string-zombie.js:9:3)\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​1 failed​, ​3 passed​, ​of 4​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​3 passed​, ​of 4​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/semver-compare-string-zombie.js 1 failed of 4 13.605ms\n ✖ rejects a non-SemVer object\n\nSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​3 passed​, ​of 4​\n",
+      "greenLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 passed​, ​1 of 1 completed​\nAsserts:  ​​​4 passed​, ​of 4​\n"
+    },
+    "pr": {
+      "number": 11,
+      "url": "https://github.com/nagotarishab/node-semver/pull/11"
+    },
+    "reason": "gate_timeout"
+  },
+  "mut-13bc7f08fb": {
+    "id": "mut-13bc7f08fb",
+    "sha": "mut-13bc7f08fb",
+    "state": "at_large",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/semver.js:118",
+    "patch": "~/projects/run2-state/.work/mut-13bc7f08fb/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 118,
+    "col": 9,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T07:28:46.034Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T10:48:42.622Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T10:48:42.670Z"
+      },
+      {
+        "state": "judged",
+        "ts": "2026-12-22T10:52:16.792Z"
+      },
+      {
+        "state": "at_large",
+        "ts": "2026-12-22T11:07:30.113Z"
+      }
+    ],
+    "worktree": "~/projects/run2-state/mut-13bc7f08fb/dug",
+    "walking": true,
+    "attempt": 1,
+    "branchDir": "~/projects/run2-state/mut-13bc7f08fb/branch",
+    "testFiles": [
+      "test/integration/equal-version-short-circuit.js"
+    ],
+    "verdict": {
+      "pass": true,
+      "checks": {
+        "hasNewTests": true,
+        "onlyTestFiles": true,
+        "noDeletedLines": true,
+        "noSourceAsText": true,
+        "passesOnHead3x": true,
+        "failsOnZombie": true
+      },
+      "redLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/equal-version-short-circuit.js\n ✖ identical versions should not compare components\n\n  test/integration/equal-version-short-circuit.js\n   8 |   const other = new SemVer('1.2.3-alpha.1')\n   9 |   version.compareMain = () => {\n> 10 |     throw new Error('identical versions should not compare components')\n     | ----------^\n  11 |   }\n  12 |   t.equal(version.compare(other), 0)\n  13 |   t.end()\n\n  test: comparing identical versions skips component comparison\n  stack: >\n    SemVer.version.compareMain\n    (test/integration/equal-version-short-circuit.js:10:11)\n\n    SemVer.compare (classes/semver.js:122:17)\n\n    Test.<anonymous> (test/integration/equal-version-short-circuit.js:12:19)\n  tapCaught: testFunctionThrow\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/equal-version-short-circuit.js 1 failed of 1 11.717ms\n ✖ identical versions should not compare components\n\nSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n",
+      "greenLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 passed​, ​1 of 1 completed​\nAsserts:  ​​​1 passed​, ​of 1​\n"
+    },
+    "pr": {
+      "number": 12,
+      "url": "https://github.com/nagotarishab/node-semver/pull/12"
+    },
+    "reason": "gate_timeout"
+  },
+  "mut-2f52a4f7cd": {
+    "id": "mut-2f52a4f7cd",
+    "sha": "mut-2f52a4f7cd",
+    "state": "skipped",
+    "kind": "mutant",
+    "subject": "mutant: BlockStatement in classes/semver.js:118",
+    "patch": "~/projects/run2-state/.work/mut-2f52a4f7cd/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 118,
+    "col": 41,
+    "replacement": "{}",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T07:28:46.047Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T11:07:55.088Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T11:07:55.383Z"
+      },
+      {
+        "state": "judged",
+        "ts": "2026-12-22T11:17:08.177Z"
+      },
+      {
+        "state": "skipped",
+        "ts": "2026-12-22T11:22:03.231Z"
+      }
+    ],
+    "worktree": "~/projects/run2-state/mut-2f52a4f7cd/dug",
+    "walking": true,
+    "attempt": 1,
+    "branchDir": "~/projects/run2-state/mut-2f52a4f7cd/branch",
+    "testFiles": [
+      "test/integration/semver-identical-short-circuit.js"
+    ],
+    "verdict": {
+      "pass": true,
+      "checks": {
+        "hasNewTests": true,
+        "onlyTestFiles": true,
+        "noDeletedLines": true,
+        "noSourceAsText": true,
+        "passesOnHead3x": true,
+        "failsOnZombie": true
+      },
+      "redLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/semver-identical-short-circuit.js\n ✖ identical versions should not compare components\n\n  test/integration/semver-identical-short-circuit.js\n   7 |   const version = new SemVer('1.2.3')\n   8 |   version.compareMain = () => {\n>  9 |     throw new Error('identical versions should not compare components')\n     | ----------^\n  10 |   }\n  11 |   t.equal(version.compare(new SemVer('1.2.3')), 0)\n  12 |   t.end()\n\n  test: identical versions compare equal without comparing components\n  stack: >\n    SemVer.version.compareMain\n    (test/integration/semver-identical-short-circuit.js:9:11)\n\n    SemVer.compare (classes/semver.js:120:17)\n\n    Test.<anonymous> (test/integration/semver-identical-short-circuit.js:11:19)\n  tapCaught: testFunctionThrow\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G FAIL ​ test/integration/semver-identical-short-circuit.j 1 failed of 1 38.853ms\n\n\n ✖ identical versions should not compare components\n\nSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n",
+      "greenLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 passed​, ​1 of 1 completed​\nAsserts:  ​​​1 passed​, ​of 1​\n"
+    },
+    "pr": {
+      "number": 13,
+      "url": "https://github.com/nagotarishab/node-semver/pull/13"
+    },
+    "reason": "coroner:unparseable_coroner_response"
+  },
+  "mut-d8c0ee8c4a": {
+    "id": "mut-d8c0ee8c4a",
+    "sha": "mut-d8c0ee8c4a",
+    "state": "at_large",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/semver.js:110",
+    "patch": "~/projects/run2-state/.work/mut-d8c0ee8c4a/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 110,
+    "col": 11,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T07:28:46.060Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T11:22:43.471Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T11:22:43.872Z"
+      },
+      {
+        "state": "at_large",
+        "ts": "2026-12-22T11:26:00.401Z"
+      }
+    ],
+    "worktree": "~/projects/run2-state/mut-d8c0ee8c4a/dug",
+    "walking": true,
+    "attempt": 2,
+    "branchDir": "~/projects/run2-state/mut-d8c0ee8c4a/branch",
+    "testFiles": [],
+    "reason": "exorcist_failed"
+  },
+  "mut-39731af9fe": {
+    "id": "mut-39731af9fe",
+    "sha": "mut-39731af9fe",
+    "state": "buried",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in internal/identifiers.js:5",
+    "patch": "~/projects/run2-state/.work/mut-39731af9fe/zombie.patch",
+    "file": "internal/identifiers.js",
+    "line": 5,
+    "col": 7,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T11:31:40.748Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T11:31:51.260Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T11:31:51.418Z"
+      },
+      {
+        "state": "judged",
+        "ts": "2026-12-22T11:36:06.060Z"
+      },
+      {
+        "state": "buried",
+        "ts": "2026-12-22T11:37:04.543Z"
+      }
+    ],
+    "worktree": "~/projects/run2-state/mut-39731af9fe/dug",
+    "walking": true,
+    "attempt": 1,
+    "branchDir": "~/projects/run2-state/mut-39731af9fe/branch",
+    "testFiles": [
+      "test/integration/numeric-identifier-comparison.js"
+    ],
+    "verdict": {
+      "pass": true,
+      "checks": {
+        "hasNewTests": true,
+        "onlyTestFiles": true,
+        "noDeletedLines": true,
+        "noSourceAsText": true,
+        "passesOnHead3x": true,
+        "failsOnZombie": true
+      },
+      "redLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/numeric-identifier-comparison.js\n ✖ should be equal\n\n  test/integration/numeric-identifier-comparison.js\n   5 |\n   6 | t.test('compares numeric identifiers numerically', t => {\n>  7 |   t.equal(compareIdentifiers(-1, 2), -1)\n     | ----^\n   8 |   t.equal(compareIdentifiers(2, -1), 1)\n   9 |   t.end()\n  10 | })\n\n  --- expected\n  +++ actual\n  @@ -1,1 +1,1 @@\n  --1\n  +1\n\n  test: test/integration/numeric-identifier-comparison.js compares numeric\n    identifiers numerically\n  stack: |\n    Test.<anonymous> (test/integration/numeric-identifier-comparison.js:7:5)\n    Object.<anonymous> (test/integration/numeric-identifier-comparison.js:6:3)\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/numeric-identifier-comparison.js\n ✖ should be equal\n\n  test/integration/numeric-identifier-comparison.js\n   6 | t.test('compares numeric identifiers numerically', t => {\n   7 |   t.equal(compareIdentifiers(-1, 2), -1)\n>  8 |   t.equal(compareIdentifiers(2, -1), 1)\n     | ----^\n   9 |   t.end()\n  10 | })\n\n  --- expected\n  +++ actual\n  @@ -1,1 +1,1 @@\n  -1\n  +-1\n\n  test: test/integration/numeric-identifier-comparison.js compares numeric\n    identifiers numerically\n  stack: |\n    Test.<anonymous> (test/integration/numeric-identifier-comparison.js:8:5)\n    Object.<anonymous> (test/integration/numeric-identifier-comparison.js:6:3)\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​2 failed​, ​of 2​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​2 failed​, ​of 2​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G FAIL ​ test/integration/numeric-identifier-comparison.js 2 failed of 2 27.885ms\n\n ✖ should be equal\n ✖ should be equal\n\nSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​2 failed​, ​of 2​\n",
+      "greenLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 passed​, ​1 of 1 completed​\nAsserts:  ​​​2 passed​, ​of 2​\n"
+    },
+    "pr": {
+      "number": 14,
+      "url": "https://github.com/nagotarishab/node-semver/pull/14"
+    },
+    "gateStatus": "OK"
+  },
+  "mut-319717a368": {
+    "id": "mut-319717a368",
+    "sha": "mut-319717a368",
+    "state": "buried",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in internal/identifiers.js:5",
+    "patch": "~/projects/run2-state/.work/mut-319717a368/zombie.patch",
+    "file": "internal/identifiers.js",
+    "line": 5,
+    "col": 7,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T11:31:40.781Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T11:37:13.716Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T11:37:13.822Z"
+      },
+      {
+        "state": "judged",
+        "ts": "2026-12-22T11:41:32.618Z"
+      },
+      {
+        "state": "buried",
+        "ts": "2026-12-22T11:42:30.251Z"
+      }
+    ],
+    "worktree": "~/projects/run2-state/mut-319717a368/dug",
+    "walking": true,
+    "attempt": 1,
+    "branchDir": "~/projects/run2-state/mut-319717a368/branch",
+    "testFiles": [
+      "test/integration/compare-identifiers-mixed-types.js"
+    ],
+    "verdict": {
+      "pass": true,
+      "checks": {
+        "hasNewTests": true,
+        "onlyTestFiles": true,
+        "noDeletedLines": true,
+        "noSourceAsText": true,
+        "passesOnHead3x": true,
+        "failsOnZombie": true
+      },
+      "redLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/compare-identifiers-mixed-types.js\n ✖ numeric string and equal number compare equally\n\n  test/integration/compare-identifiers-mixed-types.js\n  4 | const { compareIdentifiers } = require('../..')\n  5 |\n> 6 | t.equal(compareIdentifiers('2', 2), 0, 'numeric string and equal number\ncompare equally')\n    | --^\n  7 | t.equal(compareIdentifiers('10', 2), 1, 'numeric string compares\nnumerically to a number')\n\n  test: test/integration/compare-identifiers-mixed-types.js\n  found: 1\n  wanted: 0\n  compare: ===\n  stack: |\n    Object.<anonymous> (test/integration/compare-identifiers-mixed-types.js:6:3)\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​1 passed​, ​of 2​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G FAIL ​ test/integration/compare-identifiers-mixed-types.j 1 failed of 2 8.849ms\n\n\n ✖ numeric string and equal number compare equally\n\nSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​1 passed​, ​of 2​\n",
+      "greenLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 passed​, ​1 of 1 completed​\nAsserts:  ​​​2 passed​, ​of 2​\n"
+    },
+    "pr": {
+      "number": 15,
+      "url": "https://github.com/nagotarishab/node-semver/pull/15"
+    },
+    "gateStatus": "OK"
+  },
+  "mut-2c9e99fb72": {
+    "id": "mut-2c9e99fb72",
+    "sha": "mut-2c9e99fb72",
+    "state": "buried",
+    "kind": "mutant",
+    "subject": "mutant: EqualityOperator in internal/identifiers.js:5",
+    "patch": "~/projects/run2-state/.work/mut-2c9e99fb72/zombie.patch",
+    "file": "internal/identifiers.js",
+    "line": 5,
+    "col": 7,
+    "replacement": "typeof a !== 'number'",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T11:31:40.810Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T11:42:39.932Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T11:42:40.038Z"
+      },
+      {
+        "state": "judged",
+        "ts": "2026-12-22T11:47:50.113Z"
+      },
+      {
+        "state": "buried",
+        "ts": "2026-12-22T11:48:55.449Z"
+      }
+    ],
+    "worktree": "~/projects/run2-state/mut-2c9e99fb72/dug",
+    "walking": true,
+    "attempt": 1,
+    "branchDir": "~/projects/run2-state/mut-2c9e99fb72/branch",
+    "testFiles": [
+      "test/integration/identifier-mixed-types.js"
+    ],
+    "verdict": {
+      "pass": true,
+      "checks": {
+        "hasNewTests": true,
+        "onlyTestFiles": true,
+        "noDeletedLines": true,
+        "noSourceAsText": true,
+        "passesOnHead3x": true,
+        "failsOnZombie": true
+      },
+      "redLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/identifier-mixed-types.js\n ✖ numeric string and number compare equally\n\n  test/integration/identifier-mixed-types.js\n  4 | const { compareIdentifiers } = require('../..')\n  5 |\n> 6 | t.equal(compareIdentifiers('2', 2), 0, 'numeric string and number compare\nequally')\n    | --^\n\n  test: test/integration/identifier-mixed-types.js\n  found: 1\n  wanted: 0\n  compare: ===\n  stack: |\n    Object.<anonymous> (test/integration/identifier-mixed-types.js:6:3)\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/identifier-mixed-types.js 1 failed of 1 13.917ms\n ✖ numeric string and number compare equally\n\nSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n",
+      "greenLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 passed​, ​1 of 1 completed​\nAsserts:  ​​​1 passed​, ​of 1​\n"
+    },
+    "pr": {
+      "number": 16,
+      "url": "https://github.com/nagotarishab/node-semver/pull/16"
+    },
+    "gateStatus": "OK"
+  },
+  "mut-f92806a750": {
+    "id": "mut-f92806a750",
+    "sha": "mut-f92806a750",
+    "state": "buried",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in internal/identifiers.js:5",
+    "patch": "~/projects/run2-state/.work/mut-f92806a750/zombie.patch",
+    "file": "internal/identifiers.js",
+    "line": 5,
+    "col": 20,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T11:31:40.840Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T11:49:05.776Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T11:49:05.885Z"
+      },
+      {
+        "state": "judged",
+        "ts": "2026-12-22T11:53:47.120Z"
+      },
+      {
+        "state": "buried",
+        "ts": "2026-12-22T11:54:44.244Z"
+      }
+    ],
+    "worktree": "~/projects/run2-state/mut-f92806a750/dug",
+    "walking": true,
+    "attempt": 1,
+    "branchDir": "~/projects/run2-state/mut-f92806a750/branch",
+    "testFiles": [
+      "test/integration/identifier-negative-numbers.js"
+    ],
+    "verdict": {
+      "pass": true,
+      "checks": {
+        "hasNewTests": true,
+        "onlyTestFiles": true,
+        "noDeletedLines": true,
+        "noSourceAsText": true,
+        "passesOnHead3x": true,
+        "failsOnZombie": true
+      },
+      "redLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/identifier-negative-numbers.js\n ✖ should be equal\n\n  test/integration/identifier-negative-numbers.js\n  3 |\n  4 | t.test('numeric identifiers are compared numerically even when negative',\nt => {\n> 5 |   t.equal(compareIdentifiers(-2, 1), -1)\n    | ----^\n  6 |   t.equal(compareIdentifiers(1, -2), 1)\n  7 |   t.end()\n  8 | })\n\n  --- expected\n  +++ actual\n  @@ -1,1 +1,1 @@\n  --1\n  +1\n\n  test: test/integration/identifier-negative-numbers.js numeric identifiers are\n    compared numerically even when negative\n  stack: |\n    Test.<anonymous> (test/integration/identifier-negative-numbers.js:5:5)\n    Object.<anonymous> (test/integration/identifier-negative-numbers.js:4:3)\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/identifier-negative-numbers.js\n ✖ should be equal\n\n  test/integration/identifier-negative-numbers.js\n  4 | t.test('numeric identifiers are compared numerically even when negative',\nt => {\n  5 |   t.equal(compareIdentifiers(-2, 1), -1)\n> 6 |   t.equal(compareIdentifiers(1, -2), 1)\n    | ----^\n  7 |   t.end()\n  8 | })\n\n  --- expected\n  +++ actual\n  @@ -1,1 +1,1 @@\n  -1\n  +-1\n\n  test: test/integration/identifier-negative-numbers.js numeric identifiers are\n    compared numerically even when negative\n  stack: |\n    Test.<anonymous> (test/integration/identifier-negative-numbers.js:6:5)\n    Object.<anonymous> (test/integration/identifier-negative-numbers.js:4:3)\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​2 failed​, ​of 2​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​2 failed​, ​of 2​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/identifier-negative-numbers.js 2 failed of 2 30.224ms\n ✖ should be equal\n ✖ should be equal\n\nSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​2 failed​, ​of 2​\n",
+      "greenLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 passed​, ​1 of 1 completed​\nAsserts:  ​​​2 passed​, ​of 2​\n"
+    },
+    "pr": {
+      "number": 17,
+      "url": "https://github.com/nagotarishab/node-semver/pull/17"
+    },
+    "gateStatus": "OK"
+  },
+  "mut-93d791d52b": {
+    "id": "mut-93d791d52b",
+    "sha": "mut-93d791d52b",
+    "state": "buried",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in internal/identifiers.js:5",
+    "patch": "~/projects/run2-state/.work/mut-93d791d52b/zombie.patch",
+    "file": "internal/identifiers.js",
+    "line": 5,
+    "col": 45,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T11:31:40.868Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T11:54:53.888Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T11:54:54.002Z"
+      },
+      {
+        "state": "judged",
+        "ts": "2026-12-22T12:01:49.454Z"
+      },
+      {
+        "state": "buried",
+        "ts": "2026-12-22T12:02:46.039Z"
+      }
+    ],
+    "worktree": "~/projects/run2-state/mut-93d791d52b/dug",
+    "walking": true,
+    "attempt": 1,
+    "branchDir": "~/projects/run2-state/mut-93d791d52b/branch",
+    "testFiles": [
+      "test/integration/compare-numeric-identifiers.js"
+    ],
+    "verdict": {
+      "pass": true,
+      "checks": {
+        "hasNewTests": true,
+        "onlyTestFiles": true,
+        "noDeletedLines": true,
+        "noSourceAsText": true,
+        "passesOnHead3x": true,
+        "failsOnZombie": true
+      },
+      "redLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/compare-numeric-identifiers.js\n ✖ should be equal\n\n  test/integration/compare-numeric-identifiers.js\n   5 |\n   6 | t.test('compares numeric identifiers numerically even when negative', t\n=> {\n>  7 |   t.equal(compareIdentifiers(-1, 2), -1)\n     | ----^\n   8 |   t.equal(compareIdentifiers(2, -1), 1)\n   9 |   t.equal(compareIdentifiers(-1, -1), 0)\n  10 |   t.end()\n\n  --- expected\n  +++ actual\n  @@ -1,1 +1,1 @@\n  --1\n  +1\n\n  test: test/integration/compare-numeric-identifiers.js compares numeric\n    identifiers numerically even when negative\n  stack: |\n    Test.<anonymous> (test/integration/compare-numeric-identifiers.js:7:5)\n    Object.<anonymous> (test/integration/compare-numeric-identifiers.js:6:3)\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/compare-numeric-identifiers.js\n ✖ should be equal\n\n  test/integration/compare-numeric-identifiers.js\n   6 | t.test('compares numeric identifiers numerically even when negative', t\n=> {\n   7 |   t.equal(compareIdentifiers(-1, 2), -1)\n>  8 |   t.equal(compareIdentifiers(2, -1), 1)\n     | ----^\n   9 |   t.equal(compareIdentifiers(-1, -1), 0)\n  10 |   t.end()\n  11 | })\n\n  --- expected\n  +++ actual\n  @@ -1,1 +1,1 @@\n  -1\n  +-1\n\n  test: test/integration/compare-numeric-identifiers.js compares numeric\n    identifiers numerically even when negative\n  stack: |\n    Test.<anonymous> (test/integration/compare-numeric-identifiers.js:8:5)\n    Object.<anonymous> (test/integration/compare-numeric-identifiers.js:6:3)\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​2 failed​, ​of 2​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​2 failed​, ​1 passed​, ​of 3​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/compare-numeric-identifiers.js 2 failed of 3 30.599ms\n ✖ should be equal\n ✖ should be equal\n\nSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​2 failed​, ​1 passed​, ​of 3​\n",
+      "greenLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 passed​, ​1 of 1 completed​\nAsserts:  ​​​3 passed​, ​of 3​\n"
+    },
+    "pr": {
+      "number": 18,
+      "url": "https://github.com/nagotarishab/node-semver/pull/18"
+    },
+    "gateStatus": "OK"
+  },
+  "mut-5e808d9ad5": {
+    "id": "mut-5e808d9ad5",
+    "sha": "mut-5e808d9ad5",
+    "state": "buried",
+    "kind": "mutant",
+    "subject": "mutant: BlockStatement in internal/identifiers.js:5",
+    "patch": "~/projects/run2-state/.work/mut-5e808d9ad5/zombie.patch",
+    "file": "internal/identifiers.js",
+    "line": 5,
+    "col": 55,
+    "replacement": "{}",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T11:31:40.898Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T12:02:55.418Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T12:02:55.539Z"
+      },
+      {
+        "state": "judged",
+        "ts": "2026-12-22T12:08:50.949Z"
+      },
+      {
+        "state": "buried",
+        "ts": "2026-12-22T12:09:47.737Z"
+      }
+    ],
+    "worktree": "~/projects/run2-state/mut-5e808d9ad5/dug",
+    "walking": true,
+    "attempt": 1,
+    "branchDir": "~/projects/run2-state/mut-5e808d9ad5/branch",
+    "testFiles": [
+      "test/integration/numeric-identifiers-large.test.js"
+    ],
+    "verdict": {
+      "pass": true,
+      "checks": {
+        "hasNewTests": true,
+        "onlyTestFiles": true,
+        "noDeletedLines": true,
+        "noSourceAsText": true,
+        "passesOnHead3x": true,
+        "failsOnZombie": true
+      },
+      "redLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/numeric-identifiers-large.test.js\n ✖ should be equal\n\n  test/integration/numeric-identifiers-large.test.js\n   5 |\n   6 | t.test('numeric identifiers compare numerically including negative\nnumbers', t => {\n>  7 |   t.equal(compareIdentifiers(-1, 2), -1)\n     | ----^\n   8 |   t.equal(compareIdentifiers(2, -1), 1)\n   9 |   t.end()\n  10 | })\n\n  --- expected\n  +++ actual\n  @@ -1,1 +1,1 @@\n  --1\n  +1\n\n  test: test/integration/numeric-identifiers-large.test.js numeric identifiers\n    compare numerically including negative numbers\n  stack: |\n    Test.<anonymous> (test/integration/numeric-identifiers-large.test.js:7:5)\n    Object.<anonymous> (test/integration/numeric-identifiers-large.test.js:6:3)\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/numeric-identifiers-large.test.js\n ✖ should be equal\n\n  test/integration/numeric-identifiers-large.test.js\n   6 | t.test('numeric identifiers compare numerically including negative\nnumbers', t => {\n   7 |   t.equal(compareIdentifiers(-1, 2), -1)\n>  8 |   t.equal(compareIdentifiers(2, -1), 1)\n     | ----^\n   9 |   t.end()\n  10 | })\n\n  --- expected\n  +++ actual\n  @@ -1,1 +1,1 @@\n  -1\n  +-1\n\n  test: test/integration/numeric-identifiers-large.test.js numeric identifiers\n    compare numerically including negative numbers\n  stack: |\n    Test.<anonymous> (test/integration/numeric-identifiers-large.test.js:8:5)\n    Object.<anonymous> (test/integration/numeric-identifiers-large.test.js:6:3)\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​2 failed​, ​of 2​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​2 failed​, ​of 2​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G FAIL ​ test/integration/numeric-identifiers-large.test.j 2 failed of 2 38.396ms\n\n\n ✖ should be equal\n ✖ should be equal\n\nSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​2 failed​, ​of 2​\n",
+      "greenLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​​​2 passed​, ​of 2​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 passed​, ​1 of 1 completed​\nAsserts:  ​​​2 passed​, ​of 2​\n"
+    },
+    "pr": {
+      "number": 19,
+      "url": "https://github.com/nagotarishab/node-semver/pull/19"
+    },
+    "gateStatus": "OK"
+  },
+  "mut-33d48acb55": {
+    "id": "mut-33d48acb55",
+    "sha": "mut-33d48acb55",
+    "state": "buried",
+    "kind": "mutant",
+    "subject": "mutant: Regex in internal/identifiers.js:3",
+    "patch": "~/projects/run2-state/.work/mut-33d48acb55/zombie.patch",
+    "file": "internal/identifiers.js",
+    "line": 3,
+    "col": 17,
+    "replacement": "/^[0-9]$/",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T11:31:41.149Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T12:09:56.869Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T12:09:56.974Z"
+      },
+      {
+        "state": "judged",
+        "ts": "2026-12-22T12:16:52.245Z"
+      },
+      {
+        "state": "buried",
+        "ts": "2026-12-22T12:17:49.253Z"
+      }
+    ],
+    "worktree": "~/projects/run2-state/mut-33d48acb55/dug",
+    "walking": true,
+    "attempt": 1,
+    "branchDir": "~/projects/run2-state/mut-33d48acb55/branch",
+    "testFiles": [
+      "test/integration/multi-digit-build-identifiers.js"
+    ],
+    "verdict": {
+      "pass": true,
+      "checks": {
+        "hasNewTests": true,
+        "onlyTestFiles": true,
+        "noDeletedLines": true,
+        "noSourceAsText": true,
+        "passesOnHead3x": true,
+        "failsOnZombie": true
+      },
+      "redLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/multi-digit-build-identifiers.js\n ✖ expect truthy value\n\n  test/integration/multi-digit-build-identifiers.js\n   5 |\n   6 | t.test('build identifiers compare multi-digit numbers numerically', t =>\n{\n>  7 |   t.ok(semver.compareBuild('1.0.0+11', '1.0.0+100') < 0)\n     | ----^\n   8 |   t.ok(semver.compareBuild('1.0.0+100', '1.0.0+11') > 0)\n   9 |   t.end()\n  10 | })\n\n  test: test/integration/multi-digit-build-identifiers.js build identifiers\n    compare multi-digit numbers numerically\n  stack: |\n    Test.<anonymous> (test/integration/multi-digit-build-identifiers.js:7:5)\n    Object.<anonymous> (test/integration/multi-digit-build-identifiers.js:6:3)\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/multi-digit-build-identifiers.js\n ✖ expect truthy value\n\n  test/integration/multi-digit-build-identifiers.js\n   6 | t.test('build identifiers compare multi-digit numbers numerically', t =>\n{\n   7 |   t.ok(semver.compareBuild('1.0.0+11', '1.0.0+100') < 0)\n>  8 |   t.ok(semver.compareBuild('1.0.0+100', '1.0.0+11') > 0)\n     | ----^\n   9 |   t.end()\n  10 | })\n\n  test: test/integration/multi-digit-build-identifiers.js build identifiers\n    compare multi-digit numbers numerically\n  stack: |\n    Test.<anonymous> (test/integration/multi-digit-build-identifiers.js:8:5)\n    Object.<anonymous> (test/integration/multi-digit-build-identifiers.js:6:3)\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​2 failed​, ​of 2​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​2 failed​, ​of 2​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G FAIL ​ test/integration/multi-digit-build-identifiers.js 2 failed of 2 31.519ms\n\n ✖ expect truthy value\n ✖ expect truthy value\n\nSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​2 failed​, ​of 2​\n",
+      "greenLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 passed​, ​1 of 1 completed​\nAsserts:  ​​​2 passed​, ​of 2​\n"
+    },
+    "pr": {
+      "number": 20,
+      "url": "https://github.com/nagotarishab/node-semver/pull/20"
+    },
+    "gateStatus": "OK"
+  },
+  "mut-fd31d0ed76": {
+    "id": "mut-fd31d0ed76",
+    "sha": "mut-fd31d0ed76",
+    "state": "at_large",
+    "kind": "mutant",
+    "subject": "mutant: EqualityOperator in internal/identifiers.js:6",
+    "patch": "~/projects/run2-state/.work/mut-fd31d0ed76/zombie.patch",
+    "file": "internal/identifiers.js",
+    "line": 6,
+    "col": 26,
+    "replacement": "a <= b",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T11:31:41.175Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T12:17:58.127Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T12:17:58.239Z"
+      },
+      {
+        "state": "at_large",
+        "ts": "2026-12-22T12:19:27.266Z"
+      }
+    ],
+    "worktree": "~/projects/run2-state/mut-fd31d0ed76/dug",
+    "walking": true,
+    "attempt": 1,
+    "branchDir": "~/projects/run2-state/mut-fd31d0ed76/branch",
+    "testFiles": [],
+    "reason": "possible_equivalent"
+  },
+  "mut-4a026f19d8": {
+    "id": "mut-4a026f19d8",
+    "sha": "mut-4a026f19d8",
+    "state": "buried",
+    "kind": "mutant",
+    "subject": "mutant: LogicalOperator in internal/identifiers.js:12",
+    "patch": "~/projects/run2-state/.work/mut-4a026f19d8/zombie.patch",
+    "file": "internal/identifiers.js",
+    "line": 12,
+    "col": 7,
+    "replacement": "anum || bnum",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T11:31:41.198Z"
+      },
+      {
+        "state": "examined",
+        "ts": "2026-12-22T12:19:37.214Z"
+      },
+      {
+        "state": "exorcising",
+        "ts": "2026-12-22T12:19:37.329Z"
+      },
+      {
+        "state": "judged",
+        "ts": "2026-12-22T12:24:37.461Z"
+      },
+      {
+        "state": "buried",
+        "ts": "2026-12-22T12:25:34.869Z"
+      }
+    ],
+    "worktree": "~/projects/run2-state/mut-4a026f19d8/dug",
+    "walking": true,
+    "attempt": 1,
+    "branchDir": "~/projects/run2-state/mut-4a026f19d8/branch",
+    "testFiles": [
+      "test/integration/numeric-prerelease-coercion.js"
+    ],
+    "verdict": {
+      "pass": true,
+      "checks": {
+        "hasNewTests": true,
+        "onlyTestFiles": true,
+        "noDeletedLines": true,
+        "noSourceAsText": true,
+        "passesOnHead3x": true,
+        "failsOnZombie": true
+      },
+      "redLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/numeric-prerelease-coercion.js\n ✖a numeric prerelease identifier sorts before an alphanumeric one even when their\n  numeric values coincide\n\n  test/integration/numeric-prerelease-coercion.js\n   7 | const alphanumeric = '1.0.0-1e200'\n   8 |\n>  9 | t.equal(semver.compare(numeric, alphanumeric), -1,\n     | --^\n  10 |   'a numeric prerelease identifier sorts before an alphanumeric one even\nwhen their numeric values coincide')\n  11 | t.equal(semver.compare(alphanumeric, numeric), 1,\n  12 |   'the reverse comparison preserves the ordering')\n\n  test: test/integration/numeric-prerelease-coercion.js\n  found: 0\n  wanted: -1\n  compare: ===\n  stack: |\n    Object.<anonymous> (test/integration/numeric-prerelease-coercion.js:9:3)\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​1 failed​, ​of 1​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/numeric-prerelease-coercion.js\n ✖ the reverse comparison preserves the ordering\n\n  test/integration/numeric-prerelease-coercion.js\n   9 | t.equal(semver.compare(numeric, alphanumeric), -1,\n  10 |   'a numeric prerelease identifier sorts before an alphanumeric one even\nwhen their numeric values coincide')\n> 11 | t.equal(semver.compare(alphanumeric, numeric), 1,\n     | --^\n  12 |   'the reverse comparison preserves the ordering')\n\n  test: test/integration/numeric-prerelease-coercion.js\n  found: 0\n  wanted: 1\n  compare: ===\n  stack: |\n    Object.<anonymous> (test/integration/numeric-prerelease-coercion.js:11:3)\n\nSuites:   ​0 of 1 completed​\nAsserts:  ​​​2 failed​, ​of 2​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​2 failed​, ​of 2​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[G​ FAIL ​ test/integration/numeric-prerelease-coercion.js 2 failed of 2 15.088ms\n ✖a numeric prerelease identifier sorts before an alphanumeric one even when\n  their numeric values coincide\n ✖ the reverse comparison preserves the ordering\n\nSuites:   ​1 failed​, ​1 of 1 completed​\nAsserts:  ​​​2 failed​, ​of 2​\n",
+      "greenLog": "Suites:   ​0 of 0 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​0 of 1 completed​\nAsserts:  ​0 ​​of 0​\n\u001b[2K\u001b[1A\u001b[2K\u001b[1A\u001b[2K\u001b[GSuites:   ​1 passed​, ​1 of 1 completed​\nAsserts:  ​​​2 passed​, ​of 2​\n"
+    },
+    "pr": {
+      "number": 21,
+      "url": "https://github.com/nagotarishab/node-semver/pull/21"
+    },
+    "gateStatus": "OK"
+  },
+  "mut-2a409f4dea": {
+    "id": "mut-2a409f4dea",
+    "sha": "mut-2a409f4dea",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in internal/identifiers.js:19",
+    "patch": "~/projects/run2-state/.work/mut-2a409f4dea/zombie.patch",
+    "file": "internal/identifiers.js",
+    "line": 19,
+    "col": 8,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T11:31:41.222Z"
+      }
+    ]
+  },
+  "mut-135fbf9dbc": {
+    "id": "mut-135fbf9dbc",
+    "sha": "mut-135fbf9dbc",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: EqualityOperator in internal/identifiers.js:20",
+    "patch": "~/projects/run2-state/.work/mut-135fbf9dbc/zombie.patch",
+    "file": "internal/identifiers.js",
+    "line": 20,
+    "col": 7,
+    "replacement": "a <= b",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T11:31:41.243Z"
+      }
+    ]
+  },
+  "mut-7b9c485e40": {
+    "id": "mut-7b9c485e40",
+    "sha": "mut-7b9c485e40",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: BooleanLiteral in functions/diff.js:7",
+    "patch": "~/projects/run2-state/.work/mut-7b9c485e40/zombie.patch",
+    "file": "functions/diff.js",
+    "line": 7,
+    "col": 36,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T12:31:18.705Z"
+      }
+    ]
+  },
+  "mut-8397319f47": {
+    "id": "mut-8397319f47",
+    "sha": "mut-8397319f47",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: EqualityOperator in functions/diff.js:14",
+    "patch": "~/projects/run2-state/.work/mut-8397319f47/zombie.patch",
+    "file": "functions/diff.js",
+    "line": 14,
+    "col": 20,
+    "replacement": "comparison >= 0",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T12:31:18.732Z"
+      }
+    ]
+  },
+  "mut-57587a5cac": {
+    "id": "mut-57587a5cac",
+    "sha": "mut-57587a5cac",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/semver.js:126",
+    "patch": "~/projects/run2-state/.work/mut-57587a5cac/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 126,
+    "col": 9,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T12:36:29.060Z"
+      }
+    ]
+  },
+  "mut-6693327da0": {
+    "id": "mut-6693327da0",
+    "sha": "mut-6693327da0",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/comparator.js:14",
+    "patch": "~/projects/run2-state/.work/mut-6693327da0/zombie.patch",
+    "file": "classes/comparator.js",
+    "line": 14,
+    "col": 11,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T12:57:51.065Z"
+      }
+    ]
+  },
+  "mut-589fdb760f": {
+    "id": "mut-589fdb760f",
+    "sha": "mut-589fdb760f",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/comparator.js:14",
+    "patch": "~/projects/run2-state/.work/mut-589fdb760f/zombie.patch",
+    "file": "classes/comparator.js",
+    "line": 14,
+    "col": 11,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T12:57:51.087Z"
+      }
+    ]
+  },
+  "mut-aa48e841ef": {
+    "id": "mut-aa48e841ef",
+    "sha": "mut-aa48e841ef",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: EqualityOperator in classes/comparator.js:14",
+    "patch": "~/projects/run2-state/.work/mut-aa48e841ef/zombie.patch",
+    "file": "classes/comparator.js",
+    "line": 14,
+    "col": 11,
+    "replacement": "comp.loose !== !!options.loose",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T12:57:51.110Z"
+      }
+    ]
+  },
+  "mut-33d81cf907": {
+    "id": "mut-33d81cf907",
+    "sha": "mut-33d81cf907",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: BooleanLiteral in classes/comparator.js:14",
+    "patch": "~/projects/run2-state/.work/mut-33d81cf907/zombie.patch",
+    "file": "classes/comparator.js",
+    "line": 14,
+    "col": 26,
+    "replacement": "!options.loose",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T12:57:51.137Z"
+      }
+    ]
+  },
+  "mut-b73796005d": {
+    "id": "mut-b73796005d",
+    "sha": "mut-b73796005d",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: BooleanLiteral in classes/comparator.js:14",
+    "patch": "~/projects/run2-state/.work/mut-b73796005d/zombie.patch",
+    "file": "classes/comparator.js",
+    "line": 14,
+    "col": 27,
+    "replacement": "options.loose",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T12:57:51.158Z"
+      }
+    ]
+  },
+  "mut-e63aed24eb": {
+    "id": "mut-e63aed24eb",
+    "sha": "mut-e63aed24eb",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: BooleanLiteral in classes/comparator.js:24",
+    "patch": "~/projects/run2-state/.work/mut-e63aed24eb/zombie.patch",
+    "file": "classes/comparator.js",
+    "line": 24,
+    "col": 18,
+    "replacement": "!options.loose",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T12:57:51.271Z"
+      }
+    ]
+  },
+  "mut-7cf82dd9ee": {
+    "id": "mut-7cf82dd9ee",
+    "sha": "mut-7cf82dd9ee",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: BooleanLiteral in classes/comparator.js:24",
+    "patch": "~/projects/run2-state/.work/mut-7cf82dd9ee/zombie.patch",
+    "file": "classes/comparator.js",
+    "line": 24,
+    "col": 19,
+    "replacement": "options.loose",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T12:57:51.295Z"
+      }
+    ]
+  },
+  "mut-41fe7de2b9": {
+    "id": "mut-41fe7de2b9",
+    "sha": "mut-41fe7de2b9",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/comparator.js:124",
+    "patch": "~/projects/run2-state/.work/mut-41fe7de2b9/zombie.patch",
+    "file": "classes/comparator.js",
+    "line": 124,
+    "col": 32,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T12:57:51.321Z"
+      }
+    ]
+  },
+  "mut-61b2a05b1e": {
+    "id": "mut-61b2a05b1e",
+    "sha": "mut-61b2a05b1e",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/comparator.js:124",
+    "patch": "~/projects/run2-state/.work/mut-61b2a05b1e/zombie.patch",
+    "file": "classes/comparator.js",
+    "line": 124,
+    "col": 65,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T12:57:51.348Z"
+      }
+    ]
+  },
+  "mut-8f92f984e3": {
+    "id": "mut-8f92f984e3",
+    "sha": "mut-8f92f984e3",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/comparator.js:129",
+    "patch": "~/projects/run2-state/.work/mut-8f92f984e3/zombie.patch",
+    "file": "classes/comparator.js",
+    "line": 129,
+    "col": 32,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T12:57:51.378Z"
+      }
+    ]
+  },
+  "mut-891e55fa19": {
+    "id": "mut-891e55fa19",
+    "sha": "mut-891e55fa19",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/comparator.js:129",
+    "patch": "~/projects/run2-state/.work/mut-891e55fa19/zombie.patch",
+    "file": "classes/comparator.js",
+    "line": 129,
+    "col": 65,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T12:57:51.406Z"
+      }
+    ]
+  },
+  "mut-66ed6bc35f": {
+    "id": "mut-66ed6bc35f",
+    "sha": "mut-66ed6bc35f",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/comparator.js:22",
+    "patch": "~/projects/run2-state/.work/mut-66ed6bc35f/zombie.patch",
+    "file": "classes/comparator.js",
+    "line": 22,
+    "col": 11,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T12:57:51.557Z"
+      }
+    ]
+  },
+  "mut-d42dc768bf": {
+    "id": "mut-d42dc768bf",
+    "sha": "mut-d42dc768bf",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/comparator.js:33",
+    "patch": "~/projects/run2-state/.work/mut-d42dc768bf/zombie.patch",
+    "file": "classes/comparator.js",
+    "line": 33,
+    "col": 11,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T12:57:51.583Z"
+      }
+    ]
+  },
+  "mut-1c8cc5f826": {
+    "id": "mut-1c8cc5f826",
+    "sha": "mut-1c8cc5f826",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/comparator.js:62",
+    "patch": "~/projects/run2-state/.work/mut-1c8cc5f826/zombie.patch",
+    "file": "classes/comparator.js",
+    "line": 62,
+    "col": 11,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T12:57:51.610Z"
+      }
+    ]
+  },
+  "mut-7066b200b8": {
+    "id": "mut-7066b200b8",
+    "sha": "mut-7066b200b8",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/comparator.js:68",
+    "patch": "~/projects/run2-state/.work/mut-7066b200b8/zombie.patch",
+    "file": "classes/comparator.js",
+    "line": 68,
+    "col": 9,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T12:57:51.636Z"
+      }
+    ]
+  },
+  "mut-47a8514c39": {
+    "id": "mut-47a8514c39",
+    "sha": "mut-47a8514c39",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: LogicalOperator in classes/comparator.js:99",
+    "patch": "~/projects/run2-state/.work/mut-47a8514c39/zombie.patch",
+    "file": "classes/comparator.js",
+    "line": 99,
+    "col": 9,
+    "replacement": "options.includePrerelease || this.value === '<0.0.0-0' || comp.value === '<0.0.0-0'",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T12:57:51.662Z"
+      }
+    ]
+  },
+  "mut-d43671a8ee": {
+    "id": "mut-d43671a8ee",
+    "sha": "mut-d43671a8ee",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/comparator.js:100",
+    "patch": "~/projects/run2-state/.work/mut-d43671a8ee/zombie.patch",
+    "file": "classes/comparator.js",
+    "line": 100,
+    "col": 8,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T12:57:51.687Z"
+      }
+    ]
+  },
+  "mut-bb335ba81b": {
+    "id": "mut-bb335ba81b",
+    "sha": "mut-bb335ba81b",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/range.js:53",
+    "patch": "~/projects/run2-state/.work/mut-bb335ba81b/zombie.patch",
+    "file": "classes/range.js",
+    "line": 53,
+    "col": 9,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:18:54.478Z"
+      }
+    ]
+  },
+  "mut-af8f9dc0a4": {
+    "id": "mut-af8f9dc0a4",
+    "sha": "mut-af8f9dc0a4",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: EqualityOperator in classes/range.js:53",
+    "patch": "~/projects/run2-state/.work/mut-af8f9dc0a4/zombie.patch",
+    "file": "classes/range.js",
+    "line": 53,
+    "col": 9,
+    "replacement": "this.set.length >= 1",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:18:54.492Z"
+      }
+    ]
+  },
+  "mut-d121b18522": {
+    "id": "mut-d121b18522",
+    "sha": "mut-d121b18522",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/range.js:59",
+    "patch": "~/projects/run2-state/.work/mut-d121b18522/zombie.patch",
+    "file": "classes/range.js",
+    "line": 59,
+    "col": 18,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:18:54.505Z"
+      }
+    ]
+  },
+  "mut-3d79b1b33a": {
+    "id": "mut-3d79b1b33a",
+    "sha": "mut-3d79b1b33a",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: EqualityOperator in classes/range.js:59",
+    "patch": "~/projects/run2-state/.work/mut-3d79b1b33a/zombie.patch",
+    "file": "classes/range.js",
+    "line": 59,
+    "col": 18,
+    "replacement": "this.set.length >= 1",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:18:54.518Z"
+      }
+    ]
+  },
+  "mut-586dc4dbc2": {
+    "id": "mut-586dc4dbc2",
+    "sha": "mut-586dc4dbc2",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/range.js:62",
+    "patch": "~/projects/run2-state/.work/mut-586dc4dbc2/zombie.patch",
+    "file": "classes/range.js",
+    "line": 62,
+    "col": 15,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:18:54.667Z"
+      }
+    ]
+  },
+  "mut-94b24ae1de": {
+    "id": "mut-94b24ae1de",
+    "sha": "mut-94b24ae1de",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/range.js:74",
+    "patch": "~/projects/run2-state/.work/mut-94b24ae1de/zombie.patch",
+    "file": "classes/range.js",
+    "line": 74,
+    "col": 9,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:18:54.681Z"
+      }
+    ]
+  },
+  "mut-dfaad3eef0": {
+    "id": "mut-dfaad3eef0",
+    "sha": "mut-dfaad3eef0",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: MethodExpression in classes/range.js:85",
+    "patch": "~/projects/run2-state/.work/mut-dfaad3eef0/zombie.patch",
+    "file": "classes/range.js",
+    "line": 85,
+    "col": 29,
+    "replacement": "comps[k].toString()",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:18:54.694Z"
+      }
+    ]
+  },
+  "mut-d79aaaaa9b": {
+    "id": "mut-d79aaaaa9b",
+    "sha": "mut-d79aaaaa9b",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:109",
+    "patch": "~/projects/run2-state/.work/mut-d79aaaaa9b/zombie.patch",
+    "file": "classes/range.js",
+    "line": 109,
+    "col": 32,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:18:54.707Z"
+      }
+    ]
+  },
+  "mut-d72b5d6eae": {
+    "id": "mut-d72b5d6eae",
+    "sha": "mut-d72b5d6eae",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:119",
+    "patch": "~/projects/run2-state/.work/mut-d72b5d6eae/zombie.patch",
+    "file": "classes/range.js",
+    "line": 119,
+    "col": 11,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:18:54.726Z"
+      }
+    ]
+  },
+  "mut-ab6db65145": {
+    "id": "mut-ab6db65145",
+    "sha": "mut-ab6db65145",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:123",
+    "patch": "~/projects/run2-state/.work/mut-ab6db65145/zombie.patch",
+    "file": "classes/range.js",
+    "line": 123,
+    "col": 11,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:18:54.742Z"
+      }
+    ]
+  },
+  "mut-fb07044d66": {
+    "id": "mut-fb07044d66",
+    "sha": "mut-fb07044d66",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:127",
+    "patch": "~/projects/run2-state/.work/mut-fb07044d66/zombie.patch",
+    "file": "classes/range.js",
+    "line": 127,
+    "col": 11,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:18:54.755Z"
+      }
+    ]
+  },
+  "mut-5d990d3942": {
+    "id": "mut-5d990d3942",
+    "sha": "mut-5d990d3942",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:131",
+    "patch": "~/projects/run2-state/.work/mut-5d990d3942/zombie.patch",
+    "file": "classes/range.js",
+    "line": 131,
+    "col": 11,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:18:54.767Z"
+      }
+    ]
+  },
+  "mut-66fae9921f": {
+    "id": "mut-66fae9921f",
+    "sha": "mut-66fae9921f",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: Regex in classes/range.js:140",
+    "patch": "~/projects/run2-state/.work/mut-66fae9921f/zombie.patch",
+    "file": "classes/range.js",
+    "line": 140,
+    "col": 14,
+    "replacement": "/\\s/",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:18:54.779Z"
+      }
+    ]
+  },
+  "mut-cabdf5c5d6": {
+    "id": "mut-cabdf5c5d6",
+    "sha": "mut-cabdf5c5d6",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:147",
+    "patch": "~/projects/run2-state/.work/mut-cabdf5c5d6/zombie.patch",
+    "file": "classes/range.js",
+    "line": 147,
+    "col": 15,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:18:54.792Z"
+      }
+    ]
+  },
+  "mut-2bc21f2e66": {
+    "id": "mut-2bc21f2e66",
+    "sha": "mut-2bc21f2e66",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:151",
+    "patch": "~/projects/run2-state/.work/mut-2bc21f2e66/zombie.patch",
+    "file": "classes/range.js",
+    "line": 151,
+    "col": 11,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:18:54.804Z"
+      }
+    ]
+  },
+  "mut-af296814f6": {
+    "id": "mut-af296814f6",
+    "sha": "mut-af296814f6",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/range.js:282",
+    "patch": "~/projects/run2-state/.work/mut-af296814f6/zombie.patch",
+    "file": "classes/range.js",
+    "line": 282,
+    "col": 4,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.120Z"
+      }
+    ]
+  },
+  "mut-88d465ba32": {
+    "id": "mut-88d465ba32",
+    "sha": "mut-88d465ba32",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: LogicalOperator in classes/range.js:282",
+    "patch": "~/projects/run2-state/.work/mut-88d465ba32/zombie.patch",
+    "file": "classes/range.js",
+    "line": 282,
+    "col": 4,
+    "replacement": "isX(m) || p",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.133Z"
+      }
+    ]
+  },
+  "mut-8f0280b2db": {
+    "id": "mut-8f0280b2db",
+    "sha": "mut-8f0280b2db",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/range.js:201",
+    "patch": "~/projects/run2-state/.work/mut-8f0280b2db/zombie.patch",
+    "file": "classes/range.js",
+    "line": 201,
+    "col": 9,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.345Z"
+      }
+    ]
+  },
+  "mut-61f97027e3": {
+    "id": "mut-61f97027e3",
+    "sha": "mut-61f97027e3",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: MethodExpression in classes/range.js:251",
+    "patch": "~/projects/run2-state/.work/mut-61f97027e3/zombie.patch",
+    "file": "classes/range.js",
+    "line": 251,
+    "col": 14,
+    "replacement": "remainingComparators.some(otherComparator => {\n  return testComparator.intersects(otherComparator, options);\n})",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.355Z"
+      }
+    ]
+  },
+  "mut-7abc1d2997": {
+    "id": "mut-7abc1d2997",
+    "sha": "mut-7abc1d2997",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:265",
+    "patch": "~/projects/run2-state/.work/mut-7abc1d2997/zombie.patch",
+    "file": "classes/range.js",
+    "line": 265,
+    "col": 36,
+    "replacement": "\"Stryker was here!\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.382Z"
+      }
+    ]
+  },
+  "mut-b5a2cfb1e6": {
+    "id": "mut-b5a2cfb1e6",
+    "sha": "mut-b5a2cfb1e6",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:266",
+    "patch": "~/projects/run2-state/.work/mut-b5a2cfb1e6/zombie.patch",
+    "file": "classes/range.js",
+    "line": 266,
+    "col": 9,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.393Z"
+      }
+    ]
+  },
+  "mut-cad7bfc3d8": {
+    "id": "mut-cad7bfc3d8",
+    "sha": "mut-cad7bfc3d8",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:268",
+    "patch": "~/projects/run2-state/.work/mut-cad7bfc3d8/zombie.patch",
+    "file": "classes/range.js",
+    "line": 268,
+    "col": 9,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.403Z"
+      }
+    ]
+  },
+  "mut-492610850c": {
+    "id": "mut-492610850c",
+    "sha": "mut-492610850c",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:270",
+    "patch": "~/projects/run2-state/.work/mut-492610850c/zombie.patch",
+    "file": "classes/range.js",
+    "line": 270,
+    "col": 9,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.414Z"
+      }
+    ]
+  },
+  "mut-2ffcbc9bd3": {
+    "id": "mut-2ffcbc9bd3",
+    "sha": "mut-2ffcbc9bd3",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:272",
+    "patch": "~/projects/run2-state/.work/mut-2ffcbc9bd3/zombie.patch",
+    "file": "classes/range.js",
+    "line": 272,
+    "col": 9,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.424Z"
+      }
+    ]
+  },
+  "mut-04d9a6ef2d": {
+    "id": "mut-04d9a6ef2d",
+    "sha": "mut-04d9a6ef2d",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:274",
+    "patch": "~/projects/run2-state/.work/mut-04d9a6ef2d/zombie.patch",
+    "file": "classes/range.js",
+    "line": 274,
+    "col": 9,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.434Z"
+      }
+    ]
+  },
+  "mut-8764425d0c": {
+    "id": "mut-8764425d0c",
+    "sha": "mut-8764425d0c",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: MethodExpression in classes/range.js:293",
+    "patch": "~/projects/run2-state/.work/mut-8764425d0c/zombie.patch",
+    "file": "classes/range.js",
+    "line": 293,
+    "col": 10,
+    "replacement": "comp",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.445Z"
+      }
+    ]
+  },
+  "mut-326b0ef241": {
+    "id": "mut-326b0ef241",
+    "sha": "mut-326b0ef241",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: Regex in classes/range.js:295",
+    "patch": "~/projects/run2-state/.work/mut-326b0ef241/zombie.patch",
+    "file": "classes/range.js",
+    "line": 295,
+    "col": 12,
+    "replacement": "/\\s/",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.456Z"
+      }
+    ]
+  },
+  "mut-ebcba8e984": {
+    "id": "mut-ebcba8e984",
+    "sha": "mut-ebcba8e984",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:307",
+    "patch": "~/projects/run2-state/.work/mut-ebcba8e984/zombie.patch",
+    "file": "classes/range.js",
+    "line": 307,
+    "col": 11,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.466Z"
+      }
+    ]
+  },
+  "mut-9dbe850172": {
+    "id": "mut-9dbe850172",
+    "sha": "mut-9dbe850172",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:318",
+    "patch": "~/projects/run2-state/.work/mut-9dbe850172/zombie.patch",
+    "file": "classes/range.js",
+    "line": 318,
+    "col": 13,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.476Z"
+      }
+    ]
+  },
+  "mut-53536430e2": {
+    "id": "mut-53536430e2",
+    "sha": "mut-53536430e2",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:327",
+    "patch": "~/projects/run2-state/.work/mut-53536430e2/zombie.patch",
+    "file": "classes/range.js",
+    "line": 327,
+    "col": 11,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.486Z"
+      }
+    ]
+  },
+  "mut-a5d2ac4377": {
+    "id": "mut-a5d2ac4377",
+    "sha": "mut-a5d2ac4377",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: MethodExpression in classes/range.js:341",
+    "patch": "~/projects/run2-state/.work/mut-a5d2ac4377/zombie.patch",
+    "file": "classes/range.js",
+    "line": 341,
+    "col": 10,
+    "replacement": "comp",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.497Z"
+      }
+    ]
+  },
+  "mut-7bba39a41b": {
+    "id": "mut-7bba39a41b",
+    "sha": "mut-7bba39a41b",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: Regex in classes/range.js:343",
+    "patch": "~/projects/run2-state/.work/mut-7bba39a41b/zombie.patch",
+    "file": "classes/range.js",
+    "line": 343,
+    "col": 12,
+    "replacement": "/\\s/",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.508Z"
+      }
+    ]
+  },
+  "mut-2e7086035f": {
+    "id": "mut-2e7086035f",
+    "sha": "mut-2e7086035f",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:345",
+    "patch": "~/projects/run2-state/.work/mut-2e7086035f/zombie.patch",
+    "file": "classes/range.js",
+    "line": 345,
+    "col": 11,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.519Z"
+      }
+    ]
+  },
+  "mut-67a77ed463": {
+    "id": "mut-67a77ed463",
+    "sha": "mut-67a77ed463",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:349",
+    "patch": "~/projects/run2-state/.work/mut-67a77ed463/zombie.patch",
+    "file": "classes/range.js",
+    "line": 349,
+    "col": 9,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.529Z"
+      }
+    ]
+  },
+  "mut-1a73994d58": {
+    "id": "mut-1a73994d58",
+    "sha": "mut-1a73994d58",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:353",
+    "patch": "~/projects/run2-state/.work/mut-1a73994d58/zombie.patch",
+    "file": "classes/range.js",
+    "line": 353,
+    "col": 11,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.540Z"
+      }
+    ]
+  },
+  "mut-f43ad70ddc": {
+    "id": "mut-f43ad70ddc",
+    "sha": "mut-f43ad70ddc",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:367",
+    "patch": "~/projects/run2-state/.work/mut-f43ad70ddc/zombie.patch",
+    "file": "classes/range.js",
+    "line": 367,
+    "col": 13,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.551Z"
+      }
+    ]
+  },
+  "mut-7c62958659": {
+    "id": "mut-7c62958659",
+    "sha": "mut-7c62958659",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:381",
+    "patch": "~/projects/run2-state/.work/mut-7c62958659/zombie.patch",
+    "file": "classes/range.js",
+    "line": 381,
+    "col": 13,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.562Z"
+      }
+    ]
+  },
+  "mut-539016046b": {
+    "id": "mut-539016046b",
+    "sha": "mut-539016046b",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:396",
+    "patch": "~/projects/run2-state/.work/mut-539016046b/zombie.patch",
+    "file": "classes/range.js",
+    "line": 396,
+    "col": 11,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:30:00.573Z"
+      }
+    ]
+  },
+  "mut-49a94eeafa": {
+    "id": "mut-49a94eeafa",
+    "sha": "mut-49a94eeafa",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:402",
+    "patch": "~/projects/run2-state/.work/mut-49a94eeafa/zombie.patch",
+    "file": "classes/range.js",
+    "line": 402,
+    "col": 9,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:42:07.470Z"
+      }
+    ]
+  },
+  "mut-c78fb90a1f": {
+    "id": "mut-c78fb90a1f",
+    "sha": "mut-c78fb90a1f",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: Regex in classes/range.js:404",
+    "patch": "~/projects/run2-state/.work/mut-c78fb90a1f/zombie.patch",
+    "file": "classes/range.js",
+    "line": 404,
+    "col": 12,
+    "replacement": "/\\s/",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:42:07.482Z"
+      }
+    ]
+  },
+  "mut-5d959827fb": {
+    "id": "mut-5d959827fb",
+    "sha": "mut-5d959827fb",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: MethodExpression in classes/range.js:410",
+    "patch": "~/projects/run2-state/.work/mut-5d959827fb/zombie.patch",
+    "file": "classes/range.js",
+    "line": 410,
+    "col": 10,
+    "replacement": "comp",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:42:07.492Z"
+      }
+    ]
+  },
+  "mut-a13389e5f1": {
+    "id": "mut-a13389e5f1",
+    "sha": "mut-a13389e5f1",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:413",
+    "patch": "~/projects/run2-state/.work/mut-a13389e5f1/zombie.patch",
+    "file": "classes/range.js",
+    "line": 413,
+    "col": 11,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:42:07.503Z"
+      }
+    ]
+  },
+  "mut-70fa5eb8fb": {
+    "id": "mut-70fa5eb8fb",
+    "sha": "mut-70fa5eb8fb",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:437",
+    "patch": "~/projects/run2-state/.work/mut-70fa5eb8fb/zombie.patch",
+    "file": "classes/range.js",
+    "line": 437,
+    "col": 15,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:42:07.514Z"
+      }
+    ]
+  },
+  "mut-ef83afa1a8": {
+    "id": "mut-ef83afa1a8",
+    "sha": "mut-ef83afa1a8",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:482",
+    "patch": "~/projects/run2-state/.work/mut-ef83afa1a8/zombie.patch",
+    "file": "classes/range.js",
+    "line": 482,
+    "col": 11,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:42:07.526Z"
+      }
+    ]
+  },
+  "mut-4b227357d6": {
+    "id": "mut-4b227357d6",
+    "sha": "mut-4b227357d6",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:491",
+    "patch": "~/projects/run2-state/.work/mut-4b227357d6/zombie.patch",
+    "file": "classes/range.js",
+    "line": 491,
+    "col": 9,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:42:07.537Z"
+      }
+    ]
+  },
+  "mut-93c6710484": {
+    "id": "mut-93c6710484",
+    "sha": "mut-93c6710484",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: MethodExpression in classes/range.js:493",
+    "patch": "~/projects/run2-state/.work/mut-93c6710484/zombie.patch",
+    "file": "classes/range.js",
+    "line": 493,
+    "col": 10,
+    "replacement": "comp",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:42:07.547Z"
+      }
+    ]
+  },
+  "mut-4926253d90": {
+    "id": "mut-4926253d90",
+    "sha": "mut-4926253d90",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/range.js:499",
+    "patch": "~/projects/run2-state/.work/mut-4926253d90/zombie.patch",
+    "file": "classes/range.js",
+    "line": 499,
+    "col": 9,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:42:07.559Z"
+      }
+    ]
+  },
+  "mut-e9e23fd9be": {
+    "id": "mut-e9e23fd9be",
+    "sha": "mut-e9e23fd9be",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: MethodExpression in classes/range.js:500",
+    "patch": "~/projects/run2-state/.work/mut-e9e23fd9be/zombie.patch",
+    "file": "classes/range.js",
+    "line": 500,
+    "col": 10,
+    "replacement": "comp",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:42:07.570Z"
+      }
+    ]
+  },
+  "mut-fe88a22eba": {
+    "id": "mut-fe88a22eba",
+    "sha": "mut-fe88a22eba",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: BlockStatement in classes/range.js:514",
+    "patch": "~/projects/run2-state/.work/mut-fe88a22eba/zombie.patch",
+    "file": "classes/range.js",
+    "line": 514,
+    "col": 16,
+    "replacement": "{}",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:42:07.582Z"
+      }
+    ]
+  },
+  "mut-11a399430f": {
+    "id": "mut-11a399430f",
+    "sha": "mut-11a399430f",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: BlockStatement in classes/range.js:526",
+    "patch": "~/projects/run2-state/.work/mut-11a399430f/zombie.patch",
+    "file": "classes/range.js",
+    "line": 526,
+    "col": 16,
+    "replacement": "{}",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:42:07.593Z"
+      }
+    ]
+  },
+  "mut-00c4905d1d": {
+    "id": "mut-00c4905d1d",
+    "sha": "mut-00c4905d1d",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: MethodExpression in classes/range.js:540",
+    "patch": "~/projects/run2-state/.work/mut-00c4905d1d/zombie.patch",
+    "file": "classes/range.js",
+    "line": 540,
+    "col": 10,
+    "replacement": "`${from} ${to}`",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:42:07.603Z"
+      }
+    ]
+  },
+  "mut-ca5e788b03": {
+    "id": "mut-ca5e788b03",
+    "sha": "mut-ca5e788b03",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: CallExpression in classes/range.js:557",
+    "patch": "~/projects/run2-state/.work/mut-ca5e788b03/zombie.patch",
+    "file": "classes/range.js",
+    "line": 557,
+    "col": 7,
+    "replacement": ";",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:42:07.614Z"
+      }
+    ]
+  },
+  "mut-8070dcacca": {
+    "id": "mut-8070dcacca",
+    "sha": "mut-8070dcacca",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/range.js:566",
+    "patch": "~/projects/run2-state/.work/mut-8070dcacca/zombie.patch",
+    "file": "classes/range.js",
+    "line": 566,
+    "col": 13,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:42:07.625Z"
+      }
+    ]
+  },
+  "mut-56689e1693": {
+    "id": "mut-56689e1693",
+    "sha": "mut-56689e1693",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: LogicalOperator in ranges/subset.js:165",
+    "patch": "~/projects/run2-state/.work/mut-56689e1693/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 165,
+    "col": 13,
+    "replacement": "c.semver.prerelease && c.semver.prerelease.length && c.semver.major === needDomGTPre.major && c.semver.minor === needDomGTPre.minor || c.semver.patch === needDomGTPre.patch",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:09.770Z"
+      }
+    ]
+  },
+  "mut-bf32ac801d": {
+    "id": "mut-bf32ac801d",
+    "sha": "mut-bf32ac801d",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:165",
+    "patch": "~/projects/run2-state/.work/mut-bf32ac801d/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 165,
+    "col": 13,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:09.785Z"
+      }
+    ]
+  },
+  "mut-ed1ccc3293": {
+    "id": "mut-ed1ccc3293",
+    "sha": "mut-ed1ccc3293",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: LogicalOperator in ranges/subset.js:165",
+    "patch": "~/projects/run2-state/.work/mut-ed1ccc3293/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 165,
+    "col": 13,
+    "replacement": "c.semver.prerelease && c.semver.prerelease.length && c.semver.major === needDomGTPre.major || c.semver.minor === needDomGTPre.minor",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:09.798Z"
+      }
+    ]
+  },
+  "mut-6acf021706": {
+    "id": "mut-6acf021706",
+    "sha": "mut-6acf021706",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: LogicalOperator in ranges/subset.js:165",
+    "patch": "~/projects/run2-state/.work/mut-6acf021706/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 165,
+    "col": 13,
+    "replacement": "c.semver.prerelease && c.semver.prerelease.length || c.semver.major === needDomGTPre.major",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:09.823Z"
+      }
+    ]
+  },
+  "mut-71cfec68fb": {
+    "id": "mut-71cfec68fb",
+    "sha": "mut-71cfec68fb",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: LogicalOperator in ranges/subset.js:165",
+    "patch": "~/projects/run2-state/.work/mut-71cfec68fb/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 165,
+    "col": 13,
+    "replacement": "c.semver.prerelease || c.semver.prerelease.length",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:09.848Z"
+      }
+    ]
+  },
+  "mut-3a9bafced7": {
+    "id": "mut-3a9bafced7",
+    "sha": "mut-3a9bafced7",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: LogicalOperator in ranges/subset.js:183",
+    "patch": "~/projects/run2-state/.work/mut-3a9bafced7/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 183,
+    "col": 13,
+    "replacement": "c.semver.prerelease && c.semver.prerelease.length && c.semver.major === needDomLTPre.major && c.semver.minor === needDomLTPre.minor || c.semver.patch === needDomLTPre.patch",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:09.865Z"
+      }
+    ]
+  },
+  "mut-509339fed1": {
+    "id": "mut-509339fed1",
+    "sha": "mut-509339fed1",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:183",
+    "patch": "~/projects/run2-state/.work/mut-509339fed1/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 183,
+    "col": 13,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:09.879Z"
+      }
+    ]
+  },
+  "mut-0601b3bc0c": {
+    "id": "mut-0601b3bc0c",
+    "sha": "mut-0601b3bc0c",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: LogicalOperator in ranges/subset.js:183",
+    "patch": "~/projects/run2-state/.work/mut-0601b3bc0c/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 183,
+    "col": 13,
+    "replacement": "c.semver.prerelease && c.semver.prerelease.length && c.semver.major === needDomLTPre.major || c.semver.minor === needDomLTPre.minor",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:09.892Z"
+      }
+    ]
+  },
+  "mut-ac86d44329": {
+    "id": "mut-ac86d44329",
+    "sha": "mut-ac86d44329",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: LogicalOperator in ranges/subset.js:183",
+    "patch": "~/projects/run2-state/.work/mut-ac86d44329/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 183,
+    "col": 13,
+    "replacement": "c.semver.prerelease && c.semver.prerelease.length || c.semver.major === needDomLTPre.major",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:09.918Z"
+      }
+    ]
+  },
+  "mut-b5452547ee": {
+    "id": "mut-b5452547ee",
+    "sha": "mut-b5452547ee",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: LogicalOperator in ranges/subset.js:183",
+    "patch": "~/projects/run2-state/.work/mut-b5452547ee/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 183,
+    "col": 13,
+    "replacement": "c.semver.prerelease || c.semver.prerelease.length",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:09.942Z"
+      }
+    ]
+  },
+  "mut-1606eb63ed": {
+    "id": "mut-1606eb63ed",
+    "sha": "mut-1606eb63ed",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:172",
+    "patch": "~/projects/run2-state/.work/mut-1606eb63ed/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 172,
+    "col": 11,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.019Z"
+      }
+    ]
+  },
+  "mut-d378ac972b": {
+    "id": "mut-d378ac972b",
+    "sha": "mut-d378ac972b",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: LogicalOperator in ranges/subset.js:172",
+    "patch": "~/projects/run2-state/.work/mut-d378ac972b/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 172,
+    "col": 11,
+    "replacement": "c.operator === '>' && c.operator === '>='",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.031Z"
+      }
+    ]
+  },
+  "mut-09aa9fcd3a": {
+    "id": "mut-09aa9fcd3a",
+    "sha": "mut-09aa9fcd3a",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in ranges/subset.js:172",
+    "patch": "~/projects/run2-state/.work/mut-09aa9fcd3a/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 172,
+    "col": 26,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.051Z"
+      }
+    ]
+  },
+  "mut-aa6bc8712f": {
+    "id": "mut-aa6bc8712f",
+    "sha": "mut-aa6bc8712f",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:172",
+    "patch": "~/projects/run2-state/.work/mut-aa6bc8712f/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 172,
+    "col": 33,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.063Z"
+      }
+    ]
+  },
+  "mut-45c979c4a8": {
+    "id": "mut-45c979c4a8",
+    "sha": "mut-45c979c4a8",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in ranges/subset.js:172",
+    "patch": "~/projects/run2-state/.work/mut-45c979c4a8/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 172,
+    "col": 48,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.075Z"
+      }
+    ]
+  },
+  "mut-b56a4f6200": {
+    "id": "mut-b56a4f6200",
+    "sha": "mut-b56a4f6200",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:190",
+    "patch": "~/projects/run2-state/.work/mut-b56a4f6200/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 190,
+    "col": 11,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.087Z"
+      }
+    ]
+  },
+  "mut-c7ac42b5a2": {
+    "id": "mut-c7ac42b5a2",
+    "sha": "mut-c7ac42b5a2",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: LogicalOperator in ranges/subset.js:190",
+    "patch": "~/projects/run2-state/.work/mut-c7ac42b5a2/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 190,
+    "col": 11,
+    "replacement": "c.operator === '<' && c.operator === '<='",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.100Z"
+      }
+    ]
+  },
+  "mut-252a850826": {
+    "id": "mut-252a850826",
+    "sha": "mut-252a850826",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in ranges/subset.js:190",
+    "patch": "~/projects/run2-state/.work/mut-252a850826/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 190,
+    "col": 26,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.118Z"
+      }
+    ]
+  },
+  "mut-599a43fcbc": {
+    "id": "mut-599a43fcbc",
+    "sha": "mut-599a43fcbc",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:190",
+    "patch": "~/projects/run2-state/.work/mut-599a43fcbc/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 190,
+    "col": 33,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.130Z"
+      }
+    ]
+  },
+  "mut-12a3dda8aa": {
+    "id": "mut-12a3dda8aa",
+    "sha": "mut-12a3dda8aa",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in ranges/subset.js:190",
+    "patch": "~/projects/run2-state/.work/mut-12a3dda8aa/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 190,
+    "col": 48,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.141Z"
+      }
+    ]
+  },
+  "mut-fbc5553911": {
+    "id": "mut-fbc5553911",
+    "sha": "mut-fbc5553911",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:177",
+    "patch": "~/projects/run2-state/.work/mut-fbc5553911/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 177,
+    "col": 18,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.227Z"
+      }
+    ]
+  },
+  "mut-aa62d75054": {
+    "id": "mut-aa62d75054",
+    "sha": "mut-aa62d75054",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:177",
+    "patch": "~/projects/run2-state/.work/mut-aa62d75054/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 177,
+    "col": 18,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.239Z"
+      }
+    ]
+  },
+  "mut-8f9ef41b25": {
+    "id": "mut-8f9ef41b25",
+    "sha": "mut-8f9ef41b25",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: EqualityOperator in ranges/subset.js:177",
+    "patch": "~/projects/run2-state/.work/mut-8f9ef41b25/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 177,
+    "col": 18,
+    "replacement": "gt.operator !== '>='",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.251Z"
+      }
+    ]
+  },
+  "mut-6c50dab023": {
+    "id": "mut-6c50dab023",
+    "sha": "mut-6c50dab023",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in ranges/subset.js:177",
+    "patch": "~/projects/run2-state/.work/mut-6c50dab023/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 177,
+    "col": 34,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.265Z"
+      }
+    ]
+  },
+  "mut-1ee3b4ebf7": {
+    "id": "mut-1ee3b4ebf7",
+    "sha": "mut-1ee3b4ebf7",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: BlockStatement in ranges/subset.js:177",
+    "patch": "~/projects/run2-state/.work/mut-1ee3b4ebf7/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 177,
+    "col": 62,
+    "replacement": "{}",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.277Z"
+      }
+    ]
+  },
+  "mut-877b0c837e": {
+    "id": "mut-877b0c837e",
+    "sha": "mut-877b0c837e",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:195",
+    "patch": "~/projects/run2-state/.work/mut-877b0c837e/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 195,
+    "col": 18,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.288Z"
+      }
+    ]
+  },
+  "mut-193379bbe9": {
+    "id": "mut-193379bbe9",
+    "sha": "mut-193379bbe9",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:195",
+    "patch": "~/projects/run2-state/.work/mut-193379bbe9/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 195,
+    "col": 18,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.300Z"
+      }
+    ]
+  },
+  "mut-97d816d110": {
+    "id": "mut-97d816d110",
+    "sha": "mut-97d816d110",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: EqualityOperator in ranges/subset.js:195",
+    "patch": "~/projects/run2-state/.work/mut-97d816d110/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 195,
+    "col": 18,
+    "replacement": "lt.operator !== '<='",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.314Z"
+      }
+    ]
+  },
+  "mut-782c4180c4": {
+    "id": "mut-782c4180c4",
+    "sha": "mut-782c4180c4",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in ranges/subset.js:195",
+    "patch": "~/projects/run2-state/.work/mut-782c4180c4/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 195,
+    "col": 34,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.328Z"
+      }
+    ]
+  },
+  "mut-0bb380db0f": {
+    "id": "mut-0bb380db0f",
+    "sha": "mut-0bb380db0f",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: BlockStatement in ranges/subset.js:195",
+    "patch": "~/projects/run2-state/.work/mut-0bb380db0f/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 195,
+    "col": 62,
+    "replacement": "{}",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.340Z"
+      }
+    ]
+  },
+  "mut-94ee7440eb": {
+    "id": "mut-94ee7440eb",
+    "sha": "mut-94ee7440eb",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:82",
+    "patch": "~/projects/run2-state/.work/mut-94ee7440eb/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 82,
+    "col": 9,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.383Z"
+      }
+    ]
+  },
+  "mut-6af1451b52": {
+    "id": "mut-6af1451b52",
+    "sha": "mut-6af1451b52",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:82",
+    "patch": "~/projects/run2-state/.work/mut-6af1451b52/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 82,
+    "col": 9,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.395Z"
+      }
+    ]
+  },
+  "mut-8e8e7c723e": {
+    "id": "mut-8e8e7c723e",
+    "sha": "mut-8e8e7c723e",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: EqualityOperator in ranges/subset.js:82",
+    "patch": "~/projects/run2-state/.work/mut-8e8e7c723e/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 82,
+    "col": 9,
+    "replacement": "dom.length !== 1",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.407Z"
+      }
+    ]
+  },
+  "mut-d4cb64b95d": {
+    "id": "mut-d4cb64b95d",
+    "sha": "mut-d4cb64b95d",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:46",
+    "patch": "~/projects/run2-state/.work/mut-d4cb64b95d/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 46,
+    "col": 7,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.527Z"
+      }
+    ]
+  },
+  "mut-06b8894a6f": {
+    "id": "mut-06b8894a6f",
+    "sha": "mut-06b8894a6f",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: BlockStatement in ranges/subset.js:46",
+    "patch": "~/projects/run2-state/.work/mut-06b8894a6f/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 46,
+    "col": 20,
+    "replacement": "{}",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.541Z"
+      }
+    ]
+  },
+  "mut-46d8bdde33": {
+    "id": "mut-46d8bdde33",
+    "sha": "mut-46d8bdde33",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:77",
+    "patch": "~/projects/run2-state/.work/mut-46d8bdde33/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 77,
+    "col": 7,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.554Z"
+      }
+    ]
+  },
+  "mut-87600cbf64": {
+    "id": "mut-87600cbf64",
+    "sha": "mut-87600cbf64",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: BlockStatement in ranges/subset.js:77",
+    "patch": "~/projects/run2-state/.work/mut-87600cbf64/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 77,
+    "col": 20,
+    "replacement": "{}",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.566Z"
+      }
+    ]
+  },
+  "mut-5208830ccb": {
+    "id": "mut-5208830ccb",
+    "sha": "mut-5208830ccb",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:118",
+    "patch": "~/projects/run2-state/.work/mut-5208830ccb/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 118,
+    "col": 9,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.578Z"
+      }
+    ]
+  },
+  "mut-1bc9ffe537": {
+    "id": "mut-1bc9ffe537",
+    "sha": "mut-1bc9ffe537",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: BlockStatement in ranges/subset.js:118",
+    "patch": "~/projects/run2-state/.work/mut-1bc9ffe537/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 118,
+    "col": 23,
+    "replacement": "{}",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.590Z"
+      }
+    ]
+  },
+  "mut-b91bfbc622": {
+    "id": "mut-b91bfbc622",
+    "sha": "mut-b91bfbc622",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:156",
+    "patch": "~/projects/run2-state/.work/mut-b91bfbc622/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 156,
+    "col": 7,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T13:59:10.602Z"
+      }
+    ]
+  },
+  "mut-3da8323489": {
+    "id": "mut-3da8323489",
+    "sha": "mut-3da8323489",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/semver.js:12",
+    "patch": "~/projects/run2-state/.work/mut-3da8323489/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 12,
+    "col": 7,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.441Z"
+      }
+    ]
+  },
+  "mut-941de94c55": {
+    "id": "mut-941de94c55",
+    "sha": "mut-941de94c55",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: EqualityOperator in classes/semver.js:12",
+    "patch": "~/projects/run2-state/.work/mut-941de94c55/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 12,
+    "col": 7,
+    "replacement": "identifiers.length >= prerelease.length",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.457Z"
+      }
+    ]
+  },
+  "mut-afb401ee06": {
+    "id": "mut-afb401ee06",
+    "sha": "mut-afb401ee06",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: BlockStatement in classes/semver.js:12",
+    "patch": "~/projects/run2-state/.work/mut-afb401ee06/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 12,
+    "col": 47,
+    "replacement": "{}",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.472Z"
+      }
+    ]
+  },
+  "mut-950b80e762": {
+    "id": "mut-950b80e762",
+    "sha": "mut-950b80e762",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/semver.js:83",
+    "patch": "~/projects/run2-state/.work/mut-950b80e762/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 83,
+    "col": 13,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.488Z"
+      }
+    ]
+  },
+  "mut-f4892a96ea": {
+    "id": "mut-f4892a96ea",
+    "sha": "mut-f4892a96ea",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: Regex in classes/semver.js:83",
+    "patch": "~/projects/run2-state/.work/mut-f4892a96ea/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 83,
+    "col": 13,
+    "replacement": "/[0-9]+$/",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.503Z"
+      }
+    ]
+  },
+  "mut-5f94711403": {
+    "id": "mut-5f94711403",
+    "sha": "mut-5f94711403",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: Regex in classes/semver.js:83",
+    "patch": "~/projects/run2-state/.work/mut-5f94711403/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 83,
+    "col": 13,
+    "replacement": "/^[0-9]+/",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.518Z"
+      }
+    ]
+  },
+  "mut-ed01f2dbae": {
+    "id": "mut-ed01f2dbae",
+    "sha": "mut-ed01f2dbae",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: LogicalOperator in classes/semver.js:30",
+    "patch": "~/projects/run2-state/.work/mut-ed01f2dbae/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 30,
+    "col": 11,
+    "replacement": "version.loose === !!options.loose || version.includePrerelease === !!options.includePrerelease",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.580Z"
+      }
+    ]
+  },
+  "mut-249cd49a5e": {
+    "id": "mut-249cd49a5e",
+    "sha": "mut-249cd49a5e",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/semver.js:30",
+    "patch": "~/projects/run2-state/.work/mut-249cd49a5e/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 30,
+    "col": 11,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.594Z"
+      }
+    ]
+  },
+  "mut-b6cde31ac3": {
+    "id": "mut-b6cde31ac3",
+    "sha": "mut-b6cde31ac3",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/semver.js:85",
+    "patch": "~/projects/run2-state/.work/mut-b6cde31ac3/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 85,
+    "col": 15,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.610Z"
+      }
+    ]
+  },
+  "mut-348edb7c88": {
+    "id": "mut-348edb7c88",
+    "sha": "mut-348edb7c88",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: EqualityOperator in classes/semver.js:85",
+    "patch": "~/projects/run2-state/.work/mut-348edb7c88/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 85,
+    "col": 27,
+    "replacement": "num <= MAX_SAFE_INTEGER",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.625Z"
+      }
+    ]
+  },
+  "mut-4b337336e0": {
+    "id": "mut-4b337336e0",
+    "sha": "mut-4b337336e0",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:156",
+    "patch": "~/projects/run2-state/.work/mut-4b337336e0/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 156,
+    "col": 30,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.800Z"
+      }
+    ]
+  },
+  "mut-618a8a2413": {
+    "id": "mut-618a8a2413",
+    "sha": "mut-618a8a2413",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:161",
+    "patch": "~/projects/run2-state/.work/mut-618a8a2413/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 161,
+    "col": 28,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.813Z"
+      }
+    ]
+  },
+  "mut-5290113b66": {
+    "id": "mut-5290113b66",
+    "sha": "mut-5290113b66",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in ranges/subset.js:161",
+    "patch": "~/projects/run2-state/.work/mut-5290113b66/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 161,
+    "col": 43,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.827Z"
+      }
+    ]
+  },
+  "mut-f7d906174d": {
+    "id": "mut-f7d906174d",
+    "sha": "mut-f7d906174d",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:162",
+    "patch": "~/projects/run2-state/.work/mut-f7d906174d/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 162,
+    "col": 50,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.840Z"
+      }
+    ]
+  },
+  "mut-3e4c7e22c2": {
+    "id": "mut-3e4c7e22c2",
+    "sha": "mut-3e4c7e22c2",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in ranges/subset.js:162",
+    "patch": "~/projects/run2-state/.work/mut-3e4c7e22c2/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 162,
+    "col": 65,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.853Z"
+      }
+    ]
+  },
+  "mut-2516bc705d": {
+    "id": "mut-2516bc705d",
+    "sha": "mut-2516bc705d",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: BooleanLiteral in classes/semver.js:13",
+    "patch": "~/projects/run2-state/.work/mut-2516bc705d/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 13,
+    "col": 12,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.884Z"
+      }
+    ]
+  },
+  "mut-312bfc9bd6": {
+    "id": "mut-312bfc9bd6",
+    "sha": "mut-312bfc9bd6",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/semver.js:31",
+    "patch": "~/projects/run2-state/.work/mut-312bfc9bd6/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 31,
+    "col": 9,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.897Z"
+      }
+    ]
+  },
+  "mut-a68fbd271d": {
+    "id": "mut-a68fbd271d",
+    "sha": "mut-a68fbd271d",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/semver.js:42",
+    "patch": "~/projects/run2-state/.work/mut-a68fbd271d/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 42,
+    "col": 9,
+    "replacement": "``",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.910Z"
+      }
+    ]
+  },
+  "mut-d64d9064a9": {
+    "id": "mut-d64d9064a9",
+    "sha": "mut-d64d9064a9",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/semver.js:46",
+    "patch": "~/projects/run2-state/.work/mut-d64d9064a9/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 46,
+    "col": 11,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.926Z"
+      }
+    ]
+  },
+  "mut-ec537b1207": {
+    "id": "mut-ec537b1207",
+    "sha": "mut-ec537b1207",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/semver.js:66",
+    "patch": "~/projects/run2-state/.work/mut-ec537b1207/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 66,
+    "col": 42,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.939Z"
+      }
+    ]
+  },
+  "mut-7aa3bf1b09": {
+    "id": "mut-7aa3bf1b09",
+    "sha": "mut-7aa3bf1b09",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/semver.js:67",
+    "patch": "~/projects/run2-state/.work/mut-7aa3bf1b09/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 67,
+    "col": 27,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.954Z"
+      }
+    ]
+  },
+  "mut-e030ef3c41": {
+    "id": "mut-e030ef3c41",
+    "sha": "mut-e030ef3c41",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/semver.js:70",
+    "patch": "~/projects/run2-state/.work/mut-e030ef3c41/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 70,
+    "col": 42,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.968Z"
+      }
+    ]
+  },
+  "mut-de596237f2": {
+    "id": "mut-de596237f2",
+    "sha": "mut-de596237f2",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/semver.js:71",
+    "patch": "~/projects/run2-state/.work/mut-de596237f2/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 71,
+    "col": 27,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.981Z"
+      }
+    ]
+  },
+  "mut-443419bac2": {
+    "id": "mut-443419bac2",
+    "sha": "mut-443419bac2",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in classes/semver.js:74",
+    "patch": "~/projects/run2-state/.work/mut-443419bac2/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 74,
+    "col": 42,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:41.996Z"
+      }
+    ]
+  },
+  "mut-8079109418": {
+    "id": "mut-8079109418",
+    "sha": "mut-8079109418",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: StringLiteral in classes/semver.js:75",
+    "patch": "~/projects/run2-state/.work/mut-8079109418/zombie.patch",
+    "file": "classes/semver.js",
+    "line": 75,
+    "col": 27,
+    "replacement": "\"\"",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:42.011Z"
+      }
+    ]
+  },
+  "mut-678ed81989": {
+    "id": "mut-678ed81989",
+    "sha": "mut-678ed81989",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ArrayDeclaration in ranges/subset.js:74",
+    "patch": "~/projects/run2-state/.work/mut-678ed81989/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 74,
+    "col": 24,
+    "replacement": "[]",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:42.525Z"
+      }
+    ]
+  },
+  "mut-53de9921d5": {
+    "id": "mut-53de9921d5",
+    "sha": "mut-53de9921d5",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:81",
+    "patch": "~/projects/run2-state/.work/mut-53de9921d5/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 81,
+    "col": 7,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:42.539Z"
+      }
+    ]
+  },
+  "mut-98eb6acff7": {
+    "id": "mut-98eb6acff7",
+    "sha": "mut-98eb6acff7",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:84",
+    "patch": "~/projects/run2-state/.work/mut-98eb6acff7/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 84,
+    "col": 16,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:42.553Z"
+      }
+    ]
+  },
+  "mut-b30145dded": {
+    "id": "mut-b30145dded",
+    "sha": "mut-b30145dded",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:91",
+    "patch": "~/projects/run2-state/.work/mut-b30145dded/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 91,
+    "col": 7,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:42.565Z"
+      }
+    ]
+  },
+  "mut-0eb6a21e69": {
+    "id": "mut-0eb6a21e69",
+    "sha": "mut-0eb6a21e69",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:92",
+    "patch": "~/projects/run2-state/.work/mut-0eb6a21e69/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 92,
+    "col": 9,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:42.578Z"
+      }
+    ]
+  },
+  "mut-2aba094f93": {
+    "id": "mut-2aba094f93",
+    "sha": "mut-2aba094f93",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:120",
+    "patch": "~/projects/run2-state/.work/mut-2aba094f93/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 120,
+    "col": 59,
+    "replacement": "false",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:42.592Z"
+      }
+    ]
+  },
+  "mut-649410160c": {
+    "id": "mut-649410160c",
+    "sha": "mut-649410160c",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:155",
+    "patch": "~/projects/run2-state/.work/mut-649410160c/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 155,
+    "col": 23,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:42.604Z"
+      }
+    ]
+  },
+  "mut-6320373f08": {
+    "id": "mut-6320373f08",
+    "sha": "mut-6320373f08",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:164",
+    "patch": "~/projects/run2-state/.work/mut-6320373f08/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 164,
+    "col": 11,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:42.617Z"
+      }
+    ]
+  },
+  "mut-75bcd1b37a": {
+    "id": "mut-75bcd1b37a",
+    "sha": "mut-75bcd1b37a",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:166",
+    "patch": "~/projects/run2-state/.work/mut-75bcd1b37a/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 166,
+    "col": 13,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:42.630Z"
+      }
+    ]
+  },
+  "mut-a6d5b78e94": {
+    "id": "mut-a6d5b78e94",
+    "sha": "mut-a6d5b78e94",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:167",
+    "patch": "~/projects/run2-state/.work/mut-a6d5b78e94/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 167,
+    "col": 13,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:42.655Z"
+      }
+    ]
+  },
+  "mut-cd80c57910": {
+    "id": "mut-cd80c57910",
+    "sha": "mut-cd80c57910",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:168",
+    "patch": "~/projects/run2-state/.work/mut-cd80c57910/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 168,
+    "col": 13,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:42.729Z"
+      }
+    ]
+  },
+  "mut-42fb86de63": {
+    "id": "mut-42fb86de63",
+    "sha": "mut-42fb86de63",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:174",
+    "patch": "~/projects/run2-state/.work/mut-42fb86de63/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 174,
+    "col": 13,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:42.741Z"
+      }
+    ]
+  },
+  "mut-71491554ee": {
+    "id": "mut-71491554ee",
+    "sha": "mut-71491554ee",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:182",
+    "patch": "~/projects/run2-state/.work/mut-71491554ee/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 182,
+    "col": 11,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:42.754Z"
+      }
+    ]
+  },
+  "mut-5cac387dd6": {
+    "id": "mut-5cac387dd6",
+    "sha": "mut-5cac387dd6",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:184",
+    "patch": "~/projects/run2-state/.work/mut-5cac387dd6/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 184,
+    "col": 13,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:42.768Z"
+      }
+    ]
+  },
+  "mut-577a27304c": {
+    "id": "mut-577a27304c",
+    "sha": "mut-577a27304c",
+    "state": "dug",
+    "kind": "mutant",
+    "subject": "mutant: ConditionalExpression in ranges/subset.js:185",
+    "patch": "~/projects/run2-state/.work/mut-577a27304c/zombie.patch",
+    "file": "ranges/subset.js",
+    "line": 185,
+    "col": 13,
+    "replacement": "true",
+    "history": [
+      {
+        "state": "dug",
+        "ts": "2026-12-22T14:07:42.781Z"
+      }
+    ]
+  }
+}

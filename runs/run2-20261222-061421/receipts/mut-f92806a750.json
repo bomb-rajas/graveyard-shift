@@ -1,0 +1,12 @@
+{
+  "id": "mut-f92806a750",
+  "subject": "mutant: StringLiteral in internal/identifiers.js:5",
+  "kind": "mutant",
+  "testFiles": [
+    "test/integration/identifier-negative-numbers.js"
+  ],
+  "prUrl": "https://github.com/nagotarishab/node-semver/pull/17",
+  "sonarUrl": "https://sonarcloud.io/summary/new_code?id=nagotarishab_node-semver&pullRequest=17",
+  "patchPath": "~/projects/run2-state/.work/mut-f92806a750/zombie.patch",
+  "buriedTs": "2026-12-22T11:54:44.244Z"
+}
