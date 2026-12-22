@@ -11,6 +11,7 @@ import { createTirionPacer, oneAtATime, readBudget } from '../src/pace.mjs';
 import { night, parseArgs } from '../src/cli.mjs';
 import { refill } from '../src/refill.mjs';
 import { runZombie } from '../src/workflow.mjs';
+import { KILL, fixtureZombie, killing, passing, slotsOf, okGate } from './helpers/night.mjs';
 
 const MIN = 60000;
 
@@ -163,40 +164,6 @@ test('--tirion-pace-minutes defaults from hours and rejects bad values', () => {
   }
 });
 
-// Fixture-backed workflow runs: each call site is handed 'hours' and must stop without touching the zombie's state.
-async function fixtureZombie(t) {
-  const dir = await mkdtemp(join(tmpdir(), 'graveyard-pace-zombie-'));
-  t.after(() => rm(dir, { recursive: true, force: true }));
-  const fixture = await makeFixture(join(dir, 'repo'));
-  const stateDir = join(dir, 'state');
-  const ledger = await openLedger(join(stateDir, 'ledger.json'));
-  const events = [];
-  const oldGh = process.env.GRAVEYARD_GH_STATE; const oldPush = process.env.GRAVEYARD_GIT_PUSH_CMD;
-  process.env.GRAVEYARD_GH_STATE = join(dir, 'gh-state.json');
-  process.env.GRAVEYARD_GIT_PUSH_CMD = `"${process.execPath}" "${join(process.cwd(), 'scripts/fakes/git-push.mjs')}"`;
-  t.after(() => {
-    if (oldGh === undefined) delete process.env.GRAVEYARD_GH_STATE; else process.env.GRAVEYARD_GH_STATE = oldGh;
-    if (oldPush === undefined) delete process.env.GRAVEYARD_GIT_PUSH_CMD; else process.env.GRAVEYARD_GIT_PUSH_CMD = oldPush;
-  });
-  const deps = {
-    repoDir: fixture.repoDir, stateDir, ledger, commit: { sha: fixture.walkingSha, subject: 'fix: clamp lower bound' },
-    testCmd: 'node --test "test/**/*.test.mjs"', testFileCmd: 'node --test {files}', classify: async () => true,
-    dryRun: false, ghRepo: 'fixture/repo', ghBin: join(process.cwd(), 'scripts/fakes/gh.mjs'),
-    runLog: async (event, data) => events.push({ event, data }),
-  };
-  return { sha: fixture.walkingSha, ledger, events, deps };
-}
-
-const KILL = "import test from 'node:test'; import assert from 'node:assert/strict'; import { clamp } from '../src/math.mjs'; test('lower clamp', () => assert.equal(clamp(-2, 0, 10), 0));\n";
-const killing = async ({ branchDir }) => {
-  await writeFile(join(branchDir, 'test/pace-kill.test.mjs'), KILL);
-  return { ok: true, testFiles: ['test/pace-kill.test.mjs'] };
-};
-const passing = async ({ branchDir }) => {
-  await writeFile(join(branchDir, 'test/pace-pass.test.mjs'), "import test from 'node:test'; test('passes', () => {});\n");
-  return { ok: true, testFiles: ['test/pace-pass.test.mjs'] };
-};
-const slotsOf = (...slots) => async () => slots.shift();
 
 test('exorcise: an hours slot stops the night and leaves the zombie examined', async (t) => {
   const { sha, ledger, events, deps } = await fixtureZombie(t);
@@ -229,7 +196,6 @@ test('wait_gate: an hours slot leaves the PR open with no gate error and no gate
   assert.equal(events.some(({ event }) => event === 'tirion_budget_spent'), false);
 });
 
-const okGate = async () => ({ status: 'OK', conditions: [] });
 // The gate fix adds a new test file: the first night already committed pace-kill.test.mjs.
 const gateFix = async ({ branchDir }) => {
   await writeFile(join(branchDir, 'test/pace-gate.test.mjs'), KILL);

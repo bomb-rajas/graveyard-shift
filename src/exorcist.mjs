@@ -7,7 +7,9 @@ import { isTestFile } from './paths.mjs';
 import { inspectChanges } from './worktree-status.mjs';
 
 let activeTirionController;
-export function cancelRunningTirion() { activeTirionController?.abort(new Error('interrupted')); }
+// Set by the signal handler: a Tirion call that has not started yet is not spawned.
+let stopping = false;
+export function cancelRunningTirion() { stopping = true; activeTirionController?.abort(new Error('interrupted')); }
 
 export async function exorcise({ branchDir, zombieDir, sha, patch, testCmd, testFileCmd, attempt, feedback, subject = '', tirionBin = 'tirion', profileArgs = [], evidenceDir, sessionStorePath, timeoutSec = 900, testDir = 'test' }) {
   await mkdir(evidenceDir, { recursive: true });
@@ -39,6 +41,7 @@ export async function exorcise({ branchDir, zombieDir, sha, patch, testCmd, test
   const controller = new AbortController();
   activeTirionController = controller;
   try {
+    if (stopping) return { ok: false, interrupted: true, testFiles: [], errorText: 'interrupted' };
     const session = await supervisor.start({ task: prompt, profile, sandbox: new LocalSandbox({ mode: 'local', root: branchDir, inheritEnv: true }), parent: { agentId: 'graveyard-exorcist' }, signal: controller.signal });
     result = await supervisor.wait(session.id);
   } finally { if (activeTirionController === controller) activeTirionController = undefined; supervisor.dispose(); }

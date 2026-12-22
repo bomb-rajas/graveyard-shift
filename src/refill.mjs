@@ -1,25 +1,48 @@
 import { createHash } from 'node:crypto';
-import { appendFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { run } from './exec.mjs';
 import { prepareWorktree } from './gravedigger.mjs';
 
 const ok = (result) => !result.spawnError && !result.timedOut && result.code === 0;
+// Errors before Stryker starts: they say nothing about the range, so the caller retries them instead of recording it.
+const setupError = (message) => Object.assign(new Error(message), { setup: true });
 const STRYKER_VERSION = process.env.GRAVEYARD_STRYKER_VERSION || '10';
-const strykerEnv = () => Object.fromEntries(Object.entries(process.env).filter(([key]) => !['SONAR_TOKEN', 'GEMINI_API_KEY', 'GROQ_API_KEY', 'GH_TOKEN', 'GITHUB_TOKEN'].includes(key)));
+// Tries for the scratch worktree step alone; Stryker is never rerun for it. Same budget as SETUP_TRIES in cli.mjs.
+const WORKTREE_TRIES = 5;
+const strykerEnv = () => ({
+  ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !['SONAR_TOKEN', 'GEMINI_API_KEY', 'GROQ_API_KEY', 'GH_TOKEN', 'GITHUB_TOKEN'].includes(key))),
+  NODE_OPTIONS: [process.env.NODE_OPTIONS, '--max-old-space-size=4096'].filter(Boolean).join(' '),
+});
+const writeProgress = async (path, progress) => {
+  await writeFile(`${path}.tmp`, JSON.stringify(progress));
+  await rename(`${path}.tmp`, path);
+};
 
-export async function refill({ repoDir, stateDir, testCmd, buildCmd = '', mutate = [], maxMutants = 40, timeoutMs = 300000, ledger, globIndex = 0 }) {
+// A range that failed twice: move nextGlob past it and keep it in `failed` so a restart does not run it again.
+export async function recordFailedRange({ stateDir, range, error, nextGlob }) {
+  const path = resolve(stateDir, 'refill.json');
+  let progress = {};
+  try { progress = JSON.parse(await readFile(path, 'utf8')); } catch (readError) { if (readError.code !== 'ENOENT') throw readError; }
+  const failed = [...(Array.isArray(progress.failed) ? progress.failed : []), { range, error }];
+  await writeProgress(path, { ...progress, nextGlob, failed });
+}
+
+export async function refill({ repoDir, stateDir, testCmd, buildCmd = '', mutate = [], maxMutants = 40, timeoutMs = 300000, ledger, globIndex = 0, signal }) {
   if (!Array.isArray(mutate) || mutate.length === 0) throw new Error('refill requires at least one mutate glob');
   if (!process.env.GRAVEYARD_STRYKER_CMD) {
     const check = await run('npm', ['view', `@stryker-mutator/core@${STRYKER_VERSION}`, 'version'], { cwd: repoDir, timeoutMs: 30000 });
-    if (!ok(check)) throw new Error(`StrykerJS v${STRYKER_VERSION} unavailable (npm view @stryker-mutator/core@${STRYKER_VERSION} version failed): ${check.stderr || check.spawnError || 'command failed'}`);
+    if (!ok(check)) throw setupError(`StrykerJS v${STRYKER_VERSION} unavailable (npm view @stryker-mutator/core@${STRYKER_VERSION} version failed): ${check.stderr || check.spawnError || 'command failed'}`);
+    // A failed download is a setup error: Stryker never ran, so the range is retried rather than recorded.
+    const fetched = await run('npx', ['--yes', `@stryker-mutator/core@${STRYKER_VERSION}`, '--version'], { cwd: repoDir, timeoutMs: 120000, env: strykerEnv(), killGroupOnExit: true });
+    if (!ok(fetched)) throw setupError(`StrykerJS v${STRYKER_VERSION} download failed (npx --version): ${fetched.stderr || fetched.spawnError || 'command failed'}`);
   }
   await mkdir(stateDir, { recursive: true });
   const clone = resolve(stateDir, 'stryker-clone');
   await rm(clone, { recursive: true, force: true });
   const cloned = await run('git', ['clone', '--local', resolve(repoDir), clone], { cwd: repoDir, timeoutMs: 120000 });
-  if (!ok(cloned)) throw new Error(`could not clone repository for Stryker: ${cloned.stderr}`);
-  await prepareWorktree(repoDir, clone);
+  if (!ok(cloned)) throw setupError(`could not clone repository for Stryker: ${cloned.stderr}`);
+  try { await prepareWorktree(repoDir, clone); } catch (error) { throw Object.assign(error, { setup: true }); }
   const excludePath = join(clone, '.git/info/exclude');
   let excludes = '';
   try { excludes = await readFile(excludePath, 'utf8'); } catch (error) { if (error.code !== 'ENOENT') throw error; }
@@ -33,9 +56,12 @@ export async function refill({ repoDir, stateDir, testCmd, buildCmd = '', mutate
   if (index >= mutate.length) return { survivors: 0, queued: 0, ids: [], nextGlobIndex: index };
   const config = { testRunner: 'command', commandRunner: { command: `${buildCmd ? `${buildCmd} && ` : ''}${testCmd}` }, reporters: ['json'], mutate: [mutate[index]], concurrency: 2, timeoutMS: 60000, incremental: true, incrementalFile, tempDirName: '.stryker-tmp', cleanTempDir: 'always' };
   await writeFile(configPath, `export default ${JSON.stringify(config, null, 2)};\n`);
+  if (signal?.aborted) throw new Error('refill interrupted; nothing recorded');
   let execution;
-  if (process.env.GRAVEYARD_STRYKER_CMD) execution = await run(process.execPath, [process.env.GRAVEYARD_STRYKER_CMD, configPath], { cwd: clone, timeoutMs, env: strykerEnv() });
-  else execution = await run('npx', ['--yes', `@stryker-mutator/core@${STRYKER_VERSION}`, 'run', configPath], { cwd: clone, timeoutMs, env: strykerEnv() });
+  const stryker = { cwd: clone, timeoutMs, env: strykerEnv(), killGroupOnExit: true };
+  if (process.env.GRAVEYARD_STRYKER_CMD) execution = await run(process.execPath, [process.env.GRAVEYARD_STRYKER_CMD, configPath], stryker);
+  else execution = await run('npx', ['--yes', `@stryker-mutator/core@${STRYKER_VERSION}`, 'run', configPath], stryker);
+  if (execution.timedOut) { const error = new Error(`StrykerJS timed out after ${timeoutMs} ms`); error.timedOut = true; throw error; }
   const reportPath = join(clone, 'reports/mutation/mutation.json');
   let report;
   try { report = JSON.parse(await readFile(reportPath, 'utf8')); }
@@ -59,13 +85,20 @@ export async function refill({ repoDir, stateDir, testCmd, buildCmd = '', mutate
   candidates.sort((a, b) => (groupCounts.get(`${b.file}:${b.location?.line ?? 0}`) ?? 0) - (groupCounts.get(`${a.file}:${a.location?.line ?? 0}`) ?? 0));
   const queued = [];
   const scratch = join(stateDir, 'stryker-scratch');
-  await rm(scratch, { recursive: true, force: true });
-  const worktree = await run('git', ['worktree', 'add', '--detach', scratch, 'HEAD'], { cwd: clone, timeoutMs: 120000 });
-  if (!ok(worktree)) throw new Error(`could not prepare mutant scratch worktree: ${worktree.stderr}`);
-  await prepareWorktree(clone, scratch);
+  // Stryker has run: only this step is retried, and exhausting it ends the refill without running Stryker again.
+  for (let tries = 1; ; tries += 1) {
+    if (signal?.aborted) throw new Error('refill interrupted; nothing recorded');
+    await rm(scratch, { recursive: true, force: true });
+    const added = await run('git', ['worktree', 'add', '--detach', scratch, 'HEAD'], { cwd: clone, timeoutMs: 120000 });
+    let failure = ok(added) ? undefined : new Error(`could not prepare mutant scratch worktree: ${added.stderr}`);
+    if (ok(added)) { try { await prepareWorktree(clone, scratch); } catch (error) { failure = error; } }
+    if (!failure) break;
+    await run('git', ['worktree', 'remove', '--force', scratch], { cwd: clone });
+    if (tries >= WORKTREE_TRIES) throw Object.assign(failure, { setup: true, ranStryker: true });
+  }
   try {
     for (const { file, mutant } of candidates) {
-      if (queued.length >= maxMutants) break;
+      if (queued.length >= maxMutants || signal?.aborted) break;
       const relative = file.replace(/^\.\//, '');
       const filePath = join(scratch, relative);
       let original;
@@ -104,7 +137,8 @@ export async function refill({ repoDir, stateDir, testCmd, buildCmd = '', mutate
     await rm(scratch, { recursive: true, force: true });
   }
   const nextGlobIndex = index + 1;
-  await writeFile(progressPath, JSON.stringify({ nextGlob: nextGlobIndex }));
+  if (signal?.aborted) throw new Error('refill interrupted; nothing recorded');
+  await writeProgress(progressPath, { ...progress, nextGlob: nextGlobIndex });
   return { survivors: candidates.length, queued: queued.length, ids: queued, nextGlobIndex };
 }
 

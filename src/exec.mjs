@@ -17,7 +17,7 @@ function appendTail(current, chunk, maxBytes, encoding) {
   return encoding === 'buffer' ? value.subarray(value.length - maxBytes) : value.slice(-maxBytes);
 }
 
-function execute(cmd, args = [], { cwd, timeoutMs, env, maxBytes = CAPTURE_LIMIT, encoding = 'utf8' } = {}, input) {
+function execute(cmd, args = [], { cwd, timeoutMs, env, maxBytes = CAPTURE_LIMIT, encoding = 'utf8', killGroupOnExit = false } = {}, input) {
   return new Promise((resolve) => {
     let stdout = encoding === 'buffer' ? Buffer.alloc(0) : '';
     let stderr = encoding === 'buffer' ? Buffer.alloc(0) : '';
@@ -40,6 +40,11 @@ function execute(cmd, args = [], { cwd, timeoutMs, env, maxBytes = CAPTURE_LIMIT
     try {
       child = spawn(cmd, args, { cwd, env: childEnv, detached: process.platform !== 'win32', stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'] });
       liveChildren.set(child.pid, child);
+      if (killGroupOnExit && process.platform !== 'win32') {
+        child.on('exit', () => {
+          try { process.kill(-child.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH' && error.code !== 'EPERM') throw error; }
+        });
+      }
     } catch (error) {
       finish(1, error.code ?? 'UNKNOWN');
       return;
