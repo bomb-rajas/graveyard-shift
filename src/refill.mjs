@@ -8,6 +8,8 @@ const ok = (result) => !result.spawnError && !result.timedOut && result.code ===
 // Errors before Stryker starts: they say nothing about the range, so the caller retries them instead of recording it.
 const setupError = (message) => Object.assign(new Error(message), { setup: true });
 const STRYKER_VERSION = process.env.GRAVEYARD_STRYKER_VERSION || '10';
+// Tries for the scratch worktree step alone; Stryker is never rerun for it. Same budget as SETUP_TRIES in cli.mjs.
+const WORKTREE_TRIES = 5;
 const strykerEnv = () => ({
   ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !['SONAR_TOKEN', 'GEMINI_API_KEY', 'GROQ_API_KEY', 'GH_TOKEN', 'GITHUB_TOKEN'].includes(key))),
   NODE_OPTIONS: [process.env.NODE_OPTIONS, '--max-old-space-size=4096'].filter(Boolean).join(' '),
@@ -31,6 +33,9 @@ export async function refill({ repoDir, stateDir, testCmd, buildCmd = '', mutate
   if (!process.env.GRAVEYARD_STRYKER_CMD) {
     const check = await run('npm', ['view', `@stryker-mutator/core@${STRYKER_VERSION}`, 'version'], { cwd: repoDir, timeoutMs: 30000 });
     if (!ok(check)) throw setupError(`StrykerJS v${STRYKER_VERSION} unavailable (npm view @stryker-mutator/core@${STRYKER_VERSION} version failed): ${check.stderr || check.spawnError || 'command failed'}`);
+    // A failed download is a setup error: Stryker never ran, so the range is retried rather than recorded.
+    const fetched = await run('npx', ['--yes', `@stryker-mutator/core@${STRYKER_VERSION}`, '--version'], { cwd: repoDir, timeoutMs: 120000, env: strykerEnv(), killGroupOnExit: true });
+    if (!ok(fetched)) throw setupError(`StrykerJS v${STRYKER_VERSION} download failed (npx --version): ${fetched.stderr || fetched.spawnError || 'command failed'}`);
   }
   await mkdir(stateDir, { recursive: true });
   const clone = resolve(stateDir, 'stryker-clone');
@@ -51,6 +56,7 @@ export async function refill({ repoDir, stateDir, testCmd, buildCmd = '', mutate
   if (index >= mutate.length) return { survivors: 0, queued: 0, ids: [], nextGlobIndex: index };
   const config = { testRunner: 'command', commandRunner: { command: `${buildCmd ? `${buildCmd} && ` : ''}${testCmd}` }, reporters: ['json'], mutate: [mutate[index]], concurrency: 2, timeoutMS: 60000, incremental: true, incrementalFile, tempDirName: '.stryker-tmp', cleanTempDir: 'always' };
   await writeFile(configPath, `export default ${JSON.stringify(config, null, 2)};\n`);
+  if (signal?.aborted) throw new Error('refill interrupted; nothing recorded');
   let execution;
   const stryker = { cwd: clone, timeoutMs, env: strykerEnv(), killGroupOnExit: true };
   if (process.env.GRAVEYARD_STRYKER_CMD) execution = await run(process.execPath, [process.env.GRAVEYARD_STRYKER_CMD, configPath], stryker);
@@ -79,10 +85,16 @@ export async function refill({ repoDir, stateDir, testCmd, buildCmd = '', mutate
   candidates.sort((a, b) => (groupCounts.get(`${b.file}:${b.location?.line ?? 0}`) ?? 0) - (groupCounts.get(`${a.file}:${a.location?.line ?? 0}`) ?? 0));
   const queued = [];
   const scratch = join(stateDir, 'stryker-scratch');
-  await rm(scratch, { recursive: true, force: true });
-  const worktree = await run('git', ['worktree', 'add', '--detach', scratch, 'HEAD'], { cwd: clone, timeoutMs: 120000 });
-  if (!ok(worktree)) throw setupError(`could not prepare mutant scratch worktree: ${worktree.stderr}`);
-  try { await prepareWorktree(clone, scratch); } catch (error) { throw Object.assign(error, { setup: true }); }
+  // Stryker has run: only this step is retried, and exhausting it ends the refill without running Stryker again.
+  for (let tries = 1; ; tries += 1) {
+    await rm(scratch, { recursive: true, force: true });
+    const added = await run('git', ['worktree', 'add', '--detach', scratch, 'HEAD'], { cwd: clone, timeoutMs: 120000 });
+    let failure = ok(added) ? undefined : new Error(`could not prepare mutant scratch worktree: ${added.stderr}`);
+    if (ok(added)) { try { await prepareWorktree(clone, scratch); } catch (error) { failure = error; } }
+    if (!failure) break;
+    await run('git', ['worktree', 'remove', '--force', scratch], { cwd: clone });
+    if (tries >= WORKTREE_TRIES) throw Object.assign(failure, { setup: true, ranStryker: true });
+  }
   try {
     for (const { file, mutant } of candidates) {
       if (queued.length >= maxMutants || signal?.aborted) break;

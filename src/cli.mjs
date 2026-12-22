@@ -149,6 +149,8 @@ export async function night(options) {
       } catch (error) {
         if (aborted()) return { status: 'interrupted' };
         if (!error.setup) return { error };
+        // The scratch worktree step is retried inside refill; a failure that reaches here must not rerun Stryker.
+        if (error.ranStryker) { await log('refill_unavailable', { error: error.message }); return { status: 'unavailable' }; }
         await log('refill_setup_failed', { attempt, try: tries, error: error.message });
         if (tries >= SETUP_TRIES) { await log('refill_unavailable', { error: error.message }); return { status: 'unavailable' }; }
         await sleepUnlessStopped(Math.min(setupRetryMs, Math.max(0, msUntilDeadline())));
@@ -193,7 +195,7 @@ export async function night(options) {
     if (!options.refill || refillUnavailable || refillIndex >= (options.mutate?.length ?? 0)) return false;
     return ['ok', 'failed'].includes(await refillStep());
   });
-  const tirionPacer = createTirionPacer({ budgetPath, maxCalls: options.maxTirionCalls, paceMs, deadline: options.hours ? started + options.hours * 3600000 : Infinity, cpuWork: refillWhileWaiting, runLog: log });
+  const tirionPacer = createTirionPacer({ budgetPath, maxCalls: options.maxTirionCalls, paceMs, deadline: options.hours ? started + options.hours * 3600000 : Infinity, cpuWork: refillWhileWaiting, runLog: log, signal: interruption.signal });
   const consumeSlot = async (sha) => {
     const slot = await tirionPacer(sha);
     if (slot === true) tirionCalls = Number((await readBudget(budgetPath)).calls);
@@ -205,7 +207,11 @@ export async function night(options) {
     if (tirionStopped) { queue = []; queueIndex = 0; }
     if (queueIndex >= queue.length && !tirionStopped) { queue = await queueEntries(); queueIndex = 0; }
     if (queueIndex >= queue.length) {
-      if (!options.refill || refillUnavailable) { endReason = tirionStopped ? tirionReason : zombiesCapped ? 'max_zombies' : refillUnavailable ? 'refill_unavailable' : 'queue_empty'; break; }
+      if (!options.refill || refillUnavailable) {
+        // Tirion's 'hours' is only true when the deadline ended the night; if refill then failed, refill's reason is the true one.
+        endReason = refillUnavailable && (!tirionStopped || tirionReason === 'hours') ? 'refill_unavailable' : tirionStopped ? tirionReason : zombiesCapped ? 'max_zombies' : 'queue_empty';
+        break;
+      }
       if (refillIndex >= (options.mutate?.length ?? 0)) {
         const allFailedBefore = options.mutate.every((range) => failedBefore.has(range));
         endReason = rangesTried === 0 ? (allFailedBefore ? 'refill_failures' : 'globs_exhausted') : rangesFailed > 0 && rangesFailed === rangesTried ? 'refill_failures' : 'globs_exhausted';
