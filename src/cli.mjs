@@ -12,8 +12,9 @@ import { refill } from './refill.mjs';
 import { cancelRunningTirion } from './exorcist.mjs';
 import { waitGate as pollGate } from './gate.mjs';
 import { writeReport } from './undertaker.mjs';
+import { createTirionPacer, oneAtATime, readBudget } from './pace.mjs';
 
-const VALUE_FLAGS = new Set(['--repo','--test-cmd','--test-file-cmd','--build-cmd','--gh-repo','--sonar-project','--tag','--state-dir','--max-zombies','--max-tirion-calls','--hours','--max-model-usd','--mutate','--test-dir']);
+const VALUE_FLAGS = new Set(['--repo','--test-cmd','--test-file-cmd','--build-cmd','--gh-repo','--sonar-project','--tag','--state-dir','--max-zombies','--max-tirion-calls','--hours','--max-model-usd','--mutate','--test-dir','--tirion-pace-minutes']);
 export function parseArgs(argv) {
   const options = { stateDir: '.work', testDir: 'test', maxTirionCalls: 30, maxModelUsd: 1, tag: 'night' };
   for (let i = 0; i < argv.length; i += 1) {
@@ -28,6 +29,9 @@ export function parseArgs(argv) {
   if (options.maxZombies !== undefined) options.maxZombies = Number(options.maxZombies);
   if (options.maxTirionCalls !== undefined) options.maxTirionCalls = Number(options.maxTirionCalls);
   if (options.hours !== undefined) options.hours = Number(options.hours);
+  const rawPace = options.tirionPaceMinutes;
+  options.tirionPaceMinutes = rawPace === undefined ? (options.hours !== undefined && options.maxTirionCalls > 0 ? options.hours * 60 / options.maxTirionCalls : 0) : Number(rawPace);
+  if (!Number.isFinite(options.tirionPaceMinutes) || options.tirionPaceMinutes < 0 || (rawPace !== undefined && String(rawPace).trim() === '')) throw new Error('--tirion-pace-minutes must be a non-negative number');
   if (!options.repo || !options.testCmd || !options.testFileCmd) throw new Error('required: --repo, --test-cmd and --test-file-cmd');
   if (options.maxModelUsd !== undefined) {
     options.maxModelUsd = Number(options.maxModelUsd);
@@ -87,27 +91,42 @@ export async function night(options) {
   let tirionStopped = false;
   let refillIndex = 0;
   try { refillIndex = Number(JSON.parse(await (await import('node:fs/promises')).readFile(join(stateDir, 'refill.json'), 'utf8')).nextGlob ?? 0); } catch {}
+  const paceMs = options.dryRun ? 0 : options.tirionPaceMinutes * 60000;
+  const runRefillRange = async () => {
+    let failure;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      await log('refill_start', { attempt });
+      try {
+        const remaining = options.hours ? Math.max(0, options.hours * 3600000 - (Date.now() - started)) : 90 * 60 * 1000;
+        const result = await refill({ repoDir, stateDir, testCmd: options.testCmd, buildCmd: options.buildCmd ?? '', mutate: options.mutate ?? [], maxMutants: options.maxZombies > 0 ? options.maxZombies : 40, timeoutMs: Math.min(remaining, 90 * 60 * 1000), ledger, globIndex: refillIndex });
+        refillIndex = result.nextGlobIndex;
+        await log('refill_done', { glob: options.mutate[refillIndex - 1], survivors: result.survivors, queued: result.queued });
+        failure = undefined;
+        break;
+      } catch (error) {
+        failure = error;
+        await log('refill_failed', { attempt, error: error.message });
+      }
+    }
+    refillDone = Boolean(failure);
+    return failure;
+  };
+  const refillWhileWaiting = oneAtATime(async () => {
+    if (!options.refill || refillDone || refillIndex >= (options.mutate?.length ?? 0)) return false;
+    await runRefillRange();
+    return true;
+  });
+  const tirionPacer = createTirionPacer({ budgetPath, maxCalls: options.maxTirionCalls, paceMs, deadline: options.hours ? started + options.hours * 3600000 : Infinity, cpuWork: refillWhileWaiting, runLog: log });
+  const consumeSlot = async (sha) => {
+    const slot = await tirionPacer(sha);
+    if (slot === true) tirionCalls = Number((await readBudget(budgetPath)).calls);
+    return slot;
+  };
   while (true) {
     if (tirionStopped) { queue = []; queueIndex = 0; }
     if (queueIndex >= queue.length) {
       if (!options.refill || refillDone || options.hours && Date.now() - started >= options.hours * 3600000 || !tirionStopped && tirionCalls >= options.maxTirionCalls || !tirionStopped && options.maxZombies > 0 && calls >= options.maxZombies) break;
-      let result;
-      let failure;
-      for (let attempt = 1; attempt <= 2; attempt++) {
-        await log('refill_start', { attempt });
-        try {
-          const remaining = options.hours ? Math.max(0, options.hours * 3600000 - (Date.now() - started)) : 90 * 60 * 1000;
-          result = await refill({ repoDir, stateDir, testCmd: options.testCmd, buildCmd: options.buildCmd ?? '', mutate: options.mutate ?? [], maxMutants: options.maxZombies > 0 ? options.maxZombies : 40, timeoutMs: Math.min(remaining, 90 * 60 * 1000), ledger, globIndex: refillIndex });
-          refillIndex = result.nextGlobIndex;
-          await log('refill_done', { glob: options.mutate[refillIndex - 1], survivors: result.survivors, queued: result.queued });
-          failure = undefined;
-          break;
-        } catch (error) {
-          failure = error;
-          await log('refill_failed', { attempt, error: error.message });
-        }
-      }
-      refillDone = Boolean(failure);
+      const failure = await runRefillRange();
       queue = await queueEntries();
       queueIndex = 0;
       if (failure) continue;
@@ -122,7 +141,7 @@ export async function night(options) {
     if (tirionCalls >= options.maxTirionCalls) { tirionStopped = true; await log('stop', { reason: 'max_tirion_calls' }); continue; }
     if (fixCommit) calls += 1;
     await log('zombie_start', { sha: commit.sha, subject: commit.subject });
-    const result = await runZombie(commit.sha, { repoDir, stateDir, ledger, commit, testCmd: options.testCmd, testFileCmd: options.testFileCmd, testDir: options.testDir, buildCmd: options.buildCmd ?? '', dryRun: Boolean(options.dryRun), maxModelUsd: options.maxModelUsd, runLog: log, ghRepo: options.ghRepo, sonarProject: options.sonarProject, ghBin: process.env.GRAVEYARD_GH_BIN, tirionBin: process.env.GRAVEYARD_TIRION_BIN, maxTirionCalls: options.maxTirionCalls, consumeTirionCall: async () => { const budgetPath = join(stateDir, 'budget.json'); let budget = { calls: 0 }; try { budget = JSON.parse(await (await import('node:fs/promises')).readFile(budgetPath, 'utf8')); } catch {} if (Number(budget.calls ?? 0) >= options.maxTirionCalls) return false; budget.calls = Number(budget.calls ?? 0) + 1; await (await import('node:fs/promises')).writeFile(budgetPath, JSON.stringify(budget)); tirionCalls = budget.calls; return true; }, waitGate: async (_sha, pr) => {
+    const result = await runZombie(commit.sha, { repoDir, stateDir, ledger, commit, testCmd: options.testCmd, testFileCmd: options.testFileCmd, testDir: options.testDir, buildCmd: options.buildCmd ?? '', dryRun: Boolean(options.dryRun), maxModelUsd: options.maxModelUsd, runLog: log, ghRepo: options.ghRepo, sonarProject: options.sonarProject, ghBin: process.env.GRAVEYARD_GH_BIN, tirionBin: process.env.GRAVEYARD_TIRION_BIN, maxTirionCalls: options.maxTirionCalls, consumeTirionCall: consumeSlot, waitGate: async (_sha, pr) => {
       if (process.env.GRAVEYARD_FAKE_SONAR === '1') return { status: 'OK', conditions: [] };
       const projectKey = options.sonarProject;
       if (!projectKey) throw new Error('--sonar-project is required for live publish');

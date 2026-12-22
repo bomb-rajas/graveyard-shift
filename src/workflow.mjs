@@ -23,6 +23,16 @@ const commandResult = (result, label) => {
   return result;
 };
 
+// true releases the Tirion call; 'cap' or false means the budget is spent; 'hours' means the next slot is past the deadline.
+const takeTirionSlot = (deps, sha) => (deps.consumeTirionCall ? deps.consumeTirionCall(sha) : true);
+
+async function stopForSlot(deps, sha, slot) {
+  if (slot === 'hours') { deps._stopTirion = 'hours'; return { skip: true, reason: 'hours' }; }
+  await deps.runLog?.('tirion_budget_spent', { sha });
+  deps._stopTirion = 'tirion_budget_spent';
+  return { skip: true, reason: 'tirion_budget_spent' };
+}
+
 async function writeSpend(path, spend) {
   await mkdir(dirname(path), { recursive: true });
   await writeFile(`${path}.tmp`, JSON.stringify(spend));
@@ -167,6 +177,8 @@ export function zombieWorkflow(deps) {
       if (entry?.state === 'skipped') return { skip: true, reason: entry.reason };
       if (entry?.state !== 'examined') return { skip: true, reason: 'not_walking' };
       if (deps.dryRun) return { skip: true, reason: 'dry_run' };
+      const slot = await takeTirionSlot(deps, sha);
+      if (slot !== true) return stopForSlot(deps, sha, slot);
       const dug = await materializeZombie(deps, sha);
       const branchDir = join(deps.stateDir, sha, 'branch');
       await mkdir(dirname(branchDir), { recursive: true });
@@ -181,7 +193,10 @@ export function zombieWorkflow(deps) {
       await deps.ledger?.set(sha, { state: 'exorcising', attempt: 1, branchDir });
       let result;
       for (let attempt = 1; attempt <= 2; attempt++) {
-        if (deps.consumeTirionCall && !await deps.consumeTirionCall(sha)) { if (previous) await deps.ledger?.set(sha, { ...previous, state: previous.state }); await deps.runLog?.('tirion_budget_spent', { sha }); deps._stopTirion = 'tirion_budget_spent'; return { skip: true, reason: 'tirion_budget_spent' }; }
+        if (attempt > 1) {
+          const next = await takeTirionSlot(deps, sha);
+          if (next !== true) { if (previous) await deps.ledger?.set(sha, { ...previous, state: previous.state }); return stopForSlot(deps, sha, next); }
+        }
         result = deps.exorcist ? await deps.exorcist({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testFileCmd: deps.testFileCmd, testDir: deps.testDir ?? 'test', attempt, feedback: deps.feedback?.[sha], profileArgs: deps.profileArgs }) : await exorcise({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testFileCmd: deps.testFileCmd, testDir: deps.testDir ?? 'test', attempt, feedback: deps.feedback?.[sha], subject: deps.commit?.subject, evidenceDir: join(deps.stateDir, sha, 'evidence'), sessionStorePath: join(deps.stateDir, sha, 'sessions.json'), tirionBin: deps.tirionBin, profileArgs: deps.profileArgs, timeoutSec: deps.timeoutSec });
         await deps.ledger?.set(sha, { state: 'exorcising', attempt, branchDir, testFiles: result.testFiles ?? [] });
         if (result.ok) break;
@@ -210,7 +225,8 @@ export function zombieWorkflow(deps) {
       if (!verdict.pass) await deps.runLog?.('exorcise_failed', { sha, attempt: entry.attempt ?? 1, tirion: '', judge: verdict.reason ?? JSON.stringify(verdict.checks) });
       let approvedFiles = entry.testFiles;
       for (let attempt = 2; !verdict.pass && attempt <= 2; attempt++) {
-        if (deps.consumeTirionCall && !await deps.consumeTirionCall(sha)) { await deps.runLog?.('tirion_budget_spent', { sha }); deps._stopTirion = 'tirion_budget_spent'; return { skip: true, reason: 'tirion_budget_spent' }; }
+        const slot = await takeTirionSlot(deps, sha);
+        if (slot !== true) return stopForSlot(deps, sha, slot);
         const retry = deps.exorcist ? await deps.exorcist({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testFileCmd: deps.testFileCmd, testDir: deps.testDir ?? 'test', attempt, feedback: JSON.stringify(verdict.checks), profileArgs: deps.profileArgs }) : await exorcise({ branchDir, zombieDir: dug.worktree, sha, patch: dug.patch, testCmd: deps.testCmd, testFileCmd: deps.testFileCmd, testDir: deps.testDir ?? 'test', attempt, feedback: JSON.stringify(verdict.checks), subject: deps.commit?.subject, evidenceDir: join(deps.stateDir, sha, 'evidence'), sessionStorePath: join(deps.stateDir, sha, 'sessions.json'), tirionBin: deps.tirionBin, profileArgs: deps.profileArgs, timeoutSec: deps.timeoutSec });
         approvedFiles = retry.testFiles ?? [];
         if (!retry.ok) {
@@ -263,8 +279,10 @@ export function zombieWorkflow(deps) {
       if (result.status === 'ERROR') {
         const entry = deps.ledger?.get(sha);
         if (entry?.gateFixAttempted) { await deps.ledger?.set(sha, { state: 'at_large', reason: 'gate_error' }); return result; }
+        const slot = await takeTirionSlot(deps, sha);
+        if (slot === 'hours') { deps._stopTirion = 'hours'; return result; }
         await deps.ledger?.set(sha, { state: 'examined', gateFixAttempted: true });
-        if (deps.consumeTirionCall && !await deps.consumeTirionCall(sha)) { await deps.ledger?.set(sha, { state: 'at_large', reason: 'gate_error' }); return result; }
+        if (slot !== true) { await deps.ledger?.set(sha, { state: 'at_large', reason: 'gate_error' }); return result; }
         const dug = await materializeZombie(deps, sha);
         const branchDir = entry.branchDir ?? join(deps.stateDir, sha, 'branch');
         const feedback = `Sonar gate failed: ${JSON.stringify(result.conditions)}`;
