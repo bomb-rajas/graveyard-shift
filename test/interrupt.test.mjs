@@ -30,7 +30,7 @@ test('CLI parses refill options and SIGINT cancels a running Tirion process', { 
   await writeFile(tirion, `#!/bin/sh\nexec "${process.execPath}" "${join(process.cwd(), 'test/helpers/fake-tirion.mjs')}" "$@"\n`);
   await chmod(tirion, 0o755);
   const stateDir = join(dir, 'state');
-  const child = spawn(process.execPath, [join(process.cwd(), 'src/cli.mjs'), 'night', '--repo', repoDir, '--test-cmd', 'node --test test/', '--test-file-cmd', 'node --test {files}', '--state-dir', stateDir, '--gh-repo', 'fixture/repo'], { cwd: dir, env: { ...process.env, GRAVEYARD_SCRIPTED_MODEL: '1', GRAVEYARD_FAKE_SONAR: '1', GRAVEYARD_GH_BIN: join(process.cwd(), 'scripts/fakes/gh.mjs'), GRAVEYARD_GH_STATE: join(dir, 'gh.json'), GRAVEYARD_GIT_PUSH_CMD: `"${process.execPath}" "${join(process.cwd(), 'scripts/fakes/git-push.mjs')}"`, GRAVEYARD_TIRION_BIN: tirion, TIRION_TEST_SLEEP: '1' }, stdio: 'ignore' });
+  const child = spawn(process.execPath, [join(process.cwd(), 'src/cli.mjs'), 'night', '--repo', repoDir, '--test-cmd', 'node --test "test/**/*.test.mjs"', '--test-file-cmd', 'node --test {files}', '--state-dir', stateDir, '--gh-repo', 'fixture/repo'], { cwd: dir, env: { ...process.env, GRAVEYARD_SCRIPTED_MODEL: '1', GRAVEYARD_FAKE_SONAR: '1', GRAVEYARD_GH_BIN: join(process.cwd(), 'scripts/fakes/gh.mjs'), GRAVEYARD_GH_STATE: join(dir, 'gh.json'), GRAVEYARD_GIT_PUSH_CMD: `"${process.execPath}" "${join(process.cwd(), 'scripts/fakes/git-push.mjs')}"`, GRAVEYARD_TIRION_BIN: tirion, TIRION_TEST_SLEEP: '1' }, stdio: 'ignore' });
   // Subscribe before polling or signalling: exit may precede either await.
   let finished = false;
   let outcome;

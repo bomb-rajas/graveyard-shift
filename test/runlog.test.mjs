@@ -29,7 +29,7 @@ test('run log appends timestamped JSON events without rewriting prior lines', as
   const fixture = await makeFixture(join(dir, 'repo'));
   const ledger = await openLedger(join(dir, 'ledger.json'));
   const deps = { repoDir: fixture.repoDir, stateDir: join(dir, '.work'), ledger, dryRun: true,
-    testCmd: 'node --test test/', testFileCmd: 'node --test {files}', buildCmd: '',
+    testCmd: 'node --test "test/**/*.test.mjs"', testFileCmd: 'node --test {files}', buildCmd: '',
     classify: async () => true, runLog: async () => {},
     exorcist: async () => ({ ok: false, testFiles: [] }) };
   const result = await runZombie(fixture.protectedSha, deps);
@@ -52,7 +52,7 @@ test('workflow only publishes judge-approved fixture tests and persists the PR t
   t.after(() => { if (oldState === undefined) delete process.env.GRAVEYARD_GH_STATE; else process.env.GRAVEYARD_GH_STATE = oldState; if (oldPush === undefined) delete process.env.GRAVEYARD_GIT_PUSH_CMD; else process.env.GRAVEYARD_GIT_PUSH_CMD = oldPush; });
   const ledger = await openLedger(join(stateDir, 'ledger.json'));
   let gateCalls = 0;
-  const result = await runZombie(fixture.walkingSha, { repoDir: fixture.repoDir, stateDir, ledger, commit: { sha: fixture.walkingSha, subject: 'fix: clamp lower bound' }, testCmd: 'node --test test/', testFileCmd: 'node --test {files}', classify: async () => true, runLog: async () => {}, ghRepo: 'fixture/repo', ghBin: join(process.cwd(), 'scripts/fakes/gh.mjs'), waitGate: async () => (++gateCalls === 1 ? { status: 'ERROR', conditions: [{ metricKey: 'coverage', status: 'ERROR' }] } : { status: 'OK', conditions: [] }), exorcist: async ({ branchDir, attempt }) => { const testPath = `test/killing-${attempt}.test.mjs`; await writeFile(join(branchDir, testPath), "import test from 'node:test'; import assert from 'node:assert/strict'; import { clamp } from '../src/math.mjs'; test('lower clamp', () => assert.equal(clamp(-2, 0, 10), 0));"); return { ok: true, testFiles: [testPath] }; } });
+  const result = await runZombie(fixture.walkingSha, { repoDir: fixture.repoDir, stateDir, ledger, commit: { sha: fixture.walkingSha, subject: 'fix: clamp lower bound' }, testCmd: 'node --test "test/**/*.test.mjs"', testFileCmd: 'node --test {files}', classify: async () => true, runLog: async () => {}, ghRepo: 'fixture/repo', ghBin: join(process.cwd(), 'scripts/fakes/gh.mjs'), waitGate: async () => (++gateCalls === 1 ? { status: 'ERROR', conditions: [{ metricKey: 'coverage', status: 'ERROR' }] } : { status: 'OK', conditions: [] }), exorcist: async ({ branchDir, attempt }) => { const testPath = `test/killing-${attempt}.test.mjs`; await writeFile(join(branchDir, testPath), "import test from 'node:test'; import assert from 'node:assert/strict'; import { clamp } from '../src/math.mjs'; test('lower clamp', () => assert.equal(clamp(-2, 0, 10), 0));"); return { ok: true, testFiles: [testPath] }; } });
   assert.equal(result.state, 'buried');
   assert.equal(gateCalls, 2);
   assert.equal(ledger.get(fixture.walkingSha).pr.number, 1);

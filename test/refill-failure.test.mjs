@@ -29,7 +29,7 @@ test('max-zombies 0 skips fix commits and proceeds directly to refill', async (t
   process.env.GRAVEYARD_STRYKER_CMD = join(oldCwd, 'test/helpers/fake-stryker.mjs');
   t.after(() => { process.chdir(oldCwd); if (oldStryker === undefined) delete process.env.GRAVEYARD_STRYKER_CMD; else process.env.GRAVEYARD_STRYKER_CMD = oldStryker; });
   process.chdir(dir);
-  const options = parseArgs(['--repo', repoDir, '--test-cmd', 'node --test test/', '--test-file-cmd', 'node --test {files}', '--dry-run', '--refill', '--mutate', 'src/**/*.mjs', '--state-dir', stateDir, '--max-zombies', '0']);
+  const options = parseArgs(['--repo', repoDir, '--test-cmd', 'node --test "test/**/*.test.mjs"', '--test-file-cmd', 'node --test {files}', '--dry-run', '--refill', '--mutate', 'src/**/*.mjs', '--state-dir', stateDir, '--max-zombies', '0']);
   await night(options);
   const files = (await (await import('node:fs/promises')).readdir(join(dir, 'runs'))).filter((file) => file.endsWith('.log'));
   const logs = await readFile(join(dir, 'runs', files[0]), 'utf8');

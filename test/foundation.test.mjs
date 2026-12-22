@@ -20,7 +20,7 @@ test('fixture walking fix is dug and the reverse patch leaves tests passing', as
   const { repoDir, walkingSha } = await makeFixture(join(dir, 'fixture'));
   const dug = await digZombie(repoDir, walkingSha, join(dir, 'work'));
   assert.equal(dug.status, 'dug');
-  const result = await examine(dug.worktree, ['node', '--test', 'test/']);
+  const result = await examine(dug.worktree, ['node', '--test', 'test/**/*.test.mjs']);
   assert.equal(result.walking, true);
   assert.equal(result.code, 0);
   assert.ok(result.logTail.length <= 4000);
@@ -31,7 +31,7 @@ test('protected fix is dug but existing tests fail against its reverse patch', a
   const { repoDir, protectedSha } = await makeFixture(join(dir, 'fixture'));
   const dug = await digZombie(repoDir, protectedSha, join(dir, 'work'));
   assert.equal(dug.status, 'dug');
-  const result = await examine(dug.worktree, ['node', '--test', 'test/']);
+  const result = await examine(dug.worktree, ['node', '--test', 'test/**/*.test.mjs']);
   assert.equal(result.walking, false);
   assert.notEqual(result.code, 0);
 });
@@ -177,7 +177,7 @@ test('ledger serializes concurrent writes and recovers corrupt files', async (t)
 test('baseline runs against a prepared clean HEAD worktree', async (t) => {
   const dir = await sandbox(t);
   const { repoDir } = await makeFixture(join(dir, 'fixture'));
-  const result = await baseline(repoDir, [process.execPath, '--test', 'test/'], { timeoutMs: 5000 });
+  const result = await baseline(repoDir, [process.execPath, '--test', 'test/**/*.test.mjs'], { timeoutMs: 5000 });
   assert.equal(result.ok, true);
   assert.equal(result.code, 0);
   assert.ok(result.durationMs >= 0);
