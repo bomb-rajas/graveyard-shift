@@ -231,7 +231,7 @@ export async function night(options) {
     if (tirionCalls >= options.maxTirionCalls) { await stopTirion('tirion_budget_spent'); continue; }
     if (fixCommit) calls += 1;
     await log('zombie_start', { sha: commit.sha, subject: commit.subject });
-    const result = await runZombie(commit.sha, { repoDir, stateDir, ledger, commit, testCmd: options.testCmd, testFileCmd: options.testFileCmd, testDir: options.testDir, buildCmd: options.buildCmd ?? '', dryRun: Boolean(options.dryRun), maxModelUsd: options.maxModelUsd, runLog: log, ghRepo: options.ghRepo, sonarProject: options.sonarProject, ghBin: process.env.GRAVEYARD_GH_BIN, tirionBin: process.env.GRAVEYARD_TIRION_BIN, maxTirionCalls: options.maxTirionCalls, consumeTirionCall: consumeSlot, waitGate: async (_sha, pr) => {
+    const result = await runZombie(commit.sha, { repoDir, stateDir, ledger, commit, testCmd: options.testCmd, testFileCmd: options.testFileCmd, testDir: options.testDir, buildCmd: options.buildCmd ?? '', dryRun: Boolean(options.dryRun), maxModelUsd: options.maxModelUsd, runLog: log, ghRepo: options.ghRepo, sonarProject: options.sonarProject, ghBin: process.env.GRAVEYARD_GH_BIN, tirionBin: process.env.GRAVEYARD_TIRION_BIN, maxTirionCalls: options.maxTirionCalls, consumeTirionCall: consumeSlot, signal: interruption.signal, waitGate: async (_sha, pr) => {
       if (process.env.GRAVEYARD_FAKE_SONAR === '1') return { status: 'OK', conditions: [] };
       const projectKey = options.sonarProject;
       if (!projectKey) throw new Error('--sonar-project is required for live publish');
