@@ -180,7 +180,12 @@ export function zombieWorkflow(deps) {
         return true;
       };
       if (interrupted()) return { skip: true, reason: 'interrupted' };
-      const dug = await materializeZombie(deps, sha);
+      let dug;
+      try { dug = await materializeZombie(deps, sha); } catch (error) {
+        // A signal kills the worktree rebuild's git command: that failure is the interruption, not a step failure for the Coroner.
+        if (interrupted()) return { skip: true, reason: 'interrupted' };
+        throw error;
+      }
       if (interrupted()) return { skip: true, reason: 'interrupted' };
       const result = await examine(dug.worktree, deps.testCmd, { buildCmd: deps.buildCmd, timeoutMs: deps.timeoutMs });
       if (interrupted()) return { skip: true, reason: 'interrupted' };

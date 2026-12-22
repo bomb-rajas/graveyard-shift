@@ -287,3 +287,55 @@ test('a checkpoint saved after an interrupted examine still leads to a new exami
   await runZombie(sha, { ...deps, testCmd: 'true', consumeTirionCall: () => 'hours' });
   assert.equal(ledger.get(sha).state, 'examined');
 });
+
+// Reverts the fixture's clamp fix at HEAD, so applying it to a fresh worktree is a real change.
+const MUTANT_PATCH = ['--- a/src/math.mjs', '+++ b/src/math.mjs', '@@ -1,3 +1,3 @@', ' export function clamp(value, min, max) {', '-  return Math.min(max, Math.max(min, value));', '+  return Math.min(max, value);', ' }', ''].join(LF);
+
+// A dug mutant whose patch applies on dig's rebuild. Its second git apply, examine's rebuild, hangs when hang is set and fails otherwise.
+async function mutantZombie(t, { hang }) {
+  const { sha, ledger, deps } = await fixtureZombie(t);
+  const dir = await setupDir(t, 'graveyard-mutant-rebuild-');
+  const patch = join(dir, 'mutant.patch');
+  await writeFile(patch, MUTANT_PATCH);
+  await ledger.set(sha, { id: sha, sha, state: 'dug', kind: 'mutant', subject: 'mutant: ArithmeticOperator in src/math.mjs:2', patch, file: 'src/math.mjs', line: 2 });
+  const count = join(dir, 'apply-count');
+  const marker = join(dir, 'rebuild-marker');
+  const pidFile = join(dir, 'rebuild-pid');
+  const realGit = (await run('sh', ['-c', 'command -v git'])).stdout.trim();
+  const rebuild = hang ? `echo $$ > "${pidFile}"; : > "${marker}"; exec sleep 600` : 'echo "patch does not apply" >&2; exit 1';
+  const bin = await fakeBin(dir, { git: ['case "$*" in', `  apply*) n=$(cat "${count}" 2>/dev/null || echo 0); n=$((n + 1)); echo "$n" > "${count}"; if [ "$n" -ge 2 ]; then ${rebuild}; fi ;;`, 'esac', `exec "${realGit}" "$@"`].join(LF) });
+  await withEnv(t, dir, { PATH: `${bin}${process.platform === 'win32' ? ';' : ':'}${process.env.PATH}` });
+  t.after(async () => {
+    try { const pid = Number(await readFile(pidFile, 'utf8')); if (alive(pid)) process.kill(pid, 'SIGKILL'); } catch {}
+  });
+  return { sha, ledger, deps, count, marker };
+}
+
+// SIGTERM during the examine rebuild of a dug mutant: the failed rebuild is the interruption, so the zombie stays dug and the Coroner is never asked.
+test('a signal during a dug mutant examine rebuild leaves it dug and never asks the Coroner', { timeout: 180000 }, async (t) => {
+  const { sha, ledger, deps, count, marker } = await mutantZombie(t, { hang: true });
+  const coroner = [];
+  const controller = new AbortController();
+  const pending = runZombie(sha, { ...deps, signal: controller.signal, coroner: async (failure) => { coroner.push(failure); return 'cause: rebuild killed; decision: skip'; }, consumeTirionCall: () => 'hours' });
+  await waitUntil(() => exists(marker), 'the examine rebuild never started');
+  assert.equal((await readFile(count, 'utf8')).trim(), '2', 'the rebuild running is examine\'s, after dig\'s rebuild');
+  controller.abort();
+  await killAll(1000);
+  const result = await pending;
+  assert.equal(result.stopTirion, 'interrupted');
+  assert.equal(ledger.get(sha).state, 'dug', JSON.stringify(ledger.get(sha)));
+  assert.equal(ledger.get(sha).reason, undefined);
+  assert.deepEqual(coroner, []);
+});
+
+// Without a signal, the same failed examine rebuild is a step failure: the Coroner's skip ends the zombie skipped.
+test('a failed dug mutant examine rebuild without a signal still reaches the Coroner and ends skipped', { timeout: 180000 }, async (t) => {
+  const { sha, ledger, deps, count } = await mutantZombie(t, { hang: false });
+  const coroner = [];
+  await runZombie(sha, { ...deps, coroner: async (failure) => { coroner.push(failure); return 'cause: rebuild failed; decision: skip'; }, consumeTirionCall: () => 'hours' });
+  assert.equal((await readFile(count, 'utf8')).trim(), '2', 'the failing rebuild is examine\'s, after dig\'s rebuild');
+  assert.equal(coroner.length, 1);
+  assert.equal(coroner[0].step, 'examine');
+  assert.equal(ledger.get(sha).state, 'skipped');
+  assert.equal(ledger.get(sha).reason, 'coroner:rebuild failed');
+});
