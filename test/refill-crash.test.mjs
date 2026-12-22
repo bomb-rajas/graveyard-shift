@@ -7,13 +7,13 @@ import { makeFixture } from '../fixtures/make-fixture.mjs';
 import { night, parseArgs, splitRanges } from '../src/cli.mjs';
 import { run } from '../src/exec.mjs';
 import { writeReport } from '../src/undertaker.mjs';
+import { sleep } from './helpers/night.mjs';
 
 const ENV_KEYS = ['GRAVEYARD_STRYKER_CMD', 'GRAVEYARD_CRASH_MATCH', 'GRAVEYARD_HANG_MATCH', 'GRAVEYARD_WORKER_PIDS', 'GRAVEYARD_NO_SAY'];
 const TEST_CMD = 'node --test "test/**/*.test.mjs"';
 const THREE = 'src/math.mjs:1-100,src/math.mjs:101-200,src/math.mjs:201-300';
 
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (error) { return error.code === 'EPERM'; } };
-const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function workerPids(dir) {
   const text = await readFile(join(dir, 'worker-pids.txt'), 'utf8').catch(() => '');
@@ -23,7 +23,7 @@ async function workerPids(dir) {
 async function assertWorkersGone(dir) {
   const pids = await workerPids(dir);
   assert.ok(pids.length > 0, 'the crashing range must have started a grandchild');
-  for (let i = 0; i < 30 && pids.some(alive); i += 1) await pause(100);
+  for (let i = 0; i < 30 && pids.some(alive); i += 1) await sleep(100);
   assert.deepEqual(pids.filter(alive), []);
 }
 
@@ -84,7 +84,7 @@ test('killGroupOnExit returns once the child exits and kills a grandchild that h
   assert.equal(result.code, 0);
   assert.equal(result.timedOut, false);
   const pid = Number(result.stdout.trim());
-  for (let i = 0; i < 30 && alive(pid); i += 1) await pause(100);
+  for (let i = 0; i < 30 && alive(pid); i += 1) await sleep(100);
   assert.equal(alive(pid), false);
 });
 

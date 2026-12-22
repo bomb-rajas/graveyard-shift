@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { access, chmod, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, chmod, readFile, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { makeFixture } from '../fixtures/make-fixture.mjs';
 import { night, parseArgs } from '../src/cli.mjs';
@@ -11,68 +10,14 @@ import { openLedger } from '../src/ledger.mjs';
 import { refill } from '../src/refill.mjs';
 import { createTirionPacer, readBudget } from '../src/pace.mjs';
 import { runZombie } from '../src/workflow.mjs';
+import { ROOT, LF, TERMINAL, TEST_CMD, SURVIVOR_SOURCE, sleep, alive, startedPids, setupDir, withEnv, fakeBin, nightEvents, fixtureZombie, killing, passing, slotsOf, okGate } from './helpers/night.mjs';
 
-const ROOT = process.cwd();
-const LF = String.fromCharCode(10);
-const TERMINAL = ['buried', 'at_large', 'skipped'];
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (error) { if (error.code === 'ESRCH') return false; throw error; } };
-async function startedPids(path) {
-  try { return (await readFile(path, 'utf8')).split(LF).filter(Boolean).map(Number); } catch (error) { if (error.code === 'ENOENT') return []; throw error; }
-}
-const TEST_CMD = `node --test 'test/**/*.test.mjs'`;
-const SURVIVOR_SOURCE = [
-  "import { mkdir, writeFile } from 'node:fs/promises';",
-  'const config = (await import(`file://${process.argv.at(-1)}`)).default;',
-  "const survivor = !config.mutate[0].startsWith('src/second/');",
-  "const files = survivor ? { 'src/math.mjs': { mutants: [{ id: 1, mutatorName: 'ArithmeticOperator', location: { start: { line: 2, column: 10 }, end: { line: 2, column: 46 } }, replacement: 'Math.min(max, value)', status: 'Survived' }] } } : {};",
-  "await mkdir('reports/mutation', { recursive: true });",
-  "await writeFile('reports/mutation/mutation.json', JSON.stringify({ files }));",
-].join(LF);
 const COUNTING_STRYKER = [
   "import { appendFile, mkdir, writeFile } from 'node:fs/promises';",
   "await appendFile(process.env.STRYKER_RUNS, 'run' + String.fromCharCode(10));",
   "await mkdir('reports/mutation', { recursive: true });",
   "await writeFile('reports/mutation/mutation.json', JSON.stringify({ files: {} }));",
 ].join(LF);
-
-async function setupDir(t, name) {
-  const dir = await mkdtemp(join(tmpdir(), name));
-  t.after(() => rm(dir, { recursive: true, force: true }));
-  return dir;
-}
-
-// Sets env values (undefined deletes), changes into dir for runs/ output, and restores both afterwards.
-async function withEnv(t, dir, values) {
-  const saved = {};
-  for (const key of Object.keys(values)) saved[key] = process.env[key];
-  t.after(() => {
-    process.chdir(ROOT);
-    for (const [key, value] of Object.entries(saved)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
-  });
-  for (const [key, value] of Object.entries(values)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
-  process.chdir(dir);
-}
-
-// A directory of fake commands (shell scripts) to put first on PATH.
-async function fakeBin(dir, commands) {
-  const bin = join(dir, 'fake-bin');
-  await mkdir(bin, { recursive: true });
-  for (const [name, body] of Object.entries(commands)) {
-    const path = join(bin, name);
-    await writeFile(path, `#!/bin/sh${LF}${body}${LF}`);
-    await chmod(path, 0o755);
-  }
-  return bin;
-}
-
-async function nightEvents(dir) {
-  const names = (await readdir(join(dir, 'runs'))).filter((name) => name.startsWith('night-') && !name.startsWith('night-interrupted-') && name.endsWith('.log')).sort();
-  const name = names.at(-1);
-  if (!name) return [];
-  const text = await readFile(join(dir, 'runs', name), 'utf8');
-  return text.trim().split(LF).map((line) => JSON.parse(line));
-}
 
 // The pacer's wait is cut short by the signal: the slot is never released.
 test('an aborted pacer wait returns interrupted, leaves budget.json alone and logs no slot', async (t) => {
@@ -167,40 +112,6 @@ test('next slot past the deadline plus failing setup logs refill_unavailable in 
   assert.deepEqual(events.filter((e) => e.event === 'stop').map((e) => e.reason), ['refill_unavailable']);
 });
 
-// Fixture-backed workflow runs, as in test/pace.test.mjs: a slot of 'interrupted' must leave the zombie resumable.
-async function fixtureZombie(t) {
-  const dir = await mkdtemp(join(tmpdir(), 'graveyard-workflow-slot-'));
-  t.after(() => rm(dir, { recursive: true, force: true }));
-  const fixture = await makeFixture(join(dir, 'repo'));
-  const stateDir = join(dir, 'state');
-  const ledger = await openLedger(join(stateDir, 'ledger.json'));
-  const events = [];
-  const oldGh = process.env.GRAVEYARD_GH_STATE; const oldPush = process.env.GRAVEYARD_GIT_PUSH_CMD;
-  process.env.GRAVEYARD_GH_STATE = join(dir, 'gh-state.json');
-  process.env.GRAVEYARD_GIT_PUSH_CMD = `"${process.execPath}" "${join(ROOT, 'scripts/fakes/git-push.mjs')}"`;
-  t.after(() => {
-    if (oldGh === undefined) delete process.env.GRAVEYARD_GH_STATE; else process.env.GRAVEYARD_GH_STATE = oldGh;
-    if (oldPush === undefined) delete process.env.GRAVEYARD_GIT_PUSH_CMD; else process.env.GRAVEYARD_GIT_PUSH_CMD = oldPush;
-  });
-  const deps = {
-    repoDir: fixture.repoDir, stateDir, ledger, commit: { sha: fixture.walkingSha, subject: 'fix: clamp lower bound' },
-    testCmd: 'node --test "test/**/*.test.mjs"', testFileCmd: 'node --test {files}', classify: async () => true,
-    dryRun: false, ghRepo: 'fixture/repo', ghBin: join(ROOT, 'scripts/fakes/gh.mjs'),
-    runLog: async (event, data) => events.push({ event, data }),
-  };
-  return { sha: fixture.walkingSha, ledger, events, deps };
-}
-const KILL = "import test from 'node:test'; import assert from 'node:assert/strict'; import { clamp } from '../src/math.mjs'; test('lower clamp', () => assert.equal(clamp(-2, 0, 10), 0));\n";
-const killing = async ({ branchDir }) => {
-  await writeFile(join(branchDir, 'test/pace-kill.test.mjs'), KILL);
-  return { ok: true, testFiles: ['test/pace-kill.test.mjs'] };
-};
-const passing = async ({ branchDir }) => {
-  await writeFile(join(branchDir, 'test/pace-pass.test.mjs'), "import test from 'node:test'; test('passes', () => {});\n");
-  return { ok: true, testFiles: ['test/pace-pass.test.mjs'] };
-};
-const slotsOf = (...slots) => async () => slots.shift();
-const okGate = async () => ({ status: 'OK', conditions: [] });
 
 test('an interrupted gate fix leaves the zombie judged with its PR open and no gate error', { timeout: 180000 }, async (t) => {
   const { sha, ledger, events, deps } = await fixtureZombie(t);
@@ -240,7 +151,10 @@ test('a signal before a due slot opens no slot, spawns no Tirion and keeps the z
   await withEnv(t, dir, { GRAVEYARD_STRYKER_CMD: survivor, GRAVEYARD_SCRIPTED_MODEL: '1', GRAVEYARD_FAKE_SONAR: '1', GRAVEYARD_NO_SAY: '1', GRAVEYARD_GH_BIN: join(ROOT, 'scripts/fakes/gh.mjs'), GRAVEYARD_GH_STATE: join(dir, 'gh-state.json'), GRAVEYARD_TIRION_BIN: tirion, GRAVEYARD_GIT_PUSH_CMD: `"${process.execPath}" "${join(ROOT, 'scripts/fakes/git-push.mjs')}"` });
   await refill({ repoDir, stateDir, testCmd: TEST_CMD, mutate: ['src/**/*.mjs'], ledger: await openLedger(join(stateDir, 'ledger.json')), maxMutants: 10 });
   const budgetPath = join(stateDir, 'budget.json');
-  await writeFile(budgetPath, JSON.stringify({ calls: 1, lastCallAt: Date.now() }));
+  const PACE_MS = 10 * 60000;
+  // The slot falls due 15 s after the CLI starts: lastCallAt plus the 10-minute pace.
+  const dueAt = Date.now() + 15000;
+  await writeFile(budgetPath, JSON.stringify({ calls: 1, lastCallAt: dueAt - PACE_MS }));
   const before = await readFile(budgetPath, 'utf8');
   const child = spawn(process.execPath, [join(ROOT, 'src/cli.mjs'), 'night', '--repo', repoDir, '--test-cmd', TEST_CMD, '--test-file-cmd', 'node --test {files}', '--state-dir', stateDir, '--gh-repo', 'fixture/repo', '--max-zombies', '0', '--hours', '1', '--tirion-pace-minutes', '10', '--refill', '--mutate', 'src/**/*.mjs,src/second/**/*.mjs'], {
     cwd: dir,
@@ -253,9 +167,12 @@ test('a signal before a due slot opens no slot, spawns no Tirion and keeps the z
     for (const pid of await startedPids(startLog)) { try { process.kill(pid, 'SIGKILL'); } catch {} }
     if (!exited) child.kill('SIGKILL');
   });
-  const until = Date.now() + 60000;
-  while (!exited && (await startedPids(startLog)).length < 1 && Date.now() < until) await sleep(50);
-  assert.equal((await startedPids(startLog)).length, 1, 'refill is running while the slot is pending');
+  // Send SIGTERM 2.5 s before the slot falls due, once the fake Stryker is running.
+  const signalAt = dueAt - 2500;
+  while (!exited && (await startedPids(startLog)).length < 1 && Date.now() < signalAt) await sleep(50);
+  assert.equal(exited, false, 'night exited before the signal');
+  assert.ok((await startedPids(startLog)).length >= 1, `fake Stryker was not running 2.5 s before the slot fell due (${new Date(dueAt).toISOString()}), so the signal cannot be shown to beat the slot`);
+  await sleep(Math.max(0, signalAt - Date.now()));
   assert.ok(child.kill('SIGTERM'));
   const code = await Promise.race([exit, sleep(15000).then(() => { throw new Error('night did not exit after the signal'); })]);
   assert.equal(code, 130);

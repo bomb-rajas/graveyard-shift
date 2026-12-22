@@ -1,60 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { access, chmod, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { makeFixture } from '../fixtures/make-fixture.mjs';
 import { openLedger } from '../src/ledger.mjs';
 import { refill } from '../src/refill.mjs';
 import { night, parseArgs } from '../src/cli.mjs';
-
-const ROOT = process.cwd();
-const LF = String.fromCharCode(10);
-const TEST_CMD = `node --test 'test/**/*.test.mjs'`;
-const TERMINAL = ['buried', 'at_large', 'skipped'];
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-const SURVIVOR_SOURCE = [
-  "import { mkdir, writeFile } from 'node:fs/promises';",
-  'const config = (await import(`file://${process.argv.at(-1)}`)).default;',
-  "const survivor = !config.mutate[0].startsWith('src/second/');",
-  "const files = survivor ? { 'src/math.mjs': { mutants: [{ id: 1, mutatorName: 'ArithmeticOperator', location: { start: { line: 2, column: 10 }, end: { line: 2, column: 46 } }, replacement: 'Math.min(max, value)', status: 'Survived' }] } } : {};",
-  "await mkdir('reports/mutation', { recursive: true });",
-  "await writeFile('reports/mutation/mutation.json', JSON.stringify({ files }));",
-].join(LF);
-
-async function setupDir(t, name) {
-  const dir = await mkdtemp(join(tmpdir(), name));
-  t.after(() => rm(dir, { recursive: true, force: true }));
-  return dir;
-}
-
-// Sets env values (undefined deletes), changes into dir for runs/ output, and restores both afterwards.
-async function withEnv(t, dir, values) {
-  const saved = {};
-  for (const key of Object.keys(values)) saved[key] = process.env[key];
-  t.after(() => {
-    process.chdir(ROOT);
-    for (const [key, value] of Object.entries(saved)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
-  });
-  for (const [key, value] of Object.entries(values)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
-  process.chdir(dir);
-}
-
-async function nightEvents(dir) {
-  const names = (await readdir(join(dir, 'runs'))).filter((name) => name.startsWith('night-') && !name.startsWith('night-interrupted-') && name.endsWith('.log')).sort();
-  const name = names.at(-1);
-  if (!name) return [];
-  const text = await readFile(join(dir, 'runs', name), 'utf8');
-  return text.trim().split(LF).map((line) => JSON.parse(line));
-}
-
-async function startedPids(path) {
-  try { return (await readFile(path, 'utf8')).split(LF).filter(Boolean).map(Number); } catch (error) { if (error.code === 'ENOENT') return []; throw error; }
-}
-
-const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (error) { if (error.code === 'ESRCH') return false; throw error; } };
+import { run } from '../src/exec.mjs';
+import { ROOT, LF, TEST_CMD, TERMINAL, SURVIVOR_SOURCE, alive, setupDir, withEnv, fakeBin, nightEvents, startedPids, sleep } from './helpers/night.mjs';
 
 // A live (non-dry) night whose only zombie is a queued mutant, and whose Tirion slot is past the deadline.
 async function hoursNight(t, extra) {
@@ -186,4 +140,30 @@ test('a refill.json that is not valid JSON stops the night before any zombie, na
   const options = parseArgs(['--repo', repoDir, '--test-cmd', TEST_CMD, '--test-file-cmd', 'node --test {files}', '--state-dir', stateDir, '--dry-run', '--refill', '--mutate', 'src/**/*.mjs', '--max-zombies', '0']);
   await assert.rejects(night(options), (error) => error.message.includes(refillPath));
   assert.equal(await readFile(refillPath, 'utf8'), '{"nextGlob": 1,');
+});
+
+// A signal while a scratch worktree add is failing: the refill stops before the next add and records no range.
+test('a signal during a failing scratch worktree add starts no second add and writes no refill entry', { timeout: 60000 }, async (t) => {
+  const dir = await setupDir(t, 'graveyard-scratch-signal-');
+  const survivor = join(dir, 'survivor-stryker.mjs');
+  await writeFile(survivor, SURVIVOR_SOURCE);
+  const { repoDir } = await makeFixture(join(dir, 'repo'));
+  const stateDir = join(dir, 'state');
+  const addLog = join(dir, 'scratch-adds.log');
+  const realGit = (await run('sh', ['-c', 'command -v git'])).stdout.trim();
+  // Each scratch add logs itself, hangs for a second, then fails; every other git call passes through.
+  const bin = await fakeBin(dir, { git: `case "$*" in "worktree add"*stryker-scratch*) echo add >> "${addLog}"; sleep 1; echo "fake add failure" >&2; exit 1;; esac${LF}exec "${realGit}" "$@"` });
+  await withEnv(t, dir, { GRAVEYARD_STRYKER_CMD: survivor, PATH: `${bin}:${process.env.PATH}` });
+  const addCount = async () => (await readFile(addLog, 'utf8').catch(() => '')).split(LF).filter(Boolean).length;
+  const controller = new AbortController();
+  const refilling = refill({ repoDir, stateDir, testCmd: TEST_CMD, mutate: ['src/**/*.mjs'], maxMutants: 1, signal: controller.signal }).then(() => null, (caught) => caught);
+  const until = Date.now() + 60000;
+  while ((await addCount()) < 1 && Date.now() < until) await sleep(20);
+  assert.equal(await addCount(), 1, 'the first scratch add started');
+  controller.abort();
+  const error = await refilling;
+  assert.ok(error, 'refill rejects');
+  assert.match(error.message, /refill interrupted; nothing recorded/);
+  assert.equal(await addCount(), 1, 'no second scratch add starts after the signal');
+  await assert.rejects(access(join(stateDir, 'refill.json')), { code: 'ENOENT' });
 });

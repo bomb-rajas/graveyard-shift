@@ -87,6 +87,7 @@ export async function refill({ repoDir, stateDir, testCmd, buildCmd = '', mutate
   const scratch = join(stateDir, 'stryker-scratch');
   // Stryker has run: only this step is retried, and exhausting it ends the refill without running Stryker again.
   for (let tries = 1; ; tries += 1) {
+    if (signal?.aborted) throw new Error('refill interrupted; nothing recorded');
     await rm(scratch, { recursive: true, force: true });
     const added = await run('git', ['worktree', 'add', '--detach', scratch, 'HEAD'], { cwd: clone, timeoutMs: 120000 });
     let failure = ok(added) ? undefined : new Error(`could not prepare mutant scratch worktree: ${added.stderr}`);
