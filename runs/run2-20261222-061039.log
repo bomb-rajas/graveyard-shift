@@ -1,0 +1,9 @@
+{"ts":"2026-12-22T06:10:49.396Z","event":"zombie_start","sha":"69b305d8a243c1ae9e0982dbe67217ab2bb9474b","subject":"fix: improve range parsing performance (#918)"}
+{"ts":"2026-12-22T06:10:50.947Z","event":"step_done","sha":"69b305d8a243c1ae9e0982dbe67217ab2bb9474b","step":"classify"}
+{"ts":"2026-12-22T06:10:50.981Z","event":"zombie_done","sha":"69b305d8a243c1ae9e0982dbe67217ab2bb9474b","state":"skipped","reason":"not_behaviour_fix"}
+{"ts":"2026-12-22T06:10:50.981Z","event":"zombie_start","sha":"9c8692ae05416e9dbe88d95ffe2b80e6964550fe","subject":"fix: include prereleases in tilde range lower bound with includePrerelease (#878)"}
+{"ts":"2026-12-22T06:10:52.109Z","event":"step_done","sha":"9c8692ae05416e9dbe88d95ffe2b80e6964550fe","step":"classify"}
+{"ts":"2026-12-22T06:10:52.142Z","event":"step_done","sha":"9c8692ae05416e9dbe88d95ffe2b80e6964550fe","step":"dig"}
+{"ts":"2026-12-22T06:10:56.946Z","event":"step_done","sha":"9c8692ae05416e9dbe88d95ffe2b80e6964550fe","step":"examine"}
+{"ts":"2026-12-22T06:10:56.984Z","event":"zombie_done","sha":"9c8692ae05416e9dbe88d95ffe2b80e6964550fe","state":"skipped","reason":"not_walking"}
+{"ts":"2026-12-22T06:10:56.984Z","event":"zombie_start","sha":"e583226b165edd6530502cf731eda334527af6fe","subject":"fix: reject numeric segments after x-ranges"}

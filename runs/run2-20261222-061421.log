@@ -1,0 +1,542 @@
+{"ts":"2026-12-22T06:14:30.533Z","event":"zombie_start","sha":"e583226b165edd6530502cf731eda334527af6fe","subject":"fix: reject numeric segments after x-ranges"}
+{"ts":"2026-12-22T06:14:35.964Z","event":"step_done","sha":"e583226b165edd6530502cf731eda334527af6fe","step":"classify"}
+{"ts":"2026-12-22T06:14:35.997Z","event":"step_done","sha":"e583226b165edd6530502cf731eda334527af6fe","step":"dig"}
+{"ts":"2026-12-22T06:14:40.498Z","event":"step_done","sha":"e583226b165edd6530502cf731eda334527af6fe","step":"examine"}
+{"ts":"2026-12-22T06:14:40.528Z","event":"zombie_done","sha":"e583226b165edd6530502cf731eda334527af6fe","state":"skipped","reason":"not_walking"}
+{"ts":"2026-12-22T06:14:40.528Z","event":"zombie_start","sha":"046da7f527cc72a482b5dea8cb59392be65bf186","subject":"fix: align caret includePrerelease lower bounds (#872)"}
+{"ts":"2026-12-22T06:14:50.942Z","event":"step_done","sha":"046da7f527cc72a482b5dea8cb59392be65bf186","step":"classify"}
+{"ts":"2026-12-22T06:14:50.978Z","event":"step_done","sha":"046da7f527cc72a482b5dea8cb59392be65bf186","step":"dig"}
+{"ts":"2026-12-22T06:14:55.559Z","event":"step_done","sha":"046da7f527cc72a482b5dea8cb59392be65bf186","step":"examine"}
+{"ts":"2026-12-22T06:14:55.583Z","event":"zombie_done","sha":"046da7f527cc72a482b5dea8cb59392be65bf186","state":"skipped","reason":"not_walking"}
+{"ts":"2026-12-22T06:14:55.583Z","event":"zombie_start","sha":"bea6028694a75e840f48b288ac019e9644cfe6e8","subject":"fix: increment dotted prerelease identifiers (#870)"}
+{"ts":"2026-12-22T06:15:02.479Z","event":"step_done","sha":"bea6028694a75e840f48b288ac019e9644cfe6e8","step":"classify"}
+{"ts":"2026-12-22T06:15:02.512Z","event":"step_done","sha":"bea6028694a75e840f48b288ac019e9644cfe6e8","step":"dig"}
+{"ts":"2026-12-22T06:15:06.842Z","event":"step_done","sha":"bea6028694a75e840f48b288ac019e9644cfe6e8","step":"examine"}
+{"ts":"2026-12-22T06:15:06.867Z","event":"zombie_done","sha":"bea6028694a75e840f48b288ac019e9644cfe6e8","state":"skipped","reason":"not_walking"}
+{"ts":"2026-12-22T06:15:06.867Z","event":"zombie_start","sha":"17aa702d91166472b197a2ea768f085083bee2e4","subject":"fix: strip build metadata before comparator trimming (#869)"}
+{"ts":"2026-12-22T06:15:07.822Z","event":"step_done","sha":"17aa702d91166472b197a2ea768f085083bee2e4","step":"classify"}
+{"ts":"2026-12-22T06:15:07.856Z","event":"step_done","sha":"17aa702d91166472b197a2ea768f085083bee2e4","step":"dig"}
+{"ts":"2026-12-22T06:15:07.883Z","event":"zombie_done","sha":"17aa702d91166472b197a2ea768f085083bee2e4","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T06:15:07.883Z","event":"zombie_start","sha":"5f3ca133e040210b6ea80c350a1d61d9da02e722","subject":"fix: handle prerelease bounds in subset (#867)"}
+{"ts":"2026-12-22T06:15:15.940Z","event":"step_done","sha":"5f3ca133e040210b6ea80c350a1d61d9da02e722","step":"classify"}
+{"ts":"2026-12-22T06:15:15.975Z","event":"step_done","sha":"5f3ca133e040210b6ea80c350a1d61d9da02e722","step":"dig"}
+{"ts":"2026-12-22T06:15:20.226Z","event":"step_done","sha":"5f3ca133e040210b6ea80c350a1d61d9da02e722","step":"examine"}
+{"ts":"2026-12-22T06:15:20.250Z","event":"zombie_done","sha":"5f3ca133e040210b6ea80c350a1d61d9da02e722","state":"skipped","reason":"not_walking"}
+{"ts":"2026-12-22T06:15:20.250Z","event":"zombie_start","sha":"3905343045dc293c3694d5e46170b1bb1fb5cf58","subject":"fix: Warn when defaulting to --inc=patch in CLI"}
+{"ts":"2026-12-22T06:15:26.868Z","event":"step_done","sha":"3905343045dc293c3694d5e46170b1bb1fb5cf58","step":"classify"}
+{"ts":"2026-12-22T06:15:26.900Z","event":"step_done","sha":"3905343045dc293c3694d5e46170b1bb1fb5cf58","step":"dig"}
+{"ts":"2026-12-22T06:15:31.148Z","event":"step_done","sha":"3905343045dc293c3694d5e46170b1bb1fb5cf58","step":"examine"}
+{"ts":"2026-12-22T06:15:31.173Z","event":"zombie_done","sha":"3905343045dc293c3694d5e46170b1bb1fb5cf58","state":"skipped","reason":"not_walking"}
+{"ts":"2026-12-22T06:15:31.173Z","event":"zombie_start","sha":"c368af612e521767e960419e6388c5129c857984","subject":"docs: fix typos in documentation (#853)"}
+{"ts":"2026-12-22T06:15:37.333Z","event":"step_done","sha":"c368af612e521767e960419e6388c5129c857984","step":"classify"}
+{"ts":"2026-12-22T06:15:37.363Z","event":"zombie_done","sha":"c368af612e521767e960419e6388c5129c857984","state":"skipped","reason":"not_behaviour_fix"}
+{"ts":"2026-12-22T06:15:37.363Z","event":"zombie_start","sha":"37776c31e2f3448fd852c975888e37b03efe9afe","subject":"docs: fix BNF grammar to distinguish prerelease from build identifiers (#846)"}
+{"ts":"2026-12-22T06:15:45.462Z","event":"step_done","sha":"37776c31e2f3448fd852c975888e37b03efe9afe","step":"classify"}
+{"ts":"2026-12-22T06:15:45.489Z","event":"zombie_done","sha":"37776c31e2f3448fd852c975888e37b03efe9afe","state":"skipped","reason":"not_behaviour_fix"}
+{"ts":"2026-12-22T06:15:45.489Z","event":"zombie_start","sha":"a29faa5f3309a01c8e5aeb965fb5c02c4c4e80e2","subject":"fix(cli): pass options to semver.valid() for loose version validation (#835)"}
+{"ts":"2026-12-22T06:15:46.498Z","event":"step_done","sha":"a29faa5f3309a01c8e5aeb965fb5c02c4c4e80e2","step":"classify"}
+{"ts":"2026-12-22T06:15:46.531Z","event":"step_done","sha":"a29faa5f3309a01c8e5aeb965fb5c02c4c4e80e2","step":"dig"}
+{"ts":"2026-12-22T06:15:50.743Z","event":"step_done","sha":"a29faa5f3309a01c8e5aeb965fb5c02c4c4e80e2","step":"examine"}
+{"ts":"2026-12-22T06:15:50.766Z","event":"zombie_done","sha":"a29faa5f3309a01c8e5aeb965fb5c02c4c4e80e2","state":"skipped","reason":"not_walking"}
+{"ts":"2026-12-22T06:15:50.766Z","event":"zombie_start","sha":"1d28d5e82de16163daf721a7c76fff93e0d333ab","subject":"docs: fix typos and update -n CLI option documentation (#836)"}
+{"ts":"2026-12-22T06:15:57.785Z","event":"step_done","sha":"1d28d5e82de16163daf721a7c76fff93e0d333ab","step":"classify"}
+{"ts":"2026-12-22T06:15:57.815Z","event":"zombie_done","sha":"1d28d5e82de16163daf721a7c76fff93e0d333ab","state":"skipped","reason":"not_behaviour_fix"}
+{"ts":"2026-12-22T06:15:57.816Z","event":"zombie_start","sha":"e37e0ca0b5fc910d2b1948d25dbc83cc3a0921ea","subject":"fix: faster paths for compare (#813)"}
+{"ts":"2026-12-22T06:16:04.430Z","event":"step_done","sha":"e37e0ca0b5fc910d2b1948d25dbc83cc3a0921ea","step":"classify"}
+{"ts":"2026-12-22T06:16:04.464Z","event":"zombie_done","sha":"e37e0ca0b5fc910d2b1948d25dbc83cc3a0921ea","state":"skipped","reason":"not_behaviour_fix"}
+{"ts":"2026-12-22T06:16:04.464Z","event":"zombie_start","sha":"2471d7543e2e63d9d95358e2405e7e1cde926c36","subject":"fix: x-range build metadata support"}
+{"ts":"2026-12-22T06:16:10.916Z","event":"step_done","sha":"2471d7543e2e63d9d95358e2405e7e1cde926c36","step":"classify"}
+{"ts":"2026-12-22T06:16:10.953Z","event":"step_done","sha":"2471d7543e2e63d9d95358e2405e7e1cde926c36","step":"dig"}
+{"ts":"2026-12-22T06:16:15.209Z","event":"step_done","sha":"2471d7543e2e63d9d95358e2405e7e1cde926c36","step":"examine"}
+{"ts":"2026-12-22T06:29:20.000Z","event":"exorcise_failed","sha":"2471d7543e2e63d9d95358e2405e7e1cde926c36","attempt":1,"tirion":"POSSIBLY EQUIVALENT","judge":"exorcist_failed"}
+{"ts":"2026-12-22T06:36:25.947Z","event":"exorcise_failed","sha":"2471d7543e2e63d9d95358e2405e7e1cde926c36","attempt":2,"tirion":"POSSIBLY EQUIVALENT","judge":"exorcist_failed"}
+{"ts":"2026-12-22T06:36:25.949Z","event":"step_done","sha":"2471d7543e2e63d9d95358e2405e7e1cde926c36","step":"exorcise"}
+{"ts":"2026-12-22T06:36:25.992Z","event":"zombie_done","sha":"2471d7543e2e63d9d95358e2405e7e1cde926c36","state":"at_large","reason":"exorcist_failed"}
+{"ts":"2026-12-22T06:36:25.993Z","event":"zombie_start","sha":"fcafb61ed566ff8ccf24818dd94b76738f037aa4","subject":"fix: add missing `'use strict'` directives (#780)"}
+{"ts":"2026-12-22T06:36:31.907Z","event":"step_done","sha":"fcafb61ed566ff8ccf24818dd94b76738f037aa4","step":"classify"}
+{"ts":"2026-12-22T06:36:31.942Z","event":"zombie_done","sha":"fcafb61ed566ff8ccf24818dd94b76738f037aa4","state":"skipped","reason":"not_behaviour_fix"}
+{"ts":"2026-12-22T06:36:31.942Z","event":"zombie_start","sha":"c99f336fa3bdff465652f9041eab2127d2f52eb2","subject":"fix: prerelease identifier starting with digits (#781)"}
+{"ts":"2026-12-22T06:36:40.596Z","event":"step_done","sha":"c99f336fa3bdff465652f9041eab2127d2f52eb2","step":"classify"}
+{"ts":"2026-12-22T06:36:40.652Z","event":"step_done","sha":"c99f336fa3bdff465652f9041eab2127d2f52eb2","step":"dig"}
+{"ts":"2026-12-22T06:36:40.678Z","event":"zombie_done","sha":"c99f336fa3bdff465652f9041eab2127d2f52eb2","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T06:36:40.679Z","event":"zombie_start","sha":"af761c05bd53eef83b5e20f8b09360b0e70557dc","subject":"fix(inc): fully capture prerelease identifier (#764)"}
+{"ts":"2026-12-22T06:36:47.268Z","event":"step_done","sha":"af761c05bd53eef83b5e20f8b09360b0e70557dc","step":"classify"}
+{"ts":"2026-12-22T06:36:47.303Z","event":"step_done","sha":"af761c05bd53eef83b5e20f8b09360b0e70557dc","step":"dig"}
+{"ts":"2026-12-22T06:36:47.330Z","event":"zombie_done","sha":"af761c05bd53eef83b5e20f8b09360b0e70557dc","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T06:36:47.330Z","event":"zombie_start","sha":"d588e3782864b1cab2fe9f2452b848e8c7f609d1","subject":"fix(diff): fix prerelease to stable version diff logic (#755)"}
+{"ts":"2026-12-22T06:36:51.850Z","event":"step_done","sha":"d588e3782864b1cab2fe9f2452b848e8c7f609d1","step":"classify"}
+{"ts":"2026-12-22T06:36:51.890Z","event":"step_done","sha":"d588e3782864b1cab2fe9f2452b848e8c7f609d1","step":"dig"}
+{"ts":"2026-12-22T06:36:56.472Z","event":"step_done","sha":"d588e3782864b1cab2fe9f2452b848e8c7f609d1","step":"examine"}
+{"ts":"2026-12-22T06:36:56.499Z","event":"zombie_done","sha":"d588e3782864b1cab2fe9f2452b848e8c7f609d1","state":"skipped","reason":"not_walking"}
+{"ts":"2026-12-22T06:36:56.499Z","event":"zombie_start","sha":"8a34bdecc783407f4e1a8a1ee1f67906b84a4b78","subject":"fix: add identifier validation to `inc()` (#754)"}
+{"ts":"2026-12-22T06:37:01.885Z","event":"step_done","sha":"8a34bdecc783407f4e1a8a1ee1f67906b84a4b78","step":"classify"}
+{"ts":"2026-12-22T06:37:01.919Z","event":"step_done","sha":"8a34bdecc783407f4e1a8a1ee1f67906b84a4b78","step":"dig"}
+{"ts":"2026-12-22T06:37:06.217Z","event":"step_done","sha":"8a34bdecc783407f4e1a8a1ee1f67906b84a4b78","step":"examine"}
+{"ts":"2026-12-22T06:37:06.239Z","event":"zombie_done","sha":"8a34bdecc783407f4e1a8a1ee1f67906b84a4b78","state":"skipped","reason":"not_walking"}
+{"ts":"2026-12-22T06:37:06.239Z","event":"zombie_start","sha":"73a3d79c4ec32d5dd62c9d5f64e5af7fbdad9ec0","subject":"fix: optimize Range parsing and formatting (#726)"}
+{"ts":"2026-12-22T06:37:13.059Z","event":"step_done","sha":"73a3d79c4ec32d5dd62c9d5f64e5af7fbdad9ec0","step":"classify"}
+{"ts":"2026-12-22T06:37:13.091Z","event":"zombie_done","sha":"73a3d79c4ec32d5dd62c9d5f64e5af7fbdad9ec0","state":"skipped","reason":"not_behaviour_fix"}
+{"ts":"2026-12-22T06:37:13.091Z","event":"zombie_start","sha":"6466ba9b540252db405fdd2a289dd4651495beea","subject":"fix(lru): use map.delete() directly (#713)"}
+{"ts":"2026-12-22T06:37:13.991Z","event":"step_done","sha":"6466ba9b540252db405fdd2a289dd4651495beea","step":"classify"}
+{"ts":"2026-12-22T06:37:14.025Z","event":"step_done","sha":"6466ba9b540252db405fdd2a289dd4651495beea","step":"dig"}
+{"ts":"2026-12-22T06:37:18.328Z","event":"step_done","sha":"6466ba9b540252db405fdd2a289dd4651495beea","step":"examine"}
+{"ts":"2026-12-22T06:42:55.210Z","event":"step_done","sha":"6466ba9b540252db405fdd2a289dd4651495beea","step":"exorcise"}
+{"ts":"2026-12-22T06:42:57.737Z","event":"step_done","sha":"6466ba9b540252db405fdd2a289dd4651495beea","step":"judge"}
+{"ts":"2026-12-22T06:43:00.510Z","event":"step_done","sha":"6466ba9b540252db405fdd2a289dd4651495beea","step":"push"}
+{"ts":"2026-12-22T06:43:05.122Z","event":"step_done","sha":"6466ba9b540252db405fdd2a289dd4651495beea","step":"open_pr"}
+{"ts":"2026-12-22T06:58:11.249Z","event":"step_done","sha":"6466ba9b540252db405fdd2a289dd4651495beea","step":"wait_gate"}
+{"ts":"2026-12-22T06:58:11.272Z","event":"zombie_done","sha":"6466ba9b540252db405fdd2a289dd4651495beea","state":"at_large","reason":"gate_timeout"}
+{"ts":"2026-12-22T06:58:11.272Z","event":"zombie_start","sha":"c570a348ffc6612af07fe94fa46b9affa5e4eff0","subject":"fix(linting): no-unused-vars"}
+{"ts":"2026-12-22T06:58:16.312Z","event":"step_done","sha":"c570a348ffc6612af07fe94fa46b9affa5e4eff0","step":"classify"}
+{"ts":"2026-12-22T06:58:16.345Z","event":"zombie_done","sha":"c570a348ffc6612af07fe94fa46b9affa5e4eff0","state":"skipped","reason":"not_behaviour_fix"}
+{"ts":"2026-12-22T06:58:16.345Z","event":"zombie_start","sha":"ad8ff11dd200dac3a05097d9a82d1977ccfa1535","subject":"fix: use internal cache implementation"}
+{"ts":"2026-12-22T06:58:20.949Z","event":"step_done","sha":"ad8ff11dd200dac3a05097d9a82d1977ccfa1535","step":"classify"}
+{"ts":"2026-12-22T06:58:20.979Z","event":"zombie_done","sha":"ad8ff11dd200dac3a05097d9a82d1977ccfa1535","state":"skipped","reason":"not_behaviour_fix"}
+{"ts":"2026-12-22T06:58:20.979Z","event":"zombie_start","sha":"ac9b35769ab0ddfefd5a3af4a3ecaf3da2012352","subject":"fix: typo in compareBuild debug message (#682)"}
+{"ts":"2026-12-22T06:58:27.456Z","event":"step_done","sha":"ac9b35769ab0ddfefd5a3af4a3ecaf3da2012352","step":"classify"}
+{"ts":"2026-12-22T06:58:27.491Z","event":"zombie_done","sha":"ac9b35769ab0ddfefd5a3af4a3ecaf3da2012352","state":"skipped","reason":"not_behaviour_fix"}
+{"ts":"2026-12-22T06:58:27.491Z","event":"zombie_start","sha":"cc6fde2d34b95cb600d126649d926901bd2a9703","subject":"fix: trim each range set before parsing"}
+{"ts":"2026-12-22T06:58:32.384Z","event":"step_done","sha":"cc6fde2d34b95cb600d126649d926901bd2a9703","step":"classify"}
+{"ts":"2026-12-22T06:58:32.468Z","event":"step_done","sha":"cc6fde2d34b95cb600d126649d926901bd2a9703","step":"dig"}
+{"ts":"2026-12-22T06:58:37.730Z","event":"step_done","sha":"cc6fde2d34b95cb600d126649d926901bd2a9703","step":"examine"}
+{"ts":"2026-12-22T06:58:37.755Z","event":"zombie_done","sha":"cc6fde2d34b95cb600d126649d926901bd2a9703","state":"skipped","reason":"not_walking"}
+{"ts":"2026-12-22T06:58:37.755Z","event":"zombie_start","sha":"99d8287516a1d2abf0286033e2e26eca6b69c09f","subject":"fix: correctly parse long build ids as valid (#583)"}
+{"ts":"2026-12-22T06:58:48.060Z","event":"step_done","sha":"99d8287516a1d2abf0286033e2e26eca6b69c09f","step":"classify"}
+{"ts":"2026-12-22T06:58:48.101Z","event":"step_done","sha":"99d8287516a1d2abf0286033e2e26eca6b69c09f","step":"dig"}
+{"ts":"2026-12-22T06:58:48.125Z","event":"zombie_done","sha":"99d8287516a1d2abf0286033e2e26eca6b69c09f","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T06:58:48.125Z","event":"zombie_start","sha":"abdd93d55496d22e3c15a454a5cf13f101e48bce","subject":"fix: set max lengths in regex for numeric and build identifiers (#571)"}
+{"ts":"2026-12-22T06:58:56.035Z","event":"step_done","sha":"abdd93d55496d22e3c15a454a5cf13f101e48bce","step":"classify"}
+{"ts":"2026-12-22T06:58:56.068Z","event":"step_done","sha":"abdd93d55496d22e3c15a454a5cf13f101e48bce","step":"dig"}
+{"ts":"2026-12-22T06:58:56.093Z","event":"zombie_done","sha":"abdd93d55496d22e3c15a454a5cf13f101e48bce","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T06:58:56.093Z","event":"zombie_start","sha":"58c791f40ba8cf4be35a5ca6644353ecd6249edc","subject":"fix: diff when detecting major change from prerelease (#566)"}
+{"ts":"2026-12-22T06:59:01.140Z","event":"step_done","sha":"58c791f40ba8cf4be35a5ca6644353ecd6249edc","step":"classify"}
+{"ts":"2026-12-22T06:59:01.174Z","event":"step_done","sha":"58c791f40ba8cf4be35a5ca6644353ecd6249edc","step":"dig"}
+{"ts":"2026-12-22T06:59:01.201Z","event":"zombie_done","sha":"58c791f40ba8cf4be35a5ca6644353ecd6249edc","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T06:59:01.201Z","event":"zombie_start","sha":"5c8efbcb3c6c125af10746d054faff13e8c33fbd","subject":"fix: preserve build in raw after inc (#565)"}
+{"ts":"2026-12-22T06:59:07.680Z","event":"step_done","sha":"5c8efbcb3c6c125af10746d054faff13e8c33fbd","step":"classify"}
+{"ts":"2026-12-22T06:59:07.712Z","event":"step_done","sha":"5c8efbcb3c6c125af10746d054faff13e8c33fbd","step":"dig"}
+{"ts":"2026-12-22T06:59:11.995Z","event":"step_done","sha":"5c8efbcb3c6c125af10746d054faff13e8c33fbd","step":"examine"}
+{"ts":"2026-12-22T06:59:12.017Z","event":"zombie_done","sha":"5c8efbcb3c6c125af10746d054faff13e8c33fbd","state":"skipped","reason":"not_walking"}
+{"ts":"2026-12-22T06:59:12.017Z","event":"zombie_start","sha":"717534ee353682f3bcf33e60a8af4292626d4441","subject":"fix: better handling of whitespace (#564)"}
+{"ts":"2026-12-22T06:59:21.905Z","event":"step_done","sha":"717534ee353682f3bcf33e60a8af4292626d4441","step":"classify"}
+{"ts":"2026-12-22T06:59:21.945Z","event":"step_done","sha":"717534ee353682f3bcf33e60a8af4292626d4441","step":"dig"}
+{"ts":"2026-12-22T06:59:21.983Z","event":"zombie_done","sha":"717534ee353682f3bcf33e60a8af4292626d4441","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T06:59:21.984Z","event":"zombie_start","sha":"d30d25a5c1fb963c3cc9178cb1769fe45e4a3cab","subject":"fix: show type on invalid semver error (#559)"}
+{"ts":"2026-12-22T06:59:22.933Z","event":"step_done","sha":"d30d25a5c1fb963c3cc9178cb1769fe45e4a3cab","step":"classify"}
+{"ts":"2026-12-22T06:59:22.965Z","event":"step_done","sha":"d30d25a5c1fb963c3cc9178cb1769fe45e4a3cab","step":"dig"}
+{"ts":"2026-12-22T06:59:22.989Z","event":"zombie_done","sha":"d30d25a5c1fb963c3cc9178cb1769fe45e4a3cab","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T06:59:22.989Z","event":"zombie_start","sha":"e219bb454036a0c23e34407591f921c8edb688e7","subject":"fix: throw on bad version with correct error message (#552)"}
+{"ts":"2026-12-22T06:59:27.783Z","event":"step_done","sha":"e219bb454036a0c23e34407591f921c8edb688e7","step":"classify"}
+{"ts":"2026-12-22T06:59:27.816Z","event":"step_done","sha":"e219bb454036a0c23e34407591f921c8edb688e7","step":"dig"}
+{"ts":"2026-12-22T06:59:27.841Z","event":"zombie_done","sha":"e219bb454036a0c23e34407591f921c8edb688e7","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T06:59:27.841Z","event":"zombie_start","sha":"fc2f3df0b5d25253b3580607e111a9a280d888ca","subject":"fix: incorrect results from diff sometimes with prerelease versions (#546)"}
+{"ts":"2026-12-22T06:59:34.991Z","event":"step_done","sha":"fc2f3df0b5d25253b3580607e111a9a280d888ca","step":"classify"}
+{"ts":"2026-12-22T06:59:35.024Z","event":"step_done","sha":"fc2f3df0b5d25253b3580607e111a9a280d888ca","step":"dig"}
+{"ts":"2026-12-22T06:59:35.052Z","event":"zombie_done","sha":"fc2f3df0b5d25253b3580607e111a9a280d888ca","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T06:59:35.052Z","event":"zombie_start","sha":"27817677794f592b592bf6181a80a4824ff762b2","subject":"fix: avoid re-instantiating SemVer during diff compare (#547)"}
+{"ts":"2026-12-22T06:59:41.715Z","event":"step_done","sha":"27817677794f592b592bf6181a80a4824ff762b2","step":"classify"}
+{"ts":"2026-12-22T06:59:41.745Z","event":"zombie_done","sha":"27817677794f592b592bf6181a80a4824ff762b2","state":"skipped","reason":"not_behaviour_fix"}
+{"ts":"2026-12-22T06:59:41.745Z","event":"zombie_start","sha":"940723d22bca824993627c45ac30dd3d2854b8cd","subject":"fix: intersects with v0.0.0 and v0.0.0-0 (#538)"}
+{"ts":"2026-12-22T06:59:42.315Z","event":"step_done","sha":"940723d22bca824993627c45ac30dd3d2854b8cd","step":"classify"}
+{"ts":"2026-12-22T06:59:42.348Z","event":"step_done","sha":"940723d22bca824993627c45ac30dd3d2854b8cd","step":"dig"}
+{"ts":"2026-12-22T06:59:46.827Z","event":"step_done","sha":"940723d22bca824993627c45ac30dd3d2854b8cd","step":"examine"}
+{"ts":"2026-12-22T06:59:46.849Z","event":"zombie_done","sha":"940723d22bca824993627c45ac30dd3d2854b8cd","state":"skipped","reason":"not_walking"}
+{"ts":"2026-12-22T06:59:46.849Z","event":"zombie_start","sha":"aa516b50b32f5a144017d8fc1b9efe0540963c91","subject":"fix: faster parse options (#535)"}
+{"ts":"2026-12-22T06:59:51.812Z","event":"step_done","sha":"aa516b50b32f5a144017d8fc1b9efe0540963c91","step":"classify"}
+{"ts":"2026-12-22T06:59:51.848Z","event":"step_done","sha":"aa516b50b32f5a144017d8fc1b9efe0540963c91","step":"dig"}
+{"ts":"2026-12-22T06:59:51.871Z","event":"zombie_done","sha":"aa516b50b32f5a144017d8fc1b9efe0540963c91","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T06:59:51.871Z","event":"zombie_start","sha":"61e6ea1e9b7af01baf19ab0c0a63c8e3ebfac97c","subject":"fix: faster cache key factory for range (#536)"}
+{"ts":"2026-12-22T06:59:52.977Z","event":"step_done","sha":"61e6ea1e9b7af01baf19ab0c0a63c8e3ebfac97c","step":"classify"}
+{"ts":"2026-12-22T06:59:53.010Z","event":"zombie_done","sha":"61e6ea1e9b7af01baf19ab0c0a63c8e3ebfac97c","state":"skipped","reason":"not_behaviour_fix"}
+{"ts":"2026-12-22T06:59:53.010Z","event":"zombie_start","sha":"f8b8b619e71746a47852a9d301f3087ab311444f","subject":"fix: optimistic parse (#541)"}
+{"ts":"2026-12-22T06:59:55.958Z","event":"step_done","sha":"f8b8b619e71746a47852a9d301f3087ab311444f","step":"classify"}
+{"ts":"2026-12-22T06:59:55.988Z","event":"step_done","sha":"f8b8b619e71746a47852a9d301f3087ab311444f","step":"dig"}
+{"ts":"2026-12-22T06:59:56.011Z","event":"zombie_done","sha":"f8b8b619e71746a47852a9d301f3087ab311444f","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T06:59:56.011Z","event":"zombie_start","sha":"796cbe29b06d102e1b16f3ed78eaba210ece951e","subject":"fix: semver.diff prerelease to release recognition (#533)"}
+{"ts":"2026-12-22T06:59:59.620Z","event":"step_done","sha":"796cbe29b06d102e1b16f3ed78eaba210ece951e","step":"classify"}
+{"ts":"2026-12-22T06:59:59.651Z","event":"step_done","sha":"796cbe29b06d102e1b16f3ed78eaba210ece951e","step":"dig"}
+{"ts":"2026-12-22T06:59:59.675Z","event":"zombie_done","sha":"796cbe29b06d102e1b16f3ed78eaba210ece951e","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T06:59:59.675Z","event":"zombie_start","sha":"3f222b144033525ca9f8a2ce5bc6e02f0401881f","subject":"fix: reuse comparators on subset (#537)"}
+{"ts":"2026-12-22T07:00:00.431Z","event":"step_done","sha":"3f222b144033525ca9f8a2ce5bc6e02f0401881f","step":"classify"}
+{"ts":"2026-12-22T07:00:00.463Z","event":"step_done","sha":"3f222b144033525ca9f8a2ce5bc6e02f0401881f","step":"dig"}
+{"ts":"2026-12-22T07:00:04.785Z","event":"step_done","sha":"3f222b144033525ca9f8a2ce5bc6e02f0401881f","step":"examine"}
+{"ts":"2026-12-22T07:07:53.583Z","event":"step_done","sha":"3f222b144033525ca9f8a2ce5bc6e02f0401881f","step":"exorcise"}
+{"ts":"2026-12-22T07:07:56.101Z","event":"step_done","sha":"3f222b144033525ca9f8a2ce5bc6e02f0401881f","step":"judge"}
+{"ts":"2026-12-22T07:07:58.843Z","event":"step_done","sha":"3f222b144033525ca9f8a2ce5bc6e02f0401881f","step":"push"}
+{"ts":"2026-12-22T07:08:01.191Z","event":"step_done","sha":"3f222b144033525ca9f8a2ce5bc6e02f0401881f","step":"open_pr"}
+{"ts":"2026-12-22T07:23:05.561Z","event":"step_done","sha":"3f222b144033525ca9f8a2ce5bc6e02f0401881f","step":"wait_gate"}
+{"ts":"2026-12-22T07:23:05.575Z","event":"zombie_done","sha":"3f222b144033525ca9f8a2ce5bc6e02f0401881f","state":"at_large","reason":"gate_timeout"}
+{"ts":"2026-12-22T07:23:05.575Z","event":"zombie_start","sha":"f66cc45c6e82eebb4b5b51af73e7b8dcaeda7e21","subject":"fix: faster diff (#539)"}
+{"ts":"2026-12-22T07:23:09.531Z","event":"step_done","sha":"f66cc45c6e82eebb4b5b51af73e7b8dcaeda7e21","step":"classify"}
+{"ts":"2026-12-22T07:23:09.559Z","event":"zombie_done","sha":"f66cc45c6e82eebb4b5b51af73e7b8dcaeda7e21","state":"skipped","reason":"not_behaviour_fix"}
+{"ts":"2026-12-22T07:23:09.559Z","event":"zombie_start","sha":"d8ef32cee7a7e34310838f32451c9bcf52956b64","subject":"fix: add support for node.js esm auto exports (#383)"}
+{"ts":"2026-12-22T07:23:10.615Z","event":"step_done","sha":"d8ef32cee7a7e34310838f32451c9bcf52956b64","step":"classify"}
+{"ts":"2026-12-22T07:23:10.689Z","event":"step_done","sha":"d8ef32cee7a7e34310838f32451c9bcf52956b64","step":"dig"}
+{"ts":"2026-12-22T07:23:10.714Z","event":"zombie_done","sha":"d8ef32cee7a7e34310838f32451c9bcf52956b64","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:23:10.714Z","event":"zombie_start","sha":"f070dde0cc22894ac254e281cb36a79ab790272d","subject":"fix: ensure SemVer instance passed to inc are not modified (#427)"}
+{"ts":"2026-12-22T07:23:13.151Z","event":"step_done","sha":"f070dde0cc22894ac254e281cb36a79ab790272d","step":"classify"}
+{"ts":"2026-12-22T07:23:13.187Z","event":"step_done","sha":"f070dde0cc22894ac254e281cb36a79ab790272d","step":"dig"}
+{"ts":"2026-12-22T07:23:13.211Z","event":"zombie_done","sha":"f070dde0cc22894ac254e281cb36a79ab790272d","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:23:13.211Z","event":"zombie_start","sha":"802e16174fe2a704dba16e97891ce36dc4f2ad76","subject":"fix: inc prerelease with numeric preid (#380)"}
+{"ts":"2026-12-22T07:23:13.999Z","event":"step_done","sha":"802e16174fe2a704dba16e97891ce36dc4f2ad76","step":"classify"}
+{"ts":"2026-12-22T07:23:14.032Z","event":"step_done","sha":"802e16174fe2a704dba16e97891ce36dc4f2ad76","step":"dig"}
+{"ts":"2026-12-22T07:23:14.057Z","event":"zombie_done","sha":"802e16174fe2a704dba16e97891ce36dc4f2ad76","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:23:14.057Z","event":"zombie_start","sha":"4ceca76729c577166395f19172854cbbcce3cec1","subject":"fix(bin): get correct value from arg separated by equals (#449)"}
+{"ts":"2026-12-22T07:23:16.386Z","event":"step_done","sha":"4ceca76729c577166395f19172854cbbcce3cec1","step":"classify"}
+{"ts":"2026-12-22T07:23:16.422Z","event":"step_done","sha":"4ceca76729c577166395f19172854cbbcce3cec1","step":"dig"}
+{"ts":"2026-12-22T07:23:16.446Z","event":"zombie_done","sha":"4ceca76729c577166395f19172854cbbcce3cec1","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:23:16.447Z","event":"zombie_start","sha":"11494f1446a907c8fa5d9cfbc9fab04d553311f5","subject":"fix: properly escape dots in `GTE0` regexes (#432)"}
+{"ts":"2026-12-22T07:23:19.045Z","event":"step_done","sha":"11494f1446a907c8fa5d9cfbc9fab04d553311f5","step":"classify"}
+{"ts":"2026-12-22T07:23:19.085Z","event":"step_done","sha":"11494f1446a907c8fa5d9cfbc9fab04d553311f5","step":"dig"}
+{"ts":"2026-12-22T07:23:19.109Z","event":"zombie_done","sha":"11494f1446a907c8fa5d9cfbc9fab04d553311f5","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:23:19.109Z","event":"zombie_start","sha":"9ab7b717dd7848c639b8ce3366d2241d430cdad2","subject":"fix: replace regex used to split ranges (#434)"}
+{"ts":"2026-12-22T07:23:23.831Z","event":"step_done","sha":"9ab7b717dd7848c639b8ce3366d2241d430cdad2","step":"classify"}
+{"ts":"2026-12-22T07:23:23.863Z","event":"step_done","sha":"9ab7b717dd7848c639b8ce3366d2241d430cdad2","step":"dig"}
+{"ts":"2026-12-22T07:23:23.887Z","event":"zombie_done","sha":"9ab7b717dd7848c639b8ce3366d2241d430cdad2","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:23:23.887Z","event":"zombie_start","sha":"15ed20833cb5377ba3a219f6a86b5deabd806f20","subject":"fix(subset): check any as superset"}
+{"ts":"2026-12-22T07:23:24.915Z","event":"step_done","sha":"15ed20833cb5377ba3a219f6a86b5deabd806f20","step":"classify"}
+{"ts":"2026-12-22T07:23:24.946Z","event":"step_done","sha":"15ed20833cb5377ba3a219f6a86b5deabd806f20","step":"dig"}
+{"ts":"2026-12-22T07:23:24.969Z","event":"zombie_done","sha":"15ed20833cb5377ba3a219f6a86b5deabd806f20","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:23:24.969Z","event":"zombie_start","sha":"1bd5bdd9aba7be6e1aa90728faf135b4ed425880","subject":"fix: Handle prereleases properly in 'X - Y' ranges"}
+{"ts":"2026-12-22T07:23:25.727Z","event":"step_done","sha":"1bd5bdd9aba7be6e1aa90728faf135b4ed425880","step":"classify"}
+{"ts":"2026-12-22T07:23:25.760Z","event":"step_done","sha":"1bd5bdd9aba7be6e1aa90728faf135b4ed425880","step":"dig"}
+{"ts":"2026-12-22T07:23:25.784Z","event":"zombie_done","sha":"1bd5bdd9aba7be6e1aa90728faf135b4ed425880","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:23:25.784Z","event":"zombie_start","sha":"044c54cc7c10cacc2c87a7e0fd57c0166c6c6c62","subject":"fix: 2.0.0-rc1 should never be included in ^1.0.0"}
+{"ts":"2026-12-22T07:23:27.658Z","event":"step_done","sha":"044c54cc7c10cacc2c87a7e0fd57c0166c6c6c62","step":"classify"}
+{"ts":"2026-12-22T07:23:27.690Z","event":"step_done","sha":"044c54cc7c10cacc2c87a7e0fd57c0166c6c6c62","step":"dig"}
+{"ts":"2026-12-22T07:23:27.713Z","event":"zombie_done","sha":"044c54cc7c10cacc2c87a7e0fd57c0166c6c6c62","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:23:27.713Z","event":"zombie_start","sha":"673e820718acdcf466c5555fa2d75874622da243","subject":"fix: Improve performance of isSatisfiable function"}
+{"ts":"2026-12-22T07:23:28.689Z","event":"step_done","sha":"673e820718acdcf466c5555fa2d75874622da243","step":"classify"}
+{"ts":"2026-12-22T07:23:28.715Z","event":"zombie_done","sha":"673e820718acdcf466c5555fa2d75874622da243","state":"skipped","reason":"not_behaviour_fix"}
+{"ts":"2026-12-22T07:23:28.715Z","event":"zombie_start","sha":"9b8e961c0cf3efd71a83c4658cc32a64f9bbf9a4","subject":"fix: Fix non-satisfiable ranges so they no longer intersect with anything"}
+{"ts":"2026-12-22T07:23:29.773Z","event":"step_done","sha":"9b8e961c0cf3efd71a83c4658cc32a64f9bbf9a4","step":"classify"}
+{"ts":"2026-12-22T07:23:29.806Z","event":"step_done","sha":"9b8e961c0cf3efd71a83c4658cc32a64f9bbf9a4","step":"dig"}
+{"ts":"2026-12-22T07:23:29.828Z","event":"zombie_done","sha":"9b8e961c0cf3efd71a83c4658cc32a64f9bbf9a4","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:23:29.829Z","event":"zombie_start","sha":"8473d6534e1db6a030eaf9dd9633301d78fd1f58","subject":"fix: Fix Range intersects algorithm"}
+{"ts":"2026-12-22T07:23:30.699Z","event":"step_done","sha":"8473d6534e1db6a030eaf9dd9633301d78fd1f58","step":"classify"}
+{"ts":"2026-12-22T07:23:30.733Z","event":"step_done","sha":"8473d6534e1db6a030eaf9dd9633301d78fd1f58","step":"dig"}
+{"ts":"2026-12-22T07:23:30.761Z","event":"zombie_done","sha":"8473d6534e1db6a030eaf9dd9633301d78fd1f58","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:23:30.761Z","event":"zombie_start","sha":"da8a77157f96bba581193b666586ad87733cb924","subject":"Fix code style and get to 100% coverage"}
+{"ts":"2026-12-22T07:23:32.847Z","event":"step_done","sha":"da8a77157f96bba581193b666586ad87733cb924","step":"classify"}
+{"ts":"2026-12-22T07:23:32.876Z","event":"zombie_done","sha":"da8a77157f96bba581193b666586ad87733cb924","state":"skipped","reason":"not_behaviour_fix"}
+{"ts":"2026-12-22T07:23:32.876Z","event":"zombie_start","sha":"12398e0109123a897eb62be3468f3c683bab684b","subject":"Fix bin/semver runtime error"}
+{"ts":"2026-12-22T07:23:38.734Z","event":"step_done","sha":"12398e0109123a897eb62be3468f3c683bab684b","step":"classify"}
+{"ts":"2026-12-22T07:23:38.768Z","event":"step_done","sha":"12398e0109123a897eb62be3468f3c683bab684b","step":"dig"}
+{"ts":"2026-12-22T07:23:38.795Z","event":"zombie_done","sha":"12398e0109123a897eb62be3468f3c683bab684b","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:23:38.796Z","event":"zombie_start","sha":"ec6f97ad9bb4e8ffe9100c2f331f4e0015a24212","subject":"range.bnf: Fix invalid bracket expression"}
+{"ts":"2026-12-22T07:23:41.241Z","event":"step_done","sha":"ec6f97ad9bb4e8ffe9100c2f331f4e0015a24212","step":"classify"}
+{"ts":"2026-12-22T07:23:41.274Z","event":"step_done","sha":"ec6f97ad9bb4e8ffe9100c2f331f4e0015a24212","step":"dig"}
+{"ts":"2026-12-22T07:23:46.222Z","event":"step_done","sha":"ec6f97ad9bb4e8ffe9100c2f331f4e0015a24212","step":"examine"}
+{"ts":"2026-12-22T07:25:05.050Z","event":"exorcise_failed","sha":"ec6f97ad9bb4e8ffe9100c2f331f4e0015a24212","attempt":1,"tirion":"POSSIBLY EQUIVALENT","judge":"exorcist_failed"}
+{"ts":"2026-12-22T07:26:29.033Z","event":"exorcise_failed","sha":"ec6f97ad9bb4e8ffe9100c2f331f4e0015a24212","attempt":2,"tirion":"POSSIBLY EQUIVALENT","judge":"exorcist_failed"}
+{"ts":"2026-12-22T07:26:29.034Z","event":"step_done","sha":"ec6f97ad9bb4e8ffe9100c2f331f4e0015a24212","step":"exorcise"}
+{"ts":"2026-12-22T07:26:29.057Z","event":"zombie_done","sha":"ec6f97ad9bb4e8ffe9100c2f331f4e0015a24212","state":"at_large","reason":"exorcist_failed"}
+{"ts":"2026-12-22T07:26:29.057Z","event":"zombie_start","sha":"3cc5a94c15f5874b7c12f7cc5cf03f8f07b476ba","subject":"Add prerelase(v) that returns prerelease components, fixes #133"}
+{"ts":"2026-12-22T07:26:34.678Z","event":"step_done","sha":"3cc5a94c15f5874b7c12f7cc5cf03f8f07b476ba","step":"classify"}
+{"ts":"2026-12-22T07:26:34.708Z","event":"zombie_done","sha":"3cc5a94c15f5874b7c12f7cc5cf03f8f07b476ba","state":"skipped","reason":"not_behaviour_fix"}
+{"ts":"2026-12-22T07:26:34.708Z","event":"zombie_start","sha":"8bd070b550db2646362c9883c8d008d32f66a234","subject":"Fix Backus-Naur \"nr\" expansion (previous expansion forbade 1 to 9)"}
+{"ts":"2026-12-22T07:26:37.843Z","event":"step_done","sha":"8bd070b550db2646362c9883c8d008d32f66a234","step":"classify"}
+{"ts":"2026-12-22T07:26:37.894Z","event":"step_done","sha":"8bd070b550db2646362c9883c8d008d32f66a234","step":"dig"}
+{"ts":"2026-12-22T07:26:37.930Z","event":"zombie_done","sha":"8bd070b550db2646362c9883c8d008d32f66a234","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:26:37.930Z","event":"zombie_start","sha":"adaf9b0f285aea248a5d58de9f6933e1e73964d9","subject":"Fix incorrect comment"}
+{"ts":"2026-12-22T07:26:44.294Z","event":"step_done","sha":"adaf9b0f285aea248a5d58de9f6933e1e73964d9","step":"classify"}
+{"ts":"2026-12-22T07:26:44.325Z","event":"zombie_done","sha":"adaf9b0f285aea248a5d58de9f6933e1e73964d9","state":"skipped","reason":"not_behaviour_fix"}
+{"ts":"2026-12-22T07:26:44.326Z","event":"zombie_start","sha":"aad3543b8c3f767f80ad3a194b281f900b488218","subject":"Fix for ltr and gtr when used with \"*\" range"}
+{"ts":"2026-12-22T07:26:51.172Z","event":"step_done","sha":"aad3543b8c3f767f80ad3a194b281f900b488218","step":"classify"}
+{"ts":"2026-12-22T07:26:51.207Z","event":"step_done","sha":"aad3543b8c3f767f80ad3a194b281f900b488218","step":"dig"}
+{"ts":"2026-12-22T07:26:51.234Z","event":"zombie_done","sha":"aad3543b8c3f767f80ad3a194b281f900b488218","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:26:51.234Z","event":"zombie_start","sha":"93a870665bba0f4be5c4edc19d6f94ff39ad60e8","subject":"Fix for range \"*\" with a prerelease version"}
+{"ts":"2026-12-22T07:26:55.916Z","event":"step_done","sha":"93a870665bba0f4be5c4edc19d6f94ff39ad60e8","step":"classify"}
+{"ts":"2026-12-22T07:26:55.952Z","event":"step_done","sha":"93a870665bba0f4be5c4edc19d6f94ff39ad60e8","step":"dig"}
+{"ts":"2026-12-22T07:26:55.974Z","event":"zombie_done","sha":"93a870665bba0f4be5c4edc19d6f94ff39ad60e8","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:26:55.974Z","event":"zombie_start","sha":"c835c1ddef4a3d0e27c31fafa8098150815ef72b","subject":"Fix confusing `<=0.7.x` not matching `0.7.1`"}
+{"ts":"2026-12-22T07:26:56.991Z","event":"step_done","sha":"c835c1ddef4a3d0e27c31fafa8098150815ef72b","step":"classify"}
+{"ts":"2026-12-22T07:26:57.027Z","event":"step_done","sha":"c835c1ddef4a3d0e27c31fafa8098150815ef72b","step":"dig"}
+{"ts":"2026-12-22T07:26:57.051Z","event":"zombie_done","sha":"c835c1ddef4a3d0e27c31fafa8098150815ef72b","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:26:57.052Z","event":"zombie_start","sha":"6f6e325436528b5ed8f19e970697bd50f04714ab","subject":"Fix ltr('1.0.0', '=0.1.0') returning true"}
+{"ts":"2026-12-22T07:27:02.640Z","event":"step_done","sha":"6f6e325436528b5ed8f19e970697bd50f04714ab","step":"classify"}
+{"ts":"2026-12-22T07:27:02.673Z","event":"step_done","sha":"6f6e325436528b5ed8f19e970697bd50f04714ab","step":"dig"}
+{"ts":"2026-12-22T07:27:02.698Z","event":"zombie_done","sha":"6f6e325436528b5ed8f19e970697bd50f04714ab","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:27:02.698Z","event":"zombie_start","sha":"1fa5a6c5edfd345eae4814aeb1228db6b2184b5d","subject":"Add tests and fix for prepatch"}
+{"ts":"2026-12-22T07:27:03.617Z","event":"step_done","sha":"1fa5a6c5edfd345eae4814aeb1228db6b2184b5d","step":"classify"}
+{"ts":"2026-12-22T07:27:03.651Z","event":"step_done","sha":"1fa5a6c5edfd345eae4814aeb1228db6b2184b5d","step":"dig"}
+{"ts":"2026-12-22T07:27:03.675Z","event":"zombie_done","sha":"1fa5a6c5edfd345eae4814aeb1228db6b2184b5d","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:27:03.675Z","event":"zombie_start","sha":"e8ed0e554c7be0e684d7929ecbe37fcbc7fb81bc","subject":"fix/add tests"}
+{"ts":"2026-12-22T07:27:04.816Z","event":"step_done","sha":"e8ed0e554c7be0e684d7929ecbe37fcbc7fb81bc","step":"classify"}
+{"ts":"2026-12-22T07:27:04.852Z","event":"step_done","sha":"e8ed0e554c7be0e684d7929ecbe37fcbc7fb81bc","step":"dig"}
+{"ts":"2026-12-22T07:27:04.878Z","event":"zombie_done","sha":"e8ed0e554c7be0e684d7929ecbe37fcbc7fb81bc","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:27:04.878Z","event":"zombie_start","sha":"b537e13c2765135a57f54e1e4fd7623115a98236","subject":"fixing minor typo"}
+{"ts":"2026-12-22T07:27:05.621Z","event":"step_done","sha":"b537e13c2765135a57f54e1e4fd7623115a98236","step":"classify"}
+{"ts":"2026-12-22T07:27:05.653Z","event":"step_done","sha":"b537e13c2765135a57f54e1e4fd7623115a98236","step":"dig"}
+{"ts":"2026-12-22T07:27:05.679Z","event":"zombie_done","sha":"b537e13c2765135a57f54e1e4fd7623115a98236","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:27:05.679Z","event":"zombie_start","sha":"b161453310bb25bca41bfa4a801bfb3f48bfe09d","subject":"Fix the tests"}
+{"ts":"2026-12-22T07:27:07.681Z","event":"step_done","sha":"b161453310bb25bca41bfa4a801bfb3f48bfe09d","step":"classify"}
+{"ts":"2026-12-22T07:27:07.717Z","event":"step_done","sha":"b161453310bb25bca41bfa4a801bfb3f48bfe09d","step":"dig"}
+{"ts":"2026-12-22T07:27:07.740Z","event":"zombie_done","sha":"b161453310bb25bca41bfa4a801bfb3f48bfe09d","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:27:07.740Z","event":"zombie_start","sha":"ff7e65e5a09c9ba54d7eefb7bec416d00dcb275a","subject":"Fix typo in tilde trim expression"}
+{"ts":"2026-12-22T07:27:08.734Z","event":"step_done","sha":"ff7e65e5a09c9ba54d7eefb7bec416d00dcb275a","step":"classify"}
+{"ts":"2026-12-22T07:27:08.768Z","event":"step_done","sha":"ff7e65e5a09c9ba54d7eefb7bec416d00dcb275a","step":"dig"}
+{"ts":"2026-12-22T07:27:08.802Z","event":"zombie_done","sha":"ff7e65e5a09c9ba54d7eefb7bec416d00dcb275a","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:27:08.803Z","event":"zombie_start","sha":"35565789e0a8e19387fac88a672b95e816ffb1b8","subject":"Fix browser build"}
+{"ts":"2026-12-22T07:27:09.601Z","event":"step_done","sha":"35565789e0a8e19387fac88a672b95e816ffb1b8","step":"classify"}
+{"ts":"2026-12-22T07:27:09.634Z","event":"step_done","sha":"35565789e0a8e19387fac88a672b95e816ffb1b8","step":"dig"}
+{"ts":"2026-12-22T07:27:09.659Z","event":"zombie_done","sha":"35565789e0a8e19387fac88a672b95e816ffb1b8","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:27:09.659Z","event":"zombie_start","sha":"c8d3e10a3834893c6d5a8656a1d220b3012188bb","subject":"Fix #34 Don't return undefined in SemVer.toString"}
+{"ts":"2026-12-22T07:27:10.205Z","event":"step_done","sha":"c8d3e10a3834893c6d5a8656a1d220b3012188bb","step":"classify"}
+{"ts":"2026-12-22T07:27:10.234Z","event":"step_done","sha":"c8d3e10a3834893c6d5a8656a1d220b3012188bb","step":"dig"}
+{"ts":"2026-12-22T07:27:10.268Z","event":"zombie_done","sha":"c8d3e10a3834893c6d5a8656a1d220b3012188bb","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:27:10.268Z","event":"zombie_start","sha":"6425710716d30d4831244e3e63d7b67ee987d5b3","subject":"Fix #21 Error parsing comparators with spaces and ranges"}
+{"ts":"2026-12-22T07:27:11.418Z","event":"step_done","sha":"6425710716d30d4831244e3e63d7b67ee987d5b3","step":"classify"}
+{"ts":"2026-12-22T07:27:11.451Z","event":"step_done","sha":"6425710716d30d4831244e3e63d7b67ee987d5b3","step":"dig"}
+{"ts":"2026-12-22T07:27:11.475Z","event":"zombie_done","sha":"6425710716d30d4831244e3e63d7b67ee987d5b3","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:27:11.475Z","event":"zombie_start","sha":"d8811f60c262dc8da0ac1f2cc158f505c192da6a","subject":"Fix #7 Split tests into separate file"}
+{"ts":"2026-12-22T07:27:15.454Z","event":"step_done","sha":"d8811f60c262dc8da0ac1f2cc158f505c192da6a","step":"classify"}
+{"ts":"2026-12-22T07:27:15.481Z","event":"zombie_done","sha":"d8811f60c262dc8da0ac1f2cc158f505c192da6a","state":"skipped","reason":"not_behaviour_fix"}
+{"ts":"2026-12-22T07:27:15.482Z","event":"zombie_start","sha":"98fc9a6b43f273e041018f1b77d502f295cb841f","subject":"Fix the case where 2.0.0beta satisfies 1.x.x range"}
+{"ts":"2026-12-22T07:27:18.924Z","event":"step_done","sha":"98fc9a6b43f273e041018f1b77d502f295cb841f","step":"classify"}
+{"ts":"2026-12-22T07:27:18.961Z","event":"step_done","sha":"98fc9a6b43f273e041018f1b77d502f295cb841f","step":"dig"}
+{"ts":"2026-12-22T07:27:18.987Z","event":"zombie_done","sha":"98fc9a6b43f273e041018f1b77d502f295cb841f","state":"skipped","reason":"conflict"}
+{"ts":"2026-12-22T07:27:18.987Z","event":"refill_start","attempt":1}
+{"ts":"2026-12-22T07:28:46.066Z","event":"refill_done","glob":"classes/semver.js:109-123","survivors":12,"queued":12}
+{"ts":"2026-12-22T07:28:46.319Z","event":"zombie_start","sha":"mut-dc45f35098","subject":"mutant: ConditionalExpression in classes/semver.js:112"}
+{"ts":"2026-12-22T07:28:46.324Z","event":"step_done","sha":"mut-dc45f35098","step":"classify"}
+{"ts":"2026-12-22T07:28:46.359Z","event":"step_done","sha":"mut-dc45f35098","step":"dig"}
+{"ts":"2026-12-22T07:28:51.938Z","event":"step_done","sha":"mut-dc45f35098","step":"examine"}
+{"ts":"2026-12-22T07:33:28.434Z","event":"step_done","sha":"mut-dc45f35098","step":"exorcise"}
+{"ts":"2026-12-22T07:33:30.777Z","event":"step_done","sha":"mut-dc45f35098","step":"judge"}
+{"ts":"2026-12-22T07:33:33.531Z","event":"step_done","sha":"mut-dc45f35098","step":"push"}
+{"ts":"2026-12-22T07:33:36.658Z","event":"step_done","sha":"mut-dc45f35098","step":"open_pr"}
+{"ts":"2026-12-22T07:48:48.683Z","event":"step_done","sha":"mut-dc45f35098","step":"wait_gate"}
+{"ts":"2026-12-22T07:48:48.696Z","event":"zombie_done","sha":"mut-dc45f35098","state":"at_large","reason":"gate_timeout"}
+{"ts":"2026-12-22T07:48:48.696Z","event":"zombie_start","sha":"mut-4e4363cfc1","subject":"mutant: ConditionalExpression in classes/semver.js:112"}
+{"ts":"2026-12-22T07:48:48.700Z","event":"step_done","sha":"mut-4e4363cfc1","step":"classify"}
+{"ts":"2026-12-22T07:48:48.773Z","event":"step_done","sha":"mut-4e4363cfc1","step":"dig"}
+{"ts":"2026-12-22T07:48:53.714Z","event":"step_done","sha":"mut-4e4363cfc1","step":"examine"}
+{"ts":"2026-12-22T07:52:38.407Z","event":"step_done","sha":"mut-4e4363cfc1","step":"exorcise"}
+{"ts":"2026-12-22T07:52:40.808Z","event":"step_done","sha":"mut-4e4363cfc1","step":"judge"}
+{"ts":"2026-12-22T07:52:43.677Z","event":"step_done","sha":"mut-4e4363cfc1","step":"push"}
+{"ts":"2026-12-22T07:52:46.537Z","event":"step_done","sha":"mut-4e4363cfc1","step":"open_pr"}
+{"ts":"2026-12-22T08:08:00.243Z","event":"step_done","sha":"mut-4e4363cfc1","step":"wait_gate"}
+{"ts":"2026-12-22T08:08:00.256Z","event":"zombie_done","sha":"mut-4e4363cfc1","state":"at_large","reason":"gate_timeout"}
+{"ts":"2026-12-22T08:08:00.256Z","event":"zombie_start","sha":"mut-9342c6f546","subject":"mutant: EqualityOperator in classes/semver.js:112"}
+{"ts":"2026-12-22T08:08:00.259Z","event":"step_done","sha":"mut-9342c6f546","step":"classify"}
+{"ts":"2026-12-22T08:08:00.330Z","event":"step_done","sha":"mut-9342c6f546","step":"dig"}
+{"ts":"2026-12-22T08:08:05.185Z","event":"step_done","sha":"mut-9342c6f546","step":"examine"}
+{"ts":"2026-12-22T08:12:09.168Z","event":"step_done","sha":"mut-9342c6f546","step":"exorcise"}
+{"ts":"2026-12-22T08:12:11.652Z","event":"step_done","sha":"mut-9342c6f546","step":"judge"}
+{"ts":"2026-12-22T08:12:14.821Z","event":"step_done","sha":"mut-9342c6f546","step":"push"}
+{"ts":"2026-12-22T08:12:18.050Z","event":"step_done","sha":"mut-9342c6f546","step":"open_pr"}
+{"ts":"2026-12-22T08:27:24.779Z","event":"step_done","sha":"mut-9342c6f546","step":"wait_gate"}
+{"ts":"2026-12-22T08:27:24.791Z","event":"zombie_done","sha":"mut-9342c6f546","state":"at_large","reason":"gate_timeout"}
+{"ts":"2026-12-22T08:27:24.791Z","event":"zombie_start","sha":"mut-e43d06cdbc","subject":"mutant: StringLiteral in classes/semver.js:112"}
+{"ts":"2026-12-22T08:27:24.795Z","event":"step_done","sha":"mut-e43d06cdbc","step":"classify"}
+{"ts":"2026-12-22T08:27:24.871Z","event":"step_done","sha":"mut-e43d06cdbc","step":"dig"}
+{"ts":"2026-12-22T08:27:29.637Z","event":"step_done","sha":"mut-e43d06cdbc","step":"examine"}
+{"ts":"2026-12-22T08:35:36.541Z","event":"step_done","sha":"mut-e43d06cdbc","step":"exorcise"}
+{"ts":"2026-12-22T08:35:38.918Z","event":"exorcise_failed","sha":"mut-e43d06cdbc","attempt":1,"tirion":"","judge":"{\"hasNewTests\":true,\"onlyTestFiles\":true,\"noDeletedLines\":true,\"noSourceAsText\":true,\"passesOnHead3x\":true,\"failsOnZombie\":false}"}
+{"ts":"2026-12-22T08:39:46.762Z","event":"step_done","sha":"mut-e43d06cdbc","step":"judge"}
+{"ts":"2026-12-22T08:39:49.640Z","event":"step_done","sha":"mut-e43d06cdbc","step":"push"}
+{"ts":"2026-12-22T08:39:52.614Z","event":"step_done","sha":"mut-e43d06cdbc","step":"open_pr"}
+{"ts":"2026-12-22T08:55:03.295Z","event":"step_done","sha":"mut-e43d06cdbc","step":"wait_gate"}
+{"ts":"2026-12-22T08:55:03.308Z","event":"zombie_done","sha":"mut-e43d06cdbc","state":"at_large","reason":"gate_timeout"}
+{"ts":"2026-12-22T08:55:03.308Z","event":"zombie_start","sha":"mut-15d681f5e0","subject":"mutant: BlockStatement in classes/semver.js:112"}
+{"ts":"2026-12-22T08:55:03.311Z","event":"step_done","sha":"mut-15d681f5e0","step":"classify"}
+{"ts":"2026-12-22T08:55:03.387Z","event":"step_done","sha":"mut-15d681f5e0","step":"dig"}
+{"ts":"2026-12-22T08:55:08.188Z","event":"step_done","sha":"mut-15d681f5e0","step":"examine"}
+{"ts":"2026-12-22T08:59:19.767Z","event":"step_done","sha":"mut-15d681f5e0","step":"exorcise"}
+{"ts":"2026-12-22T08:59:22.271Z","event":"step_done","sha":"mut-15d681f5e0","step":"judge"}
+{"ts":"2026-12-22T08:59:25.223Z","event":"step_done","sha":"mut-15d681f5e0","step":"push"}
+{"ts":"2026-12-22T08:59:28.267Z","event":"step_done","sha":"mut-15d681f5e0","step":"open_pr"}
+{"ts":"2026-12-22T09:14:30.328Z","event":"step_done","sha":"mut-15d681f5e0","step":"wait_gate"}
+{"ts":"2026-12-22T09:14:30.342Z","event":"zombie_done","sha":"mut-15d681f5e0","state":"at_large","reason":"gate_timeout"}
+{"ts":"2026-12-22T09:14:30.342Z","event":"zombie_start","sha":"mut-e67a4daad8","subject":"mutant: BooleanLiteral in classes/semver.js:111"}
+{"ts":"2026-12-22T09:14:30.345Z","event":"step_done","sha":"mut-e67a4daad8","step":"classify"}
+{"ts":"2026-12-22T09:14:30.427Z","event":"step_done","sha":"mut-e67a4daad8","step":"dig"}
+{"ts":"2026-12-22T09:14:35.431Z","event":"step_done","sha":"mut-e67a4daad8","step":"examine"}
+{"ts":"2026-12-22T09:23:43.426Z","event":"step_done","sha":"mut-e67a4daad8","step":"exorcise"}
+{"ts":"2026-12-22T09:23:45.904Z","event":"step_done","sha":"mut-e67a4daad8","step":"judge"}
+{"ts":"2026-12-22T09:23:48.785Z","event":"step_done","sha":"mut-e67a4daad8","step":"push"}
+{"ts":"2026-12-22T09:23:51.692Z","event":"step_done","sha":"mut-e67a4daad8","step":"open_pr"}
+{"ts":"2026-12-22T09:39:06.523Z","event":"step_done","sha":"mut-e67a4daad8","step":"wait_gate"}
+{"ts":"2026-12-22T09:39:06.537Z","event":"zombie_done","sha":"mut-e67a4daad8","state":"at_large","reason":"gate_timeout"}
+{"ts":"2026-12-22T09:39:06.537Z","event":"zombie_start","sha":"mut-59fb60b314","subject":"mutant: ConditionalExpression in classes/semver.js:111"}
+{"ts":"2026-12-22T09:39:06.557Z","event":"step_done","sha":"mut-59fb60b314","step":"classify"}
+{"ts":"2026-12-22T09:39:06.650Z","event":"step_done","sha":"mut-59fb60b314","step":"dig"}
+{"ts":"2026-12-22T09:39:11.342Z","event":"step_done","sha":"mut-59fb60b314","step":"examine"}
+{"ts":"2026-12-22T09:41:48.040Z","event":"step_done","sha":"mut-59fb60b314","step":"exorcise"}
+{"ts":"2026-12-22T09:41:50.446Z","event":"step_done","sha":"mut-59fb60b314","step":"judge"}
+{"ts":"2026-12-22T09:41:53.201Z","event":"step_done","sha":"mut-59fb60b314","step":"push"}
+{"ts":"2026-12-22T09:41:56.782Z","event":"step_done","sha":"mut-59fb60b314","step":"open_pr"}
+{"ts":"2026-12-22T09:57:01.196Z","event":"step_done","sha":"mut-59fb60b314","step":"wait_gate"}
+{"ts":"2026-12-22T09:57:01.209Z","event":"zombie_done","sha":"mut-59fb60b314","state":"at_large","reason":"gate_timeout"}
+{"ts":"2026-12-22T09:57:01.209Z","event":"zombie_start","sha":"mut-c5fbbce090","subject":"mutant: ConditionalExpression in classes/semver.js:111"}
+{"ts":"2026-12-22T09:57:01.213Z","event":"step_done","sha":"mut-c5fbbce090","step":"classify"}
+{"ts":"2026-12-22T09:57:01.287Z","event":"step_done","sha":"mut-c5fbbce090","step":"dig"}
+{"ts":"2026-12-22T09:57:06.101Z","event":"step_done","sha":"mut-c5fbbce090","step":"examine"}
+{"ts":"2026-12-22T10:06:11.805Z","event":"step_done","sha":"mut-c5fbbce090","step":"exorcise"}
+{"ts":"2026-12-22T10:06:14.312Z","event":"step_done","sha":"mut-c5fbbce090","step":"judge"}
+{"ts":"2026-12-22T10:06:17.417Z","event":"step_done","sha":"mut-c5fbbce090","step":"push"}
+{"ts":"2026-12-22T10:06:20.226Z","event":"step_done","sha":"mut-c5fbbce090","step":"open_pr"}
+{"ts":"2026-12-22T10:21:25.767Z","event":"step_done","sha":"mut-c5fbbce090","step":"wait_gate"}
+{"ts":"2026-12-22T10:21:25.781Z","event":"zombie_done","sha":"mut-c5fbbce090","state":"at_large","reason":"gate_timeout"}
+{"ts":"2026-12-22T10:21:25.781Z","event":"zombie_start","sha":"mut-3e1e62f8ef","subject":"mutant: BlockStatement in classes/semver.js:111"}
+{"ts":"2026-12-22T10:21:25.785Z","event":"step_done","sha":"mut-3e1e62f8ef","step":"classify"}
+{"ts":"2026-12-22T10:21:25.865Z","event":"step_done","sha":"mut-3e1e62f8ef","step":"dig"}
+{"ts":"2026-12-22T10:21:30.541Z","event":"step_done","sha":"mut-3e1e62f8ef","step":"examine"}
+{"ts":"2026-12-22T10:26:35.099Z","event":"step_done","sha":"mut-3e1e62f8ef","step":"exorcise"}
+{"ts":"2026-12-22T10:26:37.540Z","event":"exorcise_failed","sha":"mut-3e1e62f8ef","attempt":1,"tirion":"","judge":"{\"hasNewTests\":true,\"onlyTestFiles\":true,\"noDeletedLines\":true,\"noSourceAsText\":true,\"passesOnHead3x\":true,\"failsOnZombie\":false}"}
+{"ts":"2026-12-22T10:33:25.631Z","event":"step_done","sha":"mut-3e1e62f8ef","step":"judge"}
+{"ts":"2026-12-22T10:33:28.505Z","event":"step_done","sha":"mut-3e1e62f8ef","step":"push"}
+{"ts":"2026-12-22T10:33:31.825Z","event":"step_done","sha":"mut-3e1e62f8ef","step":"open_pr"}
+{"ts":"2026-12-22T10:48:37.639Z","event":"step_done","sha":"mut-3e1e62f8ef","step":"wait_gate"}
+{"ts":"2026-12-22T10:48:37.685Z","event":"zombie_done","sha":"mut-3e1e62f8ef","state":"at_large","reason":"gate_timeout"}
+{"ts":"2026-12-22T10:48:37.685Z","event":"zombie_start","sha":"mut-13bc7f08fb","subject":"mutant: ConditionalExpression in classes/semver.js:118"}
+{"ts":"2026-12-22T10:48:37.699Z","event":"step_done","sha":"mut-13bc7f08fb","step":"classify"}
+{"ts":"2026-12-22T10:48:37.790Z","event":"step_done","sha":"mut-13bc7f08fb","step":"dig"}
+{"ts":"2026-12-22T10:48:42.623Z","event":"step_done","sha":"mut-13bc7f08fb","step":"examine"}
+{"ts":"2026-12-22T10:52:14.302Z","event":"step_done","sha":"mut-13bc7f08fb","step":"exorcise"}
+{"ts":"2026-12-22T10:52:16.794Z","event":"step_done","sha":"mut-13bc7f08fb","step":"judge"}
+{"ts":"2026-12-22T10:52:19.789Z","event":"step_done","sha":"mut-13bc7f08fb","step":"push"}
+{"ts":"2026-12-22T10:52:22.608Z","event":"step_done","sha":"mut-13bc7f08fb","step":"open_pr"}
+{"ts":"2026-12-22T11:07:30.278Z","event":"step_done","sha":"mut-13bc7f08fb","step":"wait_gate"}
+{"ts":"2026-12-22T11:07:30.696Z","event":"zombie_done","sha":"mut-13bc7f08fb","state":"at_large","reason":"gate_timeout"}
+{"ts":"2026-12-22T11:07:30.697Z","event":"zombie_start","sha":"mut-2f52a4f7cd","subject":"mutant: BlockStatement in classes/semver.js:118"}
+{"ts":"2026-12-22T11:07:30.854Z","event":"step_done","sha":"mut-2f52a4f7cd","step":"classify"}
+{"ts":"2026-12-22T11:07:32.379Z","event":"step_done","sha":"mut-2f52a4f7cd","step":"dig"}
+{"ts":"2026-12-22T11:07:55.093Z","event":"step_done","sha":"mut-2f52a4f7cd","step":"examine"}
+{"ts":"2026-12-22T11:16:59.762Z","event":"step_done","sha":"mut-2f52a4f7cd","step":"exorcise"}
+{"ts":"2026-12-22T11:17:08.184Z","event":"step_done","sha":"mut-2f52a4f7cd","step":"judge"}
+{"ts":"2026-12-22T11:17:11.899Z","event":"step_done","sha":"mut-2f52a4f7cd","step":"push"}
+{"ts":"2026-12-22T11:17:15.242Z","event":"step_done","sha":"mut-2f52a4f7cd","step":"open_pr"}
+{"ts":"2026-12-22T11:20:42.784Z","event":"autopsy","sha":"mut-2f52a4f7cd","step":"wait_gate","attempt":1,"error":"fetch failed","cause":"unparseable_coroner_response","decision":"retry"}
+{"ts":"2026-12-22T11:21:02.953Z","event":"autopsy","sha":"mut-2f52a4f7cd","step":"wait_gate","attempt":2,"error":"fetch failed","cause":"unparseable_coroner_response","decision":"retry"}
+{"ts":"2026-12-22T11:21:23.097Z","event":"autopsy","sha":"mut-2f52a4f7cd","step":"wait_gate","attempt":3,"error":"fetch failed","cause":"unparseable_coroner_response","decision":"retry"}
+{"ts":"2026-12-22T11:21:43.168Z","event":"autopsy","sha":"mut-2f52a4f7cd","step":"wait_gate","attempt":4,"error":"fetch failed","cause":"unparseable_coroner_response","decision":"retry"}
+{"ts":"2026-12-22T11:22:03.229Z","event":"autopsy","sha":"mut-2f52a4f7cd","step":"wait_gate","attempt":5,"error":"fetch failed","cause":"unparseable_coroner_response","decision":"skip"}
+{"ts":"2026-12-22T11:22:03.359Z","event":"zombie_done","sha":"mut-2f52a4f7cd","state":"skipped","reason":"coroner:unparseable_coroner_response"}
+{"ts":"2026-12-22T11:22:03.361Z","event":"zombie_start","sha":"mut-d8c0ee8c4a","subject":"mutant: StringLiteral in classes/semver.js:110"}
+{"ts":"2026-12-22T11:22:03.393Z","event":"step_done","sha":"mut-d8c0ee8c4a","step":"classify"}
+{"ts":"2026-12-22T11:22:04.094Z","event":"step_done","sha":"mut-d8c0ee8c4a","step":"dig"}
+{"ts":"2026-12-22T11:22:43.486Z","event":"step_done","sha":"mut-d8c0ee8c4a","step":"examine"}
+{"ts":"2026-12-22T11:24:36.302Z","event":"exorcise_failed","sha":"mut-d8c0ee8c4a","attempt":1,"tirion":"","judge":"exorcist_failed"}
+{"ts":"2026-12-22T11:26:00.400Z","event":"exorcise_failed","sha":"mut-d8c0ee8c4a","attempt":2,"tirion":"","judge":"exorcist_failed"}
+{"ts":"2026-12-22T11:26:00.404Z","event":"step_done","sha":"mut-d8c0ee8c4a","step":"exorcise"}
+{"ts":"2026-12-22T11:26:00.460Z","event":"zombie_done","sha":"mut-d8c0ee8c4a","state":"at_large","reason":"exorcist_failed"}
+{"ts":"2026-12-22T11:26:00.460Z","event":"refill_start","attempt":1}
+{"ts":"2026-12-22T11:31:41.257Z","event":"refill_done","glob":"internal/identifiers.js","survivors":23,"queued":11}
+{"ts":"2026-12-22T11:31:41.652Z","event":"zombie_start","sha":"mut-39731af9fe","subject":"mutant: ConditionalExpression in internal/identifiers.js:5"}
+{"ts":"2026-12-22T11:31:41.664Z","event":"step_done","sha":"mut-39731af9fe","step":"classify"}
+{"ts":"2026-12-22T11:31:41.747Z","event":"step_done","sha":"mut-39731af9fe","step":"dig"}
+{"ts":"2026-12-22T11:31:51.262Z","event":"step_done","sha":"mut-39731af9fe","step":"examine"}
+{"ts":"2026-12-22T11:36:01.023Z","event":"step_done","sha":"mut-39731af9fe","step":"exorcise"}
+{"ts":"2026-12-22T11:36:06.064Z","event":"step_done","sha":"mut-39731af9fe","step":"judge"}
+{"ts":"2026-12-22T11:36:08.931Z","event":"step_done","sha":"mut-39731af9fe","step":"push"}
+{"ts":"2026-12-22T11:36:11.878Z","event":"step_done","sha":"mut-39731af9fe","step":"open_pr"}
+{"ts":"2026-12-22T11:36:58.746Z","event":"step_done","sha":"mut-39731af9fe","step":"wait_gate"}
+{"ts":"2026-12-22T11:37:04.545Z","event":"step_done","sha":"mut-39731af9fe","step":"merge"}
+{"ts":"2026-12-22T11:37:04.558Z","event":"zombie_done","sha":"mut-39731af9fe","state":"buried","reason":null}
+{"ts":"2026-12-22T11:37:04.559Z","event":"zombie_start","sha":"mut-319717a368","subject":"mutant: ConditionalExpression in internal/identifiers.js:5"}
+{"ts":"2026-12-22T11:37:04.567Z","event":"step_done","sha":"mut-319717a368","step":"classify"}
+{"ts":"2026-12-22T11:37:04.630Z","event":"step_done","sha":"mut-319717a368","step":"dig"}
+{"ts":"2026-12-22T11:37:13.719Z","event":"step_done","sha":"mut-319717a368","step":"examine"}
+{"ts":"2026-12-22T11:41:27.985Z","event":"step_done","sha":"mut-319717a368","step":"exorcise"}
+{"ts":"2026-12-22T11:41:32.620Z","event":"step_done","sha":"mut-319717a368","step":"judge"}
+{"ts":"2026-12-22T11:41:35.723Z","event":"step_done","sha":"mut-319717a368","step":"push"}
+{"ts":"2026-12-22T11:41:38.513Z","event":"step_done","sha":"mut-319717a368","step":"open_pr"}
+{"ts":"2026-12-22T11:42:25.026Z","event":"step_done","sha":"mut-319717a368","step":"wait_gate"}
+{"ts":"2026-12-22T11:42:30.253Z","event":"step_done","sha":"mut-319717a368","step":"merge"}
+{"ts":"2026-12-22T11:42:30.270Z","event":"zombie_done","sha":"mut-319717a368","state":"buried","reason":null}
+{"ts":"2026-12-22T11:42:30.271Z","event":"zombie_start","sha":"mut-2c9e99fb72","subject":"mutant: EqualityOperator in internal/identifiers.js:5"}
+{"ts":"2026-12-22T11:42:30.290Z","event":"step_done","sha":"mut-2c9e99fb72","step":"classify"}
+{"ts":"2026-12-22T11:42:30.348Z","event":"step_done","sha":"mut-2c9e99fb72","step":"dig"}
+{"ts":"2026-12-22T11:42:39.934Z","event":"step_done","sha":"mut-2c9e99fb72","step":"examine"}
+{"ts":"2026-12-22T11:47:45.315Z","event":"step_done","sha":"mut-2c9e99fb72","step":"exorcise"}
+{"ts":"2026-12-22T11:47:50.117Z","event":"step_done","sha":"mut-2c9e99fb72","step":"judge"}
+{"ts":"2026-12-22T11:47:53.165Z","event":"step_done","sha":"mut-2c9e99fb72","step":"push"}
+{"ts":"2026-12-22T11:47:56.312Z","event":"step_done","sha":"mut-2c9e99fb72","step":"open_pr"}
+{"ts":"2026-12-22T11:48:46.821Z","event":"step_done","sha":"mut-2c9e99fb72","step":"wait_gate"}
+{"ts":"2026-12-22T11:48:55.452Z","event":"step_done","sha":"mut-2c9e99fb72","step":"merge"}
+{"ts":"2026-12-22T11:48:55.462Z","event":"zombie_done","sha":"mut-2c9e99fb72","state":"buried","reason":null}
+{"ts":"2026-12-22T11:48:55.463Z","event":"zombie_start","sha":"mut-f92806a750","subject":"mutant: StringLiteral in internal/identifiers.js:5"}
+{"ts":"2026-12-22T11:48:55.481Z","event":"step_done","sha":"mut-f92806a750","step":"classify"}
+{"ts":"2026-12-22T11:48:55.542Z","event":"step_done","sha":"mut-f92806a750","step":"dig"}
+{"ts":"2026-12-22T11:49:05.779Z","event":"step_done","sha":"mut-f92806a750","step":"examine"}
+{"ts":"2026-12-22T11:53:42.113Z","event":"step_done","sha":"mut-f92806a750","step":"exorcise"}
+{"ts":"2026-12-22T11:53:47.123Z","event":"step_done","sha":"mut-f92806a750","step":"judge"}
+{"ts":"2026-12-22T11:53:50.017Z","event":"step_done","sha":"mut-f92806a750","step":"push"}
+{"ts":"2026-12-22T11:53:53.500Z","event":"step_done","sha":"mut-f92806a750","step":"open_pr"}
+{"ts":"2026-12-22T11:54:39.382Z","event":"step_done","sha":"mut-f92806a750","step":"wait_gate"}
+{"ts":"2026-12-22T11:54:44.246Z","event":"step_done","sha":"mut-f92806a750","step":"merge"}
+{"ts":"2026-12-22T11:54:44.258Z","event":"zombie_done","sha":"mut-f92806a750","state":"buried","reason":null}
+{"ts":"2026-12-22T11:54:44.258Z","event":"zombie_start","sha":"mut-93d791d52b","subject":"mutant: StringLiteral in internal/identifiers.js:5"}
+{"ts":"2026-12-22T11:54:44.273Z","event":"step_done","sha":"mut-93d791d52b","step":"classify"}
+{"ts":"2026-12-22T11:54:44.334Z","event":"step_done","sha":"mut-93d791d52b","step":"dig"}
+{"ts":"2026-12-22T11:54:53.893Z","event":"step_done","sha":"mut-93d791d52b","step":"examine"}
+{"ts":"2026-12-22T12:01:45.024Z","event":"step_done","sha":"mut-93d791d52b","step":"exorcise"}
+{"ts":"2026-12-22T12:01:49.459Z","event":"step_done","sha":"mut-93d791d52b","step":"judge"}
+{"ts":"2026-12-22T12:01:52.450Z","event":"step_done","sha":"mut-93d791d52b","step":"push"}
+{"ts":"2026-12-22T12:01:55.472Z","event":"step_done","sha":"mut-93d791d52b","step":"open_pr"}
+{"ts":"2026-12-22T12:02:40.955Z","event":"step_done","sha":"mut-93d791d52b","step":"wait_gate"}
+{"ts":"2026-12-22T12:02:46.045Z","event":"step_done","sha":"mut-93d791d52b","step":"merge"}
+{"ts":"2026-12-22T12:02:46.057Z","event":"zombie_done","sha":"mut-93d791d52b","state":"buried","reason":null}
+{"ts":"2026-12-22T12:02:46.058Z","event":"zombie_start","sha":"mut-5e808d9ad5","subject":"mutant: BlockStatement in internal/identifiers.js:5"}
+{"ts":"2026-12-22T12:02:46.074Z","event":"step_done","sha":"mut-5e808d9ad5","step":"classify"}
+{"ts":"2026-12-22T12:02:46.136Z","event":"step_done","sha":"mut-5e808d9ad5","step":"dig"}
+{"ts":"2026-12-22T12:02:55.421Z","event":"step_done","sha":"mut-5e808d9ad5","step":"examine"}
+{"ts":"2026-12-22T12:08:46.257Z","event":"step_done","sha":"mut-5e808d9ad5","step":"exorcise"}
+{"ts":"2026-12-22T12:08:50.954Z","event":"step_done","sha":"mut-5e808d9ad5","step":"judge"}
+{"ts":"2026-12-22T12:08:53.956Z","event":"step_done","sha":"mut-5e808d9ad5","step":"push"}
+{"ts":"2026-12-22T12:08:56.968Z","event":"step_done","sha":"mut-5e808d9ad5","step":"open_pr"}
+{"ts":"2026-12-22T12:09:42.381Z","event":"step_done","sha":"mut-5e808d9ad5","step":"wait_gate"}
+{"ts":"2026-12-22T12:09:47.739Z","event":"step_done","sha":"mut-5e808d9ad5","step":"merge"}
+{"ts":"2026-12-22T12:09:47.750Z","event":"zombie_done","sha":"mut-5e808d9ad5","state":"buried","reason":null}
+{"ts":"2026-12-22T12:09:47.751Z","event":"zombie_start","sha":"mut-33d48acb55","subject":"mutant: Regex in internal/identifiers.js:3"}
+{"ts":"2026-12-22T12:09:47.768Z","event":"step_done","sha":"mut-33d48acb55","step":"classify"}
+{"ts":"2026-12-22T12:09:47.823Z","event":"step_done","sha":"mut-33d48acb55","step":"dig"}
+{"ts":"2026-12-22T12:09:56.872Z","event":"step_done","sha":"mut-33d48acb55","step":"examine"}
+{"ts":"2026-12-22T12:16:47.312Z","event":"step_done","sha":"mut-33d48acb55","step":"exorcise"}
+{"ts":"2026-12-22T12:16:52.248Z","event":"step_done","sha":"mut-33d48acb55","step":"judge"}
+{"ts":"2026-12-22T12:16:55.557Z","event":"step_done","sha":"mut-33d48acb55","step":"push"}
+{"ts":"2026-12-22T12:16:58.594Z","event":"step_done","sha":"mut-33d48acb55","step":"open_pr"}
+{"ts":"2026-12-22T12:17:43.738Z","event":"step_done","sha":"mut-33d48acb55","step":"wait_gate"}
+{"ts":"2026-12-22T12:17:49.256Z","event":"step_done","sha":"mut-33d48acb55","step":"merge"}
+{"ts":"2026-12-22T12:17:49.272Z","event":"zombie_done","sha":"mut-33d48acb55","state":"buried","reason":null}
+{"ts":"2026-12-22T12:17:49.272Z","event":"zombie_start","sha":"mut-fd31d0ed76","subject":"mutant: EqualityOperator in internal/identifiers.js:6"}
+{"ts":"2026-12-22T12:17:49.289Z","event":"step_done","sha":"mut-fd31d0ed76","step":"classify"}
+{"ts":"2026-12-22T12:17:49.345Z","event":"step_done","sha":"mut-fd31d0ed76","step":"dig"}
+{"ts":"2026-12-22T12:17:58.131Z","event":"step_done","sha":"mut-fd31d0ed76","step":"examine"}
+{"ts":"2026-12-22T12:19:27.269Z","event":"step_done","sha":"mut-fd31d0ed76","step":"exorcise"}
+{"ts":"2026-12-22T12:19:27.323Z","event":"zombie_done","sha":"mut-fd31d0ed76","state":"at_large","reason":"possible_equivalent"}
+{"ts":"2026-12-22T12:19:27.323Z","event":"zombie_start","sha":"mut-4a026f19d8","subject":"mutant: LogicalOperator in internal/identifiers.js:12"}
+{"ts":"2026-12-22T12:19:27.332Z","event":"step_done","sha":"mut-4a026f19d8","step":"classify"}
+{"ts":"2026-12-22T12:19:27.390Z","event":"step_done","sha":"mut-4a026f19d8","step":"dig"}
+{"ts":"2026-12-22T12:19:37.217Z","event":"step_done","sha":"mut-4a026f19d8","step":"examine"}
+{"ts":"2026-12-22T12:24:32.380Z","event":"step_done","sha":"mut-4a026f19d8","step":"exorcise"}
+{"ts":"2026-12-22T12:24:37.463Z","event":"step_done","sha":"mut-4a026f19d8","step":"judge"}
+{"ts":"2026-12-22T12:24:40.550Z","event":"step_done","sha":"mut-4a026f19d8","step":"push"}
+{"ts":"2026-12-22T12:24:44.239Z","event":"step_done","sha":"mut-4a026f19d8","step":"open_pr"}
+{"ts":"2026-12-22T12:25:29.896Z","event":"step_done","sha":"mut-4a026f19d8","step":"wait_gate"}
+{"ts":"2026-12-22T12:25:34.872Z","event":"step_done","sha":"mut-4a026f19d8","step":"merge"}
+{"ts":"2026-12-22T12:25:34.887Z","event":"zombie_done","sha":"mut-4a026f19d8","state":"buried","reason":null}
+{"ts":"2026-12-22T12:25:34.887Z","event":"stop","reason":"max_tirion_calls"}
+{"ts":"2026-12-22T12:25:34.888Z","event":"refill_start","attempt":1}
+{"ts":"2026-12-22T12:31:18.742Z","event":"refill_done","glob":"functions/diff.js","survivors":25,"queued":2}
+{"ts":"2026-12-22T12:31:19.118Z","event":"refill_start","attempt":1}
+{"ts":"2026-12-22T12:36:29.180Z","event":"refill_done","glob":"classes/semver.js:125-149","survivors":26,"queued":1}
+{"ts":"2026-12-22T12:36:29.534Z","event":"refill_start","attempt":1}
+{"ts":"2026-12-22T12:57:51.699Z","event":"refill_done","glob":"classes/comparator.js","survivors":43,"queued":17}
+{"ts":"2026-12-22T12:57:52.114Z","event":"refill_start","attempt":1}
+{"ts":"2026-12-22T13:18:54.808Z","event":"refill_done","glob":"classes/range.js:1-200","survivors":58,"queued":15}
+{"ts":"2026-12-22T13:18:54.990Z","event":"refill_start","attempt":1}
+{"ts":"2026-12-22T13:30:00.578Z","event":"refill_done","glob":"classes/range.js:200-400","survivors":81,"queued":23}
+{"ts":"2026-12-22T13:30:00.759Z","event":"refill_start","attempt":1}
+{"ts":"2026-12-22T13:42:07.630Z","event":"refill_done","glob":"classes/range.js:400-577","survivors":96,"queued":15}
+{"ts":"2026-12-22T13:42:07.817Z","event":"refill_start","attempt":1}
+{"ts":"2026-12-22T13:59:10.607Z","event":"refill_done","glob":"ranges/subset.js","survivors":168,"queued":40}
+{"ts":"2026-12-22T13:59:10.806Z","event":"refill_start","attempt":1}
+{"ts":"2026-12-22T14:07:42.786Z","event":"refill_done","glob":"classes/semver.js:1-108","survivors":188,"queued":40}
+{"ts":"2026-12-22T14:07:42.995Z","event":"refill_start","attempt":1}
+{"ts":"2026-12-22T14:14:24.403Z","event":"refill_failed","attempt":1,"error":"StrykerJS did not produce a readable mutation report: ENOENT: no such file or directory, open '~/projects/run2-state/stryker-clone/reports/mutation/mutation.json'\nLast Stryker output (40 lines):\n\u001b[32m14:07:46 (1132791) INFO ProjectReader\u001b[39m Found 1 of 160 file(s) to be mutated using incremental report with 1427 mutant(s), and 1 test(s).\n\u001b[32m14:07:46 (1132791) INFO Instrumenter\u001b[39m Instrumented 1 source file(s) with 232 mutant(s)\n\u001b[32m14:07:47 (1132791) INFO ConcurrencyTokenProvider\u001b[39m Creating 2 test runner process(es).\n\u001b[32m14:07:47 (1132791) INFO DryRunExecutor\u001b[39m Starting initial test run (command test runner with \"perTest\" coverage analysis). This may take a while.\n\u001b[32m14:07:51 (1132791) INFO DryRunExecutor\u001b[39m Initial test run succeeded. Ran 1 tests in 4 seconds (net 4594 ms, overhead 0 ms).\n\u001b[32m14:07:51 (1132791) INFO IncrementalDiffer\u001b[39m Incremental report:\n\tMutants:\t1 files changed (+232 -0)\n\tResult:\t\t0 of 232 mutant result(s) are reused."}
+{"ts":"2026-12-22T14:14:24.404Z","event":"refill_start","attempt":2}
+{"ts":"2026-12-22T14:14:31.652Z","event":"refill_failed","attempt":2,"error":"StrykerJS did not produce a readable mutation report: ENOENT: no such file or directory, open '~/projects/run2-state/stryker-clone/reports/mutation/mutation.json'\nLast Stryker output (40 lines):\n\u001b[32m14:14:29 (1197989) INFO ProjectReader\u001b[39m Found 1 of 160 file(s) to be mutated using incremental report with 1427 mutant(s), and 1 test(s).\n\u001b[32m14:14:29 (1197989) INFO Instrumenter\u001b[39m Instrumented 1 source file(s) with 232 mutant(s)\n\u001b[32m14:14:29 (1197989) INFO ConcurrencyTokenProvider\u001b[39m Creating 2 test runner process(es).\n\u001b[32m14:14:30 (1197989) INFO DryRunExecutor\u001b[39m Starting initial test run (command test runner with \"perTest\" coverage analysis). This may take a while."}
+{"ts":"2026-12-22T14:14:31.857Z","event":"stop","reason":"queue_empty"}

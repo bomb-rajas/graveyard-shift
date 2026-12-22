@@ -1,0 +1,12 @@
+{
+  "id": "mut-39731af9fe",
+  "subject": "mutant: ConditionalExpression in internal/identifiers.js:5",
+  "kind": "mutant",
+  "testFiles": [
+    "test/integration/numeric-identifier-comparison.js"
+  ],
+  "prUrl": "https://github.com/nagotarishab/node-semver/pull/14",
+  "sonarUrl": "https://sonarcloud.io/summary/new_code?id=nagotarishab_node-semver&pullRequest=14",
+  "patchPath": "~/projects/run2-state/.work/mut-39731af9fe/zombie.patch",
+  "buriedTs": "2026-12-22T11:37:04.543Z"
+}

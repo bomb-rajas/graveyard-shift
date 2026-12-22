@@ -1,0 +1,12 @@
+{
+  "id": "mut-33d48acb55",
+  "subject": "mutant: Regex in internal/identifiers.js:3",
+  "kind": "mutant",
+  "testFiles": [
+    "test/integration/multi-digit-build-identifiers.js"
+  ],
+  "prUrl": "https://github.com/nagotarishab/node-semver/pull/20",
+  "sonarUrl": "https://sonarcloud.io/summary/new_code?id=nagotarishab_node-semver&pullRequest=20",
+  "patchPath": "~/projects/run2-state/.work/mut-33d48acb55/zombie.patch",
+  "buriedTs": "2026-12-22T12:17:49.253Z"
+}
