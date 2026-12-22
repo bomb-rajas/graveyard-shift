@@ -173,8 +173,17 @@ export function zombieWorkflow(deps) {
       const entry = deps.ledger?.get(sha);
       if (entry?.state === 'skipped') return { skip: true, reason: entry.reason };
       if (['exorcising', 'judged'].includes(entry?.state)) return { worktree: entry.worktree };
+      // A signal kills the examine command, so its non-zero exit says nothing about the zombie: record nothing and keep it dug.
+      const interrupted = () => {
+        if (!deps.signal?.aborted) return false;
+        deps._stopTirion = 'interrupted';
+        return true;
+      };
+      if (interrupted()) return { skip: true, reason: 'interrupted' };
       const dug = await materializeZombie(deps, sha);
+      if (interrupted()) return { skip: true, reason: 'interrupted' };
       const result = await examine(dug.worktree, deps.testCmd, { buildCmd: deps.buildCmd, timeoutMs: deps.timeoutMs });
+      if (interrupted()) return { skip: true, reason: 'interrupted' };
       await deps.ledger?.set(sha, { state: result.walking ? 'examined' : 'skipped', walking: result.walking, ...(result.walking ? {} : { reason: 'not_walking' }) });
       return result.walking ? { worktree: dug.worktree } : { skip: true, reason: 'not_walking' };
     },
@@ -352,7 +361,8 @@ export async function runZombie(sha, deps) {
   const path = join(dir, 'checkpoint.json');
   let saved;
   try { saved = JSON.parse(await readFile(path, 'utf8')); } catch (error) { if (error.code !== 'ENOENT') throw error; }
-  if (saved?.checkpoint?.phase === 'finished' && !TERMINAL.has(ledgerEntry?.state)) {
+  // A 'dug' zombie has no examine result yet, so a checkpoint saved after an interrupted examine must not skip it.
+  if (saved && ((saved.checkpoint?.phase === 'finished' && !TERMINAL.has(ledgerEntry?.state)) || ledgerEntry?.state === 'dug')) {
     await rm(path, { force: true }); await rm(join(dir, 'journal.json'), { force: true }); saved = undefined;
   }
   const providers = deps.model ? new ProviderRegistry().register(deps.model) : new ProviderRegistry();

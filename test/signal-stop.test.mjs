@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { access, chmod, readFile, writeFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { makeFixture } from '../fixtures/make-fixture.mjs';
 import { night, parseArgs } from '../src/cli.mjs';
-import { run } from '../src/exec.mjs';
+import { killAll, run } from '../src/exec.mjs';
 import { openLedger } from '../src/ledger.mjs';
 import { refill } from '../src/refill.mjs';
 import { createTirionPacer, readBudget } from '../src/pace.mjs';
@@ -185,4 +186,104 @@ test('a signal before a due slot opens no slot, spawns no Tirion and keeps the z
   const mutants = (await openLedger(join(stateDir, 'ledger.json'))).all().filter((entry) => entry.kind === 'mutant');
   assert.equal(mutants.length, 1);
   assert.equal(TERMINAL.includes(mutants[0].state), false, `the zombie stays queued for the next night (${mutants[0].state}: ${mutants[0].reason}) ${JSON.stringify(events).slice(0, 1200)}`);
+});
+
+// The zombie's test command hangs only in its dug worktree (under dug/); the baseline runs elsewhere and passes.
+async function hangingTests(dir) {
+  const script = join(dir, 'hang-in-dug.sh');
+  const marker = join(dir, 'hang-marker');
+  const pidFile = join(dir, 'hang-pid');
+  await writeFile(script, ['#!/bin/sh', 'case "$(pwd)" in', `  */dug/*) echo $$ > "${pidFile}"; : > "${marker}"; exec sleep 600 ;;`, 'esac', 'exit 0', ''].join(LF));
+  await chmod(script, 0o755);
+  return { testCmd: `sh '${script}'`, marker, pidFile };
+}
+
+const exists = (path) => access(path).then(() => true, () => false);
+
+async function waitUntil(check, message, limitMs = 120000) {
+  const deadline = Date.now() + limitMs;
+  while (!(await check())) {
+    if (Date.now() > deadline) throw new Error(message);
+    await sleep(20);
+  }
+}
+
+// Runs a zombie until its examine hangs, then aborts it the way the signal handler does: abort first, then kill the children.
+async function abortHangingExamine(sha, deps, hang) {
+  const controller = new AbortController();
+  const pending = runZombie(sha, { ...deps, testCmd: hang.testCmd, signal: controller.signal });
+  await waitUntil(() => exists(hang.marker), 'the hanging examine never started');
+  controller.abort();
+  await killAll(1000);
+  return pending;
+}
+
+// SIGTERM during a zombie's examine: the zombie stays dug, nothing terminal is recorded and the hanging command dies.
+test('SIGTERM during a zombie examine leaves it dug and kills the hanging command', { timeout: 180000 }, async (t) => {
+  const dir = await setupDir(t, 'graveyard-examine-signal-');
+  const { repoDir } = await makeFixture(join(dir, 'repo'));
+  const stateDir = join(dir, 'state');
+  const hang = await hangingTests(dir);
+  const tirion = join(dir, 'tirion');
+  await writeFile(tirion, ['#!/bin/sh', 'exit 0', ''].join(LF));
+  await chmod(tirion, 0o755);
+  await withEnv(t, dir, { GRAVEYARD_SCRIPTED_MODEL: '1', GRAVEYARD_FAKE_SONAR: '1', GRAVEYARD_NO_SAY: '1', GRAVEYARD_GH_BIN: join(ROOT, 'scripts/fakes/gh.mjs'), GRAVEYARD_GH_STATE: join(dir, 'gh-state.json'), GRAVEYARD_TIRION_BIN: tirion, GRAVEYARD_GIT_PUSH_CMD: `"${process.execPath}" "${join(ROOT, 'scripts/fakes/git-push.mjs')}"` });
+  const child = spawn(process.execPath, [join(ROOT, 'src/cli.mjs'), 'night', '--repo', repoDir, '--test-cmd', hang.testCmd, '--test-file-cmd', 'node --test {files}', '--state-dir', stateDir, '--gh-repo', 'fixture/repo'], { cwd: dir, stdio: 'ignore' });
+  let exited = false;
+  const exit = new Promise((resolve) => child.once('exit', (code) => { exited = true; resolve(code); }));
+  t.after(async () => {
+    if (!exited) child.kill('SIGKILL');
+    try { const pid = Number(await readFile(hang.pidFile, 'utf8')); if (alive(pid)) process.kill(pid, 'SIGKILL'); } catch {}
+  });
+  await waitUntil(async () => exited || await exists(hang.marker), 'the night never reached the hanging examine');
+  assert.equal(exited, false, 'night exited before the signal');
+  const pid = Number(await readFile(hang.pidFile, 'utf8'));
+  assert.ok(child.kill('SIGTERM'));
+  const code = await Promise.race([exit, sleep(60000).then(() => { throw new Error('night did not exit after the signal'); })]);
+  assert.equal(code, 130);
+  await waitUntil(() => !alive(pid), `the hanging command ${pid} is still running`, 10000);
+  const entries = (await openLedger(join(stateDir, 'ledger.json'))).all();
+  assert.ok(entries.some((entry) => entry.state === 'dug'), JSON.stringify(entries));
+  for (const entry of entries) assert.equal(TERMINAL.includes(entry.state), false, JSON.stringify(entry));
+});
+
+// The next runZombie on a zombie that an interrupted examine left dug examines it again and gets past examine.
+test('the next runZombie examines a zombie that an interrupted examine left dug', { timeout: 180000 }, async (t) => {
+  const { sha, ledger, deps } = await fixtureZombie(t);
+  const hang = await hangingTests(await setupDir(t, 'graveyard-examine-hang-'));
+  const interrupted = await abortHangingExamine(sha, deps, hang);
+  assert.equal(interrupted.stopTirion, 'interrupted');
+  assert.equal(ledger.get(sha).state, 'dug');
+  await runZombie(sha, { ...deps, testCmd: 'true', consumeTirionCall: () => 'hours' });
+  assert.equal(ledger.get(sha).state, 'examined');
+});
+
+// A checkpoint saved after the interrupted examine step, before the workflow finished, must not skip examine.
+test('a checkpoint saved after an interrupted examine still leads to a new examine', { timeout: 180000 }, async (t) => {
+  const { sha, ledger, deps } = await fixtureZombie(t);
+  const hang = await hangingTests(await setupDir(t, 'graveyard-examine-checkpoint-'));
+  const dir = join(deps.stateDir, sha);
+  const checkpointPath = join(dir, 'checkpoint.json');
+  const journalPath = join(dir, 'journal.json');
+  const controller = new AbortController();
+  // Every step reads the ledger first. The first read after the interrupted examine comes before the workflow's next checkpoint is replaced, so the file then holds the checkpoint saved after examine.
+  let saved;
+  const watched = { ...deps, testCmd: hang.testCmd, signal: controller.signal, ledger: { ...ledger, get: (key) => {
+    if (!saved && watched._stopTirion) saved = { checkpoint: readFileSync(checkpointPath, 'utf8'), journal: readFileSync(journalPath, 'utf8') };
+    return ledger.get(key);
+  } } };
+  const pending = runZombie(sha, watched);
+  await waitUntil(() => exists(hang.marker), 'the hanging examine never started');
+  controller.abort();
+  await killAll(1000);
+  assert.equal((await pending).stopTirion, 'interrupted');
+  assert.ok(saved, 'the workflow ran past the interrupted examine');
+  const checkpoint = JSON.parse(saved.checkpoint).checkpoint;
+  assert.notEqual(checkpoint.phase, 'finished', 'the snapshot is mid-workflow');
+  assert.ok(checkpoint.completedNodeIds.includes('examine') && !checkpoint.completedNodeIds.includes('exorcise'), JSON.stringify(checkpoint.completedNodeIds));
+  assert.equal(ledger.get(sha).state, 'dug');
+  await writeFile(checkpointPath, saved.checkpoint);
+  await writeFile(journalPath, saved.journal);
+  await runZombie(sha, { ...deps, testCmd: 'true', consumeTirionCall: () => 'hours' });
+  assert.equal(ledger.get(sha).state, 'examined');
 });
