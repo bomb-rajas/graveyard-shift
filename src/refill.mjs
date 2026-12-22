@@ -5,6 +5,8 @@ import { run } from './exec.mjs';
 import { prepareWorktree } from './gravedigger.mjs';
 
 const ok = (result) => !result.spawnError && !result.timedOut && result.code === 0;
+// Errors before Stryker starts: they say nothing about the range, so the caller retries them instead of recording it.
+const setupError = (message) => Object.assign(new Error(message), { setup: true });
 const STRYKER_VERSION = process.env.GRAVEYARD_STRYKER_VERSION || '10';
 const strykerEnv = () => ({
   ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !['SONAR_TOKEN', 'GEMINI_API_KEY', 'GROQ_API_KEY', 'GH_TOKEN', 'GITHUB_TOKEN'].includes(key))),
@@ -24,18 +26,18 @@ export async function recordFailedRange({ stateDir, range, error, nextGlob }) {
   await writeProgress(path, { ...progress, nextGlob, failed });
 }
 
-export async function refill({ repoDir, stateDir, testCmd, buildCmd = '', mutate = [], maxMutants = 40, timeoutMs = 300000, ledger, globIndex = 0 }) {
+export async function refill({ repoDir, stateDir, testCmd, buildCmd = '', mutate = [], maxMutants = 40, timeoutMs = 300000, ledger, globIndex = 0, signal }) {
   if (!Array.isArray(mutate) || mutate.length === 0) throw new Error('refill requires at least one mutate glob');
   if (!process.env.GRAVEYARD_STRYKER_CMD) {
     const check = await run('npm', ['view', `@stryker-mutator/core@${STRYKER_VERSION}`, 'version'], { cwd: repoDir, timeoutMs: 30000 });
-    if (!ok(check)) throw new Error(`StrykerJS v${STRYKER_VERSION} unavailable (npm view @stryker-mutator/core@${STRYKER_VERSION} version failed): ${check.stderr || check.spawnError || 'command failed'}`);
+    if (!ok(check)) throw setupError(`StrykerJS v${STRYKER_VERSION} unavailable (npm view @stryker-mutator/core@${STRYKER_VERSION} version failed): ${check.stderr || check.spawnError || 'command failed'}`);
   }
   await mkdir(stateDir, { recursive: true });
   const clone = resolve(stateDir, 'stryker-clone');
   await rm(clone, { recursive: true, force: true });
   const cloned = await run('git', ['clone', '--local', resolve(repoDir), clone], { cwd: repoDir, timeoutMs: 120000 });
-  if (!ok(cloned)) throw new Error(`could not clone repository for Stryker: ${cloned.stderr}`);
-  await prepareWorktree(repoDir, clone);
+  if (!ok(cloned)) throw setupError(`could not clone repository for Stryker: ${cloned.stderr}`);
+  try { await prepareWorktree(repoDir, clone); } catch (error) { throw Object.assign(error, { setup: true }); }
   const excludePath = join(clone, '.git/info/exclude');
   let excludes = '';
   try { excludes = await readFile(excludePath, 'utf8'); } catch (error) { if (error.code !== 'ENOENT') throw error; }
@@ -79,11 +81,11 @@ export async function refill({ repoDir, stateDir, testCmd, buildCmd = '', mutate
   const scratch = join(stateDir, 'stryker-scratch');
   await rm(scratch, { recursive: true, force: true });
   const worktree = await run('git', ['worktree', 'add', '--detach', scratch, 'HEAD'], { cwd: clone, timeoutMs: 120000 });
-  if (!ok(worktree)) throw new Error(`could not prepare mutant scratch worktree: ${worktree.stderr}`);
-  await prepareWorktree(clone, scratch);
+  if (!ok(worktree)) throw setupError(`could not prepare mutant scratch worktree: ${worktree.stderr}`);
+  try { await prepareWorktree(clone, scratch); } catch (error) { throw Object.assign(error, { setup: true }); }
   try {
     for (const { file, mutant } of candidates) {
-      if (queued.length >= maxMutants) break;
+      if (queued.length >= maxMutants || signal?.aborted) break;
       const relative = file.replace(/^\.\//, '');
       const filePath = join(scratch, relative);
       let original;
@@ -122,6 +124,7 @@ export async function refill({ repoDir, stateDir, testCmd, buildCmd = '', mutate
     await rm(scratch, { recursive: true, force: true });
   }
   const nextGlobIndex = index + 1;
+  if (signal?.aborted) throw new Error('refill interrupted; nothing recorded');
   await writeProgress(progressPath, { ...progress, nextGlob: nextGlobIndex });
   return { survivors: candidates.length, queued: queued.length, ids: queued, nextGlobIndex };
 }

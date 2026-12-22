@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { killAll, run } from './exec.mjs';
@@ -17,6 +17,9 @@ import { createTirionPacer, oneAtATime, readBudget } from './pace.mjs';
 const VALUE_FLAGS = new Set(['--repo','--test-cmd','--test-file-cmd','--build-cmd','--gh-repo','--sonar-project','--tag','--state-dir','--max-zombies','--max-tirion-calls','--hours','--max-model-usd','--mutate','--test-dir','--tirion-pace-minutes']);
 const LINE_RANGE = /^(.+):(\d+)-(\d+)$/;
 const RANGE_LINES = 100;
+const SETUP_TRIES = 5;
+// Aborted by the signal handler so the night loop and refill start nothing new and record nothing.
+const interruption = new AbortController();
 // A `path:start-end` entry longer than RANGE_LINES becomes consecutive ranges of at most RANGE_LINES lines.
 export function splitRanges(globs) {
   return globs.flatMap((glob) => {
@@ -112,7 +115,13 @@ export async function night(options) {
   let rangesFailed = 0;
   let endReason;
   let refillIndex = 0;
-  try { refillIndex = Number(JSON.parse(await (await import('node:fs/promises')).readFile(join(stateDir, 'refill.json'), 'utf8')).nextGlob ?? 0); } catch {}
+  let refillUnavailable = false;
+  const refillPath = join(stateDir, 'refill.json');
+  let refillState = {};
+  try { refillState = JSON.parse(await readFile(refillPath, 'utf8')); }
+  catch (error) { if (error.code !== 'ENOENT') throw new Error(`cannot read ${refillPath}: ${error.message}`); }
+  refillIndex = Number(refillState.nextGlob ?? 0);
+  const failedBefore = new Set((Array.isArray(refillState.failed) ? refillState.failed : []).map((item) => item.range));
   const paceMs = options.dryRun ? 0 : options.tirionPaceMinutes * 60000;
   const deadlinePassed = () => Boolean(options.hours) && Date.now() - started >= options.hours * 3600000;
   const stopTirion = async (reason) => {
@@ -121,25 +130,52 @@ export async function night(options) {
     tirionReason = reason;
     await log('tirion_stopped', { reason });
   };
-  // 'ok', 'failed' (recorded in refill.json and skipped) or 'hours' (cut short by the deadline: not recorded, not retried).
+  const aborted = () => interruption.signal.aborted;
+  const msUntilDeadline = () => (options.hours ? options.hours * 3600000 - (Date.now() - started) : Infinity);
+  const setupRetryMs = options.setupRetryMs ?? 60000;
+  const sleepUnlessStopped = (ms) => new Promise((resolve) => {
+    const finish = () => { clearTimeout(timer); interruption.signal.removeEventListener('abort', finish); resolve(); };
+    const timer = setTimeout(finish, ms);
+    interruption.signal.addEventListener('abort', finish, { once: true });
+  });
+  // Setup errors (npm view, clone, worktree) say nothing about the range: retry them, then stop refilling.
+  const refillSetup = async (attempt) => {
+    for (let tries = 1; ; tries += 1) {
+      if (deadlinePassed()) return { status: 'hours' };
+      try {
+        const remaining = options.hours ? Math.max(0, msUntilDeadline()) : 90 * 60 * 1000;
+        const result = await refill({ repoDir, stateDir, testCmd: options.testCmd, buildCmd: options.buildCmd ?? '', mutate: options.mutate ?? [], maxMutants: options.maxZombies > 0 ? options.maxZombies : 40, timeoutMs: Math.min(remaining, 90 * 60 * 1000), ledger, globIndex: refillIndex, signal: interruption.signal });
+        return { result };
+      } catch (error) {
+        if (aborted()) return { status: 'interrupted' };
+        if (!error.setup) return { error };
+        await log('refill_setup_failed', { attempt, try: tries, error: error.message });
+        if (tries >= SETUP_TRIES) { await log('refill_unavailable', { error: error.message }); return { status: 'unavailable' }; }
+        await sleepUnlessStopped(Math.min(setupRetryMs, Math.max(0, msUntilDeadline())));
+        if (aborted()) return { status: 'interrupted' };
+      }
+    }
+  };
+  // 'ok', 'failed' (recorded in refill.json and skipped), 'hours' (cut short by the deadline: not recorded, not retried),
+  // 'interrupted' (a signal arrived: nothing recorded) or 'unavailable' (setup kept failing).
   const runRefillRange = async () => {
     if (deadlinePassed()) return 'hours';
+    if (aborted()) return 'interrupted';
     const range = options.mutate[refillIndex];
     let failure;
     for (let attempt = 1; attempt <= 2; attempt++) {
       await log('refill_start', { attempt });
-      try {
-        const remaining = options.hours ? Math.max(0, options.hours * 3600000 - (Date.now() - started)) : 90 * 60 * 1000;
-        const result = await refill({ repoDir, stateDir, testCmd: options.testCmd, buildCmd: options.buildCmd ?? '', mutate: options.mutate ?? [], maxMutants: options.maxZombies > 0 ? options.maxZombies : 40, timeoutMs: Math.min(remaining, 90 * 60 * 1000), ledger, globIndex: refillIndex });
-        refillIndex = result.nextGlobIndex;
-        await log('refill_done', { glob: options.mutate[refillIndex - 1], survivors: result.survivors, queued: result.queued });
+      const outcome = await refillSetup(attempt);
+      if (outcome.status) return outcome.status;
+      if (outcome.result) {
+        refillIndex = outcome.result.nextGlobIndex;
+        await log('refill_done', { glob: options.mutate[refillIndex - 1], survivors: outcome.result.survivors, queued: outcome.result.queued });
         rangesTried += 1;
         return 'ok';
-      } catch (error) {
-        failure = error;
-        await log('refill_failed', { attempt, error: error.message });
-        if (error.timedOut && deadlinePassed()) return 'hours';
       }
+      failure = outcome.error;
+      await log('refill_failed', { attempt, error: failure.message });
+      if (failure.timedOut && deadlinePassed()) return 'hours';
     }
     rangesTried += 1;
     rangesFailed += 1;
@@ -148,9 +184,14 @@ export async function night(options) {
     await log('refill_skipped', { range, error: failure.message });
     return 'failed';
   };
+  const refillStep = async () => {
+    const status = await runRefillRange();
+    if (status === 'unavailable') refillUnavailable = true;
+    return status;
+  };
   const refillWhileWaiting = oneAtATime(async () => {
-    if (!options.refill || refillIndex >= (options.mutate?.length ?? 0)) return false;
-    return (await runRefillRange()) !== 'hours';
+    if (!options.refill || refillUnavailable || refillIndex >= (options.mutate?.length ?? 0)) return false;
+    return ['ok', 'failed'].includes(await refillStep());
   });
   const tirionPacer = createTirionPacer({ budgetPath, maxCalls: options.maxTirionCalls, paceMs, deadline: options.hours ? started + options.hours * 3600000 : Infinity, cpuWork: refillWhileWaiting, runLog: log });
   const consumeSlot = async (sha) => {
@@ -159,13 +200,18 @@ export async function night(options) {
     return slot;
   };
   while (true) {
+    if (aborted()) break;
     if (deadlinePassed()) { endReason = 'hours'; break; }
     if (tirionStopped) { queue = []; queueIndex = 0; }
     if (queueIndex >= queue.length && !tirionStopped) { queue = await queueEntries(); queueIndex = 0; }
     if (queueIndex >= queue.length) {
-      if (!options.refill) { endReason = tirionStopped ? tirionReason : zombiesCapped ? 'max_zombies' : 'queue_empty'; break; }
-      if (refillIndex >= (options.mutate?.length ?? 0)) { endReason = rangesFailed > 0 && rangesFailed === rangesTried ? 'refill_failures' : 'globs_exhausted'; break; }
-      await runRefillRange();
+      if (!options.refill || refillUnavailable) { endReason = tirionStopped ? tirionReason : zombiesCapped ? 'max_zombies' : refillUnavailable ? 'refill_unavailable' : 'queue_empty'; break; }
+      if (refillIndex >= (options.mutate?.length ?? 0)) {
+        const allFailedBefore = options.mutate.every((range) => failedBefore.has(range));
+        endReason = rangesTried === 0 ? (allFailedBefore ? 'refill_failures' : 'globs_exhausted') : rangesFailed > 0 && rangesFailed === rangesTried ? 'refill_failures' : 'globs_exhausted';
+        break;
+      }
+      await refillStep();
       continue;
     }
     const commit = queue[queueIndex++];
@@ -191,11 +237,11 @@ export async function night(options) {
       } });
     } });
     await log('zombie_done', { sha: commit.sha, state: result.state, reason: result.reason ?? null });
-    if (result.stopTirion === 'hours') { endReason = 'hours'; break; }
     if (result.stopTirion) { await stopTirion(result.stopTirion); continue; }
     if (tirionCalls >= options.maxTirionCalls) { await stopTirion('tirion_budget_spent'); continue; }
     if (result.judgeFailed) continue;
   }
+  if (aborted()) return { path, queue: queue.length, interrupted: true };
   await log('stop', { reason: endReason, ...(rangesFailed > 0 ? { failed_ranges: rangesFailed } : {}) });
   const outDir = join('runs', `${options.tag}-${stamp}`);
   try { await writeReport({ stateDir, logPath: path, outDir, repoDir, ghRepo: options.ghRepo, sonarProject: options.sonarProject }); }
@@ -205,7 +251,7 @@ export async function night(options) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   let interrupted = false;
-  const onSignal = async (signal) => { if (interrupted) return; interrupted = true; cancelRunningTirion(); await killAll(5000); const log = teeRunLog(join('runs', `night-interrupted-${Date.now()}.log`)); await log('interrupted', { signal }); process.exit(130); };
+  const onSignal = async (signal) => { if (interrupted) return; interrupted = true; interruption.abort(); cancelRunningTirion(); await killAll(5000); const log = teeRunLog(join('runs', `night-interrupted-${Date.now()}.log`)); await log('interrupted', { signal }); process.exit(130); };
   process.once('SIGINT', () => onSignal('SIGINT')); process.once('SIGTERM', () => onSignal('SIGTERM'));
   try {
     const [command, ...args] = process.argv.slice(2);

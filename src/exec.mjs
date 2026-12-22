@@ -42,7 +42,7 @@ function execute(cmd, args = [], { cwd, timeoutMs, env, maxBytes = CAPTURE_LIMIT
       liveChildren.set(child.pid, child);
       if (killGroupOnExit && process.platform !== 'win32') {
         child.on('exit', () => {
-          try { process.kill(-child.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
+          try { process.kill(-child.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH' && error.code !== 'EPERM') throw error; }
         });
       }
     } catch (error) {

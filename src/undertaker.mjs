@@ -10,7 +10,7 @@ const date = (value) => { if (!value) return 'unknown'; const parsed = new Date(
 const asDate = (value) => { const n = Date.parse(value); return Number.isFinite(n) ? n : undefined; };
 const readJson = async (path, fallback) => { try { return JSON.parse(await readFile(path, 'utf8')); } catch (error) { if (error.code === 'ENOENT') return fallback; throw error; } };
 const link = (url, text, label) => url ? `<a href="${esc(url)}"${label ? ` aria-label="${esc(label)}"` : ''}>${esc(text)}</a>` : '';
-const stopLabels = { hours: 'time is up', max_zombies: 'max zombies reached', 'max-zombies': 'max zombies reached', usage_limit: 'Tirion usage limit reached', tirion_budget_spent: 'Tirion call cap spent', max_tirion_calls: 'Tirion call cap spent', globs_exhausted: 'every refill range tried, at least one succeeded', refill_failures: 'every refill range tried this night failed', queue_empty: 'queue ran out' };
+const stopLabels = { hours: 'time is up', max_zombies: 'max zombies reached', 'max-zombies': 'max zombies reached', usage_limit: 'Tirion usage limit reached', tirion_budget_spent: 'Tirion call cap spent', max_tirion_calls: 'Tirion call cap spent', globs_exhausted: 'every refill range tried, at least one succeeded', refill_failures: 'every refill range tried this night failed', refill_unavailable: 'refill setup kept failing', queue_empty: 'queue ran out' };
   const stopLabel = (reason) => stopLabels[reason] ?? String(reason);
   const plural = (n, singular, pluralForm = `${singular}s`) => `${n} ${n === 1 ? singular : pluralForm}`;
 const labels = { conflict: 'patch did not apply', not_behaviour_fix: 'not a behaviour fix', not_walking: 'tests did not fail before the fix', exorcist_failed: 'Tirion produced no passing verdict', judge_failed: 'Judge verdict failed', tirion_budget: 'Tirion call budget exhausted', usage_limit: 'Tirion usage limit reached' };
@@ -34,7 +34,7 @@ export async function writeReport({ stateDir, logPath, outDir, repoDir, ghRepo, 
   for (const entry of buried) if (!(typeof entry.pr === 'object' ? entry.pr?.number : entry.pr)) throw new Error(`Buried entry ${entry.id} has no PR number`);
   const start = events[0]?.ts; const end = events.at(-1)?.ts; const elapsed = asDate(end) !== undefined && asDate(start) !== undefined ? Math.max(0, asDate(end) - asDate(start)) : undefined;
   const stopReason = [...events].reverse().find((event) => event.event === 'stop')?.reason ?? 'unknown';
-  const refillState = await readJson(join(stateDir, 'refill.json'), {}); const failedRanges = Array.isArray(refillState.failed) ? refillState.failed : [];
+  const failedRanges = events.filter((event) => event.event === 'refill_skipped').map((event) => ({ range: event.range, error: event.error }));
   const budget = await readJson(join(stateDir, 'budget.json'), {}); const spend = await readJson(join(stateDir, 'spend.json'), undefined);
   const cap = events.find((event) => event.event === 'start' || event.event === 'zombie_start')?.maxTirionCalls ?? events.find((event) => event.event === 'start' || event.event === 'zombie_start')?.tirionCallCap;
   const startEvent = events.find((event) => event.event === 'start' || event.event === 'zombie_start');

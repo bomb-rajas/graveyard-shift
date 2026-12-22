@@ -88,6 +88,23 @@ test('killGroupOnExit returns once the child exits and kills a grandchild that h
   assert.equal(alive(pid), false);
 });
 
+test('killGroupOnExit ignores EPERM when the group holds only exited processes', async (t) => {
+  const realKill = process.kill;
+  const refused = [];
+  t.mock.method(process, 'kill', (pid, signal) => {
+    if (pid < 0 && signal === 'SIGKILL') {
+      refused.push(pid);
+      const error = new Error('kill EPERM');
+      error.code = 'EPERM';
+      throw error;
+    }
+    return realKill.call(process, pid, signal);
+  });
+  const result = await run(process.execPath, ['-e', 'process.exit(0)'], { killGroupOnExit: true, timeoutMs: 20000 });
+  assert.equal(result.code, 0);
+  assert.equal(refused.length, 1);
+});
+
 test('a crashing refill range is skipped, the others run, and its grandchild dies', async (t) => {
   const { dir, repoDir, stateDir } = await setup(t);
   process.env.GRAVEYARD_CRASH_MATCH = ':1-100';
@@ -169,11 +186,29 @@ test('the morning report names old and new stop reasons and lists skipped ranges
   await mkdir(stateDir, { recursive: true });
   await writeFile(join(stateDir, 'ledger.json'), '{}');
   await writeFile(join(stateDir, 'refill.json'), JSON.stringify({ nextGlob: 2, failed: [{ range: 'classes/semver.js:150-249', error: 'heap out of memory' }] }));
-  const lines = [{ event: 'zombie_start' }, { event: 'stop', reason: 'max_tirion_calls', failed_ranges: 1 }];
+  const lines = [{ event: 'zombie_start' }, { event: 'refill_skipped', range: 'classes/semver.js:150-249', error: 'heap out of memory' }, { event: 'stop', reason: 'max_tirion_calls', failed_ranges: 1 }];
   await writeFile(logPath, lines.map((event) => JSON.stringify({ ts: '2026-01-01T00:00:00Z', ...event })).join('\n') + '\n');
   process.env.GRAVEYARD_NO_SAY = '1';
   const result = await writeReport({ stateDir, logPath, outDir });
   const html = await readFile(result.reportPath, 'utf8');
   assert.match(html, /Tirion call cap spent/);
   assert.match(html, /classes\/semver\.js:150-249/);
+});
+
+test('the morning report lists only tonight\'s skipped ranges and names refill_unavailable', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'undertaker-tonight-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const stateDir = join(root, 'state');
+  await mkdir(stateDir, { recursive: true });
+  await writeFile(join(stateDir, 'ledger.json'), '{}');
+  await writeFile(join(stateDir, 'refill.json'), JSON.stringify({ nextGlob: 2, failed: [{ range: 'old/range.js:1-100', error: 'last week' }] }));
+  const logPath = join(root, 'night.log');
+  const lines = [{ event: 'refill_skipped', range: 'new/range.js:1-100', error: 'tonight' }, { event: 'stop', reason: 'refill_unavailable' }];
+  await writeFile(logPath, lines.map((event) => JSON.stringify({ ts: '2026-01-01T00:00:00Z', ...event })).join('\n') + '\n');
+  process.env.GRAVEYARD_NO_SAY = '1';
+  const result = await writeReport({ stateDir, logPath, outDir: join(root, 'out') });
+  const html = await readFile(result.reportPath, 'utf8');
+  assert.match(html, /new\/range\.js:1-100/);
+  assert.doesNotMatch(html, /old\/range\.js/);
+  assert.match(html, /refill setup kept failing/);
 });
